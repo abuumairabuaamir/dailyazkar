@@ -4,21 +4,25 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Sleeping Azkar</title>
-
     <link rel="manifest" href="manifest.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Daily Azkar">
     <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="stylesheet" href="pwa.css">
+    <script src="pwa.js"></script>
     <style>
+        * { font-weight: normal !important; }
+
         /* --- 1. FONTS --- */
-        @font-face { font-family: 'MyUrduFont'; src: url('fonts/jameel.ttf'); }
-        @font-face { font-family: 'Amiri'; src: url('fonts/amiri.ttf'); }
-        @font-face { font-family: 'TiroBangla'; src: url('fonts/tiro.ttf'); }
+        @font-face { font-family: 'MyUrduFont'; src: url('fonts/jameel.ttf'); font-display: swap; }
+        @font-face { font-family: 'Amiri'; src: url('fonts/amiri.ttf'); font-display: swap; }
+        @font-face { font-family: 'TiroHindi'; src: url('fonts/tiro_hindi.ttf'); font-display: swap; }
+        @font-face { font-family: 'TiroBangla'; src: url('fonts/tiro_bangla.ttf'); font-display: swap; }
         
         :root {
             /* 🌟 Notch bar ki height fix ki gayi hai 🌟 */
-            --notch-height: calc(max(5px, env(safe-area-inset-top)) + 30px);
+            --notch-height: calc(max(4px, env(safe-area-inset-top)) + 28px);
         }
 
         /* --- 2. MAIN LAYOUT SETTINGS --- */
@@ -32,25 +36,26 @@
         html[lang="ur"] body { font-family: 'MyUrduFont', sans-serif; direction: rtl; }
         html[lang="ar"] body { font-family: 'Amiri', serif; direction: rtl; }
         html[lang="en"] body { font-family: 'MyUrduFont', sans-serif; direction: ltr; } 
-        html[lang="bn"] body { font-family: 'TiroBangla', serif; direction: ltr; }
+        html[lang="bn"] body { font-family: 'TiroBangla', 'Noto Sans Bengali', 'Noto Serif Bengali', 'Roboto', sans-serif; direction: ltr; }
+        html[lang="hi"] body { font-family: 'TiroHindi', 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif; direction: ltr; }
 
         /* --- 3. SHOW/HIDE LOGIC (FIXED) --- */
-        .urdu, .english, .bangla { display: none !important; }
+        .urdu, .english, .bangla, .hindi { display: none !important; }
         html[lang="ur"] .urdu { display: block !important; }
         html[lang="en"] .english { display: block !important; }
         html[lang="bn"] .bangla { display: block !important; }
+        html[lang="hi"] .hindi { display: block !important; }
 
         /* 🌟 GLOBAL FIXED NOTCH BAR (Always Visible) 🌟 */
         .global-notch {
             position: fixed; top: 0; left: 0; width: 100%; height: var(--notch-height);
-            display: flex; justify-content: space-between; align-items: flex-end;
-            padding: 0 15px 8px 15px; box-sizing: border-box;
-            background-color: #0d47a1; /* Deep Blue Theme */
+            display: flex; justify-content: space-between; align-items: center; padding: 0 14px; box-sizing: border-box;
+            background-color: #061F18; border-bottom: 1px solid rgba(212, 175, 55, 0.28); /* Deep Blue Theme */
             color: #e0f2f1; font-size: 13px; z-index: 500;
             direction: ltr; box-shadow: 0 1px 3px rgba(0,0,0,0.3);
         }
-        .global-notch .ar-text { font-family: 'Amiri', serif; font-size: 16px; color: #ffeb3b; direction: rtl;}
-        .global-notch .en-text { font-family: sans-serif; letter-spacing: 1px; }
+        .global-notch .ar-text { font-family: 'Amiri', serif; font-size: 16px; color: #E6C265; direction: rtl;}
+        .global-notch .en-text { font-family: inherit; color: #E6C265; letter-spacing: 1px; }
 
         /* --- APP CONTAINER --- */
         .app-container {
@@ -71,7 +76,7 @@
         .header-box { 
             background: #0d47a1; color: white; padding: 15px; 
             border-radius: 10px; text-align: center; 
-            font-size: 26px; font-weight: bold; 
+            font-size: 22px; font-weight: normal; 
             box-shadow: 0 4px 6px rgba(0,0,0,0.3); 
             border: 1px solid #5c6bc0;
             width: 100%; box-sizing: border-box; margin: 0; margin-bottom: 10px;
@@ -81,7 +86,7 @@
         .scrollable-content {
             flex: 1; overflow-y: auto; width: 100%;
             padding: 15px; box-sizing: border-box;
-            padding-bottom: max(80px, env(safe-area-inset-bottom));
+            padding-bottom: 16px;
             -webkit-overflow-scrolling: touch; 
             scrollbar-width: none; -ms-overflow-style: none;
         }
@@ -97,7 +102,7 @@
         
         .arabic { 
             font-family: 'Amiri', serif; 
-            font-size: 22px; 
+            font-size: 21px; 
             font-weight: normal; 
             color: #1a237e; 
             line-height: 1.8; margin-bottom: 12px; 
@@ -105,9 +110,10 @@
             direction: rtl; 
         }
 
-        .urdu { font-family: 'MyUrduFont'; font-size: 20px; color: #212121; margin-bottom: 8px; line-height: 1.6; direction: rtl; }
-        .english { font-family: 'MyUrduFont', sans-serif; font-size: 20px; color: #424242; margin-bottom: 15px; direction: ltr; line-height: 1.5; background: #f5f5f5; padding: 10px; border-radius: 5px; }
-        .bangla { font-family: 'TiroBangla', serif; font-size: 18px; color: #212121; margin-bottom: 15px; direction: ltr; line-height: 1.6; background: #e8eaf6; padding: 10px; border-radius: 5px; }
+        .urdu { font-family: 'MyUrduFont'; font-size: 18px; color: #212121; margin-bottom: 8px; line-height: 1.6; direction: rtl; }
+        .english { font-family: 'MyUrduFont', sans-serif; font-size: 18px; color: #424242; margin-bottom: 15px; direction: ltr; line-height: 1.5; background: #f5f5f5; padding: 10px; border-radius: 5px; }
+        .bangla { font-family: 'Noto Sans Bengali', 'Noto Serif Bengali', 'Roboto', sans-serif; font-size: 18px; color: #212121; margin-bottom: 15px; direction: ltr; line-height: 1.6; background: #e8eaf6; padding: 10px; border-radius: 5px; }
+        .hindi { font-family: 'TiroHindi', 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif; font-size: 18px; color: #263238; margin-bottom: 15px; direction: ltr; line-height: 1.75; background: #fffdf5; padding: 10px 12px; border-radius: 6px; border-left: 3px solid #D4AF37; }
 
         .ref { font-size: 13px; color: #757575; display: block; margin-bottom: 15px; font-family: sans-serif; }
 
@@ -116,7 +122,7 @@
             font-family: inherit;
             background: #c5cae9; color: #1a237e; border: 2px solid #304ffe; 
             padding: 10px 40px; border-radius: 30px; font-size: 20px; 
-            cursor: pointer; user-select: none; width: 80%; font-weight: bold;
+            cursor: pointer; user-select: none; width: 80%; font-weight: normal;
             transition: all 0.2s; -webkit-tap-highlight-color: transparent;
             padding-top: 5px; margin-bottom: 10px;
         }
@@ -133,14 +139,15 @@
         }
         .read-full-btn:hover { background: #283593; }
         
-        .section-title { color: #d84315; font-size: 22px; margin-bottom: 10px; text-decoration: underline; font-weight: bold; }
+        .section-title { color: #d84315; font-size: 22px; margin-bottom: 10px; text-decoration: underline; font-weight: normal; }
         
         /* Dynamic Language specific instruction box */
-        .instruction-box { background: #fff3e0; color: #e65100; padding: 10px; border-radius: 5px; margin-bottom: 10px; font-weight: bold;}
-        html[lang="ur"] .instruction-box { font-size: 20px; font-family: 'MyUrduFont', sans-serif; }
+        .instruction-box { background: #fff3e0; color: #e65100; padding: 10px; border-radius: 5px; margin-bottom: 10px; font-weight: normal;}
+        html[lang="ur"] .instruction-box { font-size: 18px; font-family: 'MyUrduFont', sans-serif; }
         html[lang="ar"] .instruction-box { font-size: 18px; font-family: 'Amiri', serif; }
         html[lang="en"] .instruction-box { font-size: 18px; font-family: 'MyUrduFont', sans-serif; }
-        html[lang="bn"] .instruction-box { font-size: 16px; font-family: 'TiroBangla', serif; }
+        html[lang="bn"] .instruction-box { font-size: 18px; font-family: 'Noto Sans Bengali', 'Noto Serif Bengali', 'Roboto', sans-serif; }
+        html[lang="hi"] .instruction-box { font-size: 18px; font-family: 'TiroHindi', 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif; }
 
         .back-btn { display: block; background: #304ffe; color: white; text-align: center; padding: 12px; border-radius: 8px; text-decoration: none; margin-top: 30px; font-size: 20px; font-family: inherit; }
     </style>
@@ -155,7 +162,14 @@
     <div class="app-container">
 
         <div class="fixed-header">
-            <div class="header-box" id="pageTitle">سونے کے اذکار</div>
+            <div class="header-box pwa-header-has-back">
+                <a href="azkar_menu.html" class="pwa-top-back-btn" onclick="return DailyAzkarPWA.goBack('azkar_menu.html', event)">
+                    <svg viewBox="0 0 24 24"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+                    <span class="pwa-top-back-label">واپس</span>
+                </a>
+                <span class="pwa-header-title" id="pageTitle">سونے کے اذکار</span>
+                <span class="pwa-header-spacer" aria-hidden="true"></span>
+            </div>
         </div>
 
         <div class="scrollable-content">
@@ -183,6 +197,7 @@
                 <div class="urdu">تیرے نام سے اے میرے رب! میں نے اپنا پہلو رکھا، اور تیری ہی مدد سے اسے اٹھاؤں گا، اگر تو میری جان کو روک لے (موت دے دے) تو اس پر رحم فرما، اور اگر تو اسے چھوڑ دے (زندگی دے) تو اس کی حفاظت فرما جس طرح تو اپنے نیک بندوں کی حفاظت فرماتا ہے۔</div>
                 <div class="english">In Your Name my Lord, I lie down, and in Your Name I rise. If You take my soul, then have mercy on it, and if You release it, then protect it in the manner You protect Your righteous slaves.</div>
                 <div class="bangla">আপনার নামে হে আমার রব! আমি আমার পার্শ্বদেশ রাখলাম এবং আপনার সাহায্যেই তা উঠাব। যদি আপনি আমার প্রাণ হরণ করে নেন, তবে তার ওপর রহম করুন, আর যদি তা ফিরিয়ে দেন, তবে তার হেফাজত করুন, যেভাবে আপনি আপনার সৎ বান্দাদের হেফাজত করে থাকেন।</div>
+                <div class="hindi">हे मेरे पालनहार! तेरे नाम के साथ मैंने अपनी करवट रखी और तेरी ही सहायता से इसे उठाऊँगा। यदि तू मेरे प्राण रोक ले तो उन पर दया कर, और यदि उन्हें छोड़ दे तो उनकी वैसे ही रक्षा कर जैसे तू अपने सदाचारी सेवकों की रक्षा करता है।</div>
                 <span class="ref">(Bukhari: 6320)</span>
                 <button class="counter-btn" onclick="updateCount(this, 1, 'card3')">0 / 1</button>
             </div>
@@ -196,6 +211,7 @@
                 <div class="urdu">ترجمہ: کہہ دیجیے وہ اللہ ایک ہے۔ اللہ بے نیاز ہے۔ نہ اس کی کوئی اولاد ہے اور نہ وہ کسی کی اولاد ہے۔ اور اس کے برابر کوئی نہیں۔</div>
                 <div class="english">Say, "He is Allah, [who is] One, Allah, the Eternal Refuge. He neither begets nor is born, Nor is there to Him any equivalent."</div>
                 <div class="bangla">বলুন, তিনি আল্লাহ, এক, অদ্বিতীয়। আল্লাহ অমুখাপেক্ষী। তিনি কাউকে জন্ম দেননি এবং তাঁকেও জন্ম দেয়া হয়নি। এবং তাঁর সমতুল্য কেউ নেই।</div>
+                <div class="hindi">कह दीजिए: वह अल्लाह एक है। अल्लाह निरपेक्ष (बेनियाज़) है। न उसकी कोई संतान है और न वह किसी से जन्मा है, और उसके समतুল्य कोई नहीं।</div>
                 
                 <hr style="border: 0; border-top: 1px dashed #ccc; margin: 15px 0;">
 
@@ -203,6 +219,7 @@
                 <div class="urdu">ترجمہ: کہہ دیجیے! میں صبح کے رب کی پناہ مانگتا ہوں، ہر اس چیز کے شر سے جو اس نے پیدا کی، اور اندھیری رات کے شر سے جب وہ چھا جائے، اور گرہوں میں پھونکنے والیوں کے شر سے، اور حسد کرنے والے کے شر سے جب وہ حسد کرے۔</div>
                 <div class="english">Say, "I seek refuge in the Lord of daybreak, From the evil of that which He created, And from the evil of darkness when it settles, And from the evil of the blowers in knots, And from the evil of an envier when he envies."</div>
                 <div class="bangla">বলুন, আমি আশ্রয় গ্রহণ করছি প্রভাতের পালনকর্তার। তিনি যা সৃষ্টি করেছেন, তার অনিষ্ট থেকে। এবং অন্ধকার রাত্রির অনিষ্ট থেকে, যখন তা সমাগত হয়। এবং গ্রন্থিতে ফুৎকার দিয়ে জাদুকারিণীদের অনিষ্ট থেকে। এবং হিংসুকের অনিষ্ট থেকে, যখন সে হিংসা করে।</div>
+                <div class="hindi">कह दीजिए: मैं भोर के स्वामी (प्रभु) की शरण लेता हूँ, प्रत्येक उस वस्तु की बुराई से जो उसने रची है, और घने अंधकार वाली रात की बुराई से जब वह छा जाए, और गाँठों में फूँकने वालों की बुराई से, तथा ईर्ष्या करने वाले की बुराई से जब वह ईर्ष्या करे।</div>
 
                 <hr style="border: 0; border-top: 1px dashed #ccc; margin: 15px 0;">
 
@@ -210,6 +227,7 @@
                 <div class="urdu">ترجمہ: کہہ دیجیے! میں لوگوں کے رب کی پناہ مانگتا ہوں، لوگوں کے بادشاہ کی، لوگوں کے معبود کی، وسوسہ ڈالنے والے پیچھے ہٹ جانے والے (شیطان) کے شر سے، جو لوگوں کے سینوں میں وسوسہ ڈالتا ہے، چاہے وہ جنوں میں سے ہو یا انسانوں میں سے۔</div>
                 <div class="english">Say, "I seek refuge in the Lord of mankind, The King of mankind, The God of mankind, From the evil of the retreating whisperer - Who whispers [evil] into the breasts of mankind - From among the jinn and mankind."</div>
                 <div class="bangla">বলুন, আমি আশ্রয় চাই মানুষের পালনকর্তার। মানুষের অধিপতির, মানুষের মাবুদের। তার কুমন্ত্রণার অনিষ্ট থেকে, যে কুমন্ত্রণা দেয় ও আত্মগোপন করে। যে মানুষের অন্তরে কুমন্ত্রণা দেয়। জিন ও মানুষের মধ্য থেকে।</div>
+                <div class="hindi">कह दीजिए: मैं मनुष्यों के पालनहार, मनुष्यों के सम्राट और मनुष्यों के पूज्य की शरण लेता हूँ — फुसलाकर पीछे हटने वाले (शैतान) की बुराई से, जो लोगों के हृदयों में कुविचार डालता है, चाहे वह जिन्नों में से हो या मनुष्यों में से।</div>
                 
                 <span class="ref">(Bukhari: 5017)</span>
                 <button class="counter-btn" onclick="updateCount(this, 3, 'card4')">0 / 3</button>
@@ -224,6 +242,7 @@
                 <div class="urdu">ترجمہ: اللہ کے سوا کوئی معبود نہیں، وہ زندہ اور سب کو تھامنے والا ہے، نہ اسے اونگھ آتی ہے نہ نیند، اسی کا ہے جو آسمانوں میں ہے اور جو زمین میں ہے۔ کون ہے جو اس کے پاس سفارش کرے مگر اس کی اجازت کے ساتھ؟ وہ جانتا ہے جو ان کے آگے ہے اور جو ان کے پیچھے ہے، اور وہ اس کے علم میں سے کسی چیز کا احاطہ نہیں کر سکتے مگر جتنا وہ چاہے۔ اس کی کرسی نے آسمانوں اور زمین کو گھیر رکھا ہے، اور اسے ان دونوں کی حفاظت نہیں تھکاتی، اور وہ بہت بلند اور بہت عظمت والا ہے۔</div>
                 <div class="english">Allah - there is no deity except Him, the Ever-Living, the Sustainer of [all] existence. Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and whatever is on the earth. Who is it that can intercede with Him except by His permission? He knows what is [presently] before them and what will be after them, and they encompass not a thing of His knowledge except for what He wills. His Kursi extends over the heavens and the earth, and their preservation tires Him not. And He is the Most High, the Most Great.</div>
                 <div class="bangla">আল্লাহ ছাড়া অন্য কোনো উপাস্য নেই, তিনি জীবিত, সবকিছুর ধারক। তাঁকে তন্দ্রাও স্পর্শ করতে পারে না এবং নিদ্রাও নয়। আকাশ ও ভূমণ্ডলে যা কিছু রয়েছে, সবই তাঁর। কে আছে এমন, যে সুপারিশ করবে তাঁর কাছে তাঁর অনুমতি ছাড়া? দৃষ্টির সামনে কিংবা পেছনে যা কিছু রয়েছে সে সবই তিনি জানেন। তাঁর জ্ঞানসীমা থেকে তারা কোনো কিছুকেই পরিবেষ্টিত করতে পারে না, কিন্তু যতটুকু তিনি ইচ্ছা করেন। তাঁর সিংহাসন সমস্ত আকাশ ও ভূমণ্ডলকে পরিবেষ্টিত করে আছে। আর সেগুলোকে ধারণ করা তাঁর পক্ষে কঠিন নয়। তিনিই সর্বোচ্চ এবং সর্বাপেক্ষা মহান।</div>
+                <div class="hindi">अल्लाह के सिवा कोई पूज्य नहीं, वह जीवित और समस्त सृष्टि का संचालक है। न उसे ऊँघ आती है और न नींद। आकाशों और धरती में जो कुछ है, सब उसी का है। उसकी अनुमति के बिना उसके समक्ष कौन सिफ़ारिश कर सकता है? जो कुछ उनके सामने है और जो कुछ उनके पीछे है, वह सब जानता है। वे उसके ज्ञान में से किसी चीज़ को भी घेर नहीं सकते, सिवाय उसके जो वह स्वयं चाहे। उसकी कुर्सी ने आकाशों और धरती को घेर रखा है, और उन दोनों की रक्षा उसे थकाती नहीं। वह सर्वोच्च और महानतम है।</div>
                 <span class="ref">(Bukhari: 2311)</span>
                 <button class="counter-btn" onclick="updateCount(this, 1, 'card5')">0 / 1</button>
             </div>
@@ -237,6 +256,7 @@
                 <div class="urdu">ترجمہ: رسول (ﷺ) ایمان لائے اس پر جو ان کے رب کی طرف سے ان پر نازل ہوا اور مومنین بھی۔ سب نے مانا اللہ کو اور اس کے فرشتوں کو اور اس کی کتابوں کو اور اس کے رسولوں کو۔ (وہ کہتے ہیں کہ) ہم اس کے رسولوں میں سے کسی میں فرق نہیں کرتے، اور انہوں نے کہا کہ ہم نے سنا اور ہم نے مانا۔ اے ہمارے رب! ہم تیری بخشش مانگتے ہیں اور تیری ہی طرف لوٹ کر جانا ہے۔</div>
                 <div class="english">The Messenger believes in what has been sent down to him from his Lord, and (so do) the believers. Each one believes in Allah, His Angels, His Books, and His Messengers. They say, "We make no distinction between one another of His Messengers" - and they say, "We hear, and we obey. (We seek) Your Forgiveness, our Lord, and to You is the return (of all)."</div>
                 <div class="bangla">রাসূল তাঁর প্রতি তাঁর রবের পক্ষ থেকে যা অবতীর্ণ হয়েছে তার ওপর ঈমান এনেছেন এবং মুমিনগণও। প্রত্যেকেই ঈমান এনেছে আল্লাহর ওপর, তাঁর ফেরেশতাগণ, তাঁর কিতাবসমূহ এবং তাঁর রাসূলগণের ওপর। তারা বলে, ‘আমরা তাঁর রাসূলগণের মধ্যে কোনো পার্থক্য করি না’। আর তারা বলে, ‘আমরা শুনলাম এবং মানলাম। হে আমাদের রব! আমরা আপনার ক্ষমা প্রার্থনা করি, আর আপনার দিকেই প্রত্যাবর্তনস্থল’।</div>
+                <div class="hindi">ईश्वर के संदेशवाहक (पैग़म्बर ﷺ) उस पर ईमान लाए जो उनके प्रभु की ओर से उन पर अवतरित हुआ, और ईमान वाले (मोमिन) भी। सभी ने अल्लाह, उसके फ़रिश्तों, उसके ग्रंथों और उसके संदेशवाहकों पर ईमान रखा। वे कहते हैं: 'हम उसके संदेशवाहकों के बीच कोई भेदभाव नहीं करते।' और वे कहते हैं: 'हमने सुना और आज्ञा का पालन किया; हे हमारे पालनहार! हम तेरी क्षमा माँगते हैं और तेरी ही ओर लौटना है।'</div>
 
                 <hr style="border: 0; border-top: 1px dashed #ccc; margin: 15px 0;">
 
@@ -244,6 +264,7 @@
                 <div class="urdu">ترجمہ: اللہ کسی جان پر بوجھ نہیں ڈالتا مگر اس کی طاقت کے مطابق۔ اسی کے لیے ہے جو اس نے کمایا (نیکیوں میں سے) اور اسی پر وبال ہے جو اس نے کمایا (برائیوں میں سے)۔ اے ہمارے رب! ہماری گرفت نہ فرما اگر ہم بھول جائیں یا ہم سے خطا ہو جائے۔ اے ہمارے رب! اور ہم پر وہ بوجھ نہ ڈال جیسا تو نے ہم سے پہلے لوگوں پر ڈالا تھا۔ اے ہمارے رب! اور ہم پر اتنا بوجھ نہ ڈال جس کے اٹھانے کی ہم میں طاقت نہ ہو۔ اور ہم سے درگزر فرما، اور ہمیں بخش دے، اور ہم پر رحم فرما۔ تو ہی ہمارا کارساز ہے، پس کافر قوم کے مقابلے میں ہماری مدد فرما۔</div>
                 <div class="english">Allah burdens not a person beyond his scope. He gets reward for that (good) which he has earned, and he is punished for that (evil) which he has earned. "Our Lord! Punish us not if we forget or fall into error, our Lord! Lay not on us a burden like that which You did lay on those before us; our Lord! Put not on us a burden greater than we have strength to bear. Pardon us and grant us Forgiveness. Have mercy on us. You are our Maula (Patron, Supporter and Protector, etc.) and give us victory over the disbelieving people."</div>
                 <div class="bangla">আল্লাহ কোনো সত্তাকে তার সাধ্যের বাইরে কষ্ট দেন না। সে যা ভালো অর্জন করেছে তা তার জন্যই এবং সে যা মন্দ অর্জন করেছে তার বর্তাবে তারই ওপর। 'হে আমাদের রব! আমরা যদি ভুলে যাই অথবা ভুল করি তবে আপনি আমাদের পাকড়াও করবেন না। হে আমাদের রব! আমাদের ওপর এমন বোঝা চাপাবেন না যেমন বোঝা চাপিয়েছিলেন আমাদের পূর্ববর্তীদের ওপর। হে আমাদের রব! আপনি আমাদের ওপর এমন বোঝা চাপাবেন না, যা বহন করার সামর্থ্য আমাদের নেই। আর আপনি আমাদের পাপ মোচন করুন, আমাদেরকে ক্ষমা করুন, এবং আমাদের ওপর রহম করুন। আপনিই আমাদের অভিভাবক, সুতরাং কাফির সম্প্রদায়ের বিরুদ্ধে আপনি আমাদেরকে সাহায্য করুন।'</div>
+                <div class="hindi">अल्लाह किसी प्राणी पर उसकी सामर्थ्य से अधिक भार नहीं डालता। उसने जो भलाई कमाई वह उसी के लिए है और जो बुराई कमाई उसका परिणाम भी उसी पर है। 'हे हमारे प्रभु! यदि हम भूल जाएँ या हमसे चूक हो जाए तो हमारी पकड़ न करना। हे हमारे प्रभु! हम पर वैसा भारी बोझ न डालना जैसा तूने हमसे पहले लोगों पर डाला था। हे हमारे प्रभु! हमसे वह बोझ न उठवाना जिसे सहने की हममें शक्ति नहीं; हमें क्षमा कर दे, हमारे पाप बख़्श दे और हम पर दया कर। तू ही हमारा रक्षक है, अतः सत्य-अस्वीकारियों के विरुद्ध हमारी सहायता कर।'</div>
 
                 <span class="ref">(Bukhari: 5009)</span>
                 <button class="counter-btn" onclick="updateCount(this, 1, 'card6')">0 / 1</button>
@@ -258,6 +279,7 @@
                 <div class="urdu">ترجمہ: کہہ دیجیے اے کافرو! میں اس کی عبادت نہیں کرتا جس کی تم عبادت کرتے ہو، اور نہ تم اس کی عبادت کرنے والے ہو جس کی میں عبادت کرتا ہوں، اور نہ میں (آئندہ) اس کی عبادت کروں گا جس کی تم نے عبادت کی، اور نہ تم اس کی عبادت کرنے والے ہو جس کی میں عبادت کرتا ہوں۔ تمہارے لیے تمہارا دین اور میرے لیے میرا دین۔</div>
                 <div class="english">Say: "O Al-Kafirun (disbelievers)! I worship not that which you worship, Nor will you worship that which I worship. And I shall not worship that which you are worshipping. Nor will you worship that which I worship. To you be your religion, and to me my religion."</div>
                 <div class="bangla">বলুন, 'হে কাফিররা! তোমরা যার ইবাদত করো আমি তার ইবাদত করি না। আর আমি যার ইবাদত করি তোমরা তার ইবাদতকারী নও। এবং তোমরা যার ইবাদত করেছ আমি তার ইবাদতকারী হবো না। আর আমি যার ইবাদত করি তোমরা তার ইবাদতকারী হবে না। তোমাদের জন্য তোমাদের দ্বীন আর আমার জন্য আমার দ্বীন।'</div>
+                <div class="hindi">कह दीजिए: 'हे अस्वीकारियो! मैं उनकी उपासना नहीं करता जिनकी तुम उपासना करते हो, और न तुम उसकी उपासना करने वाले हो जिसकी मैं उपासना करता हूँ। न मैं उनका उपासक बनूँगा जिनकी तुमने उपासना की है, और न तुम उसके उपासक होने वाले हो जिसकी मैं उपासना करता हूँ। तुम्हारे लिए तुम्हारा धर्म और मेरे लिए मेरा धर्म।'</div>
                 <span class="ref">(Abu Dawud: 5055)</span>
                 <button class="counter-btn" onclick="updateCount(this, 1, 'card7')">0 / 1</button>
             </div>
@@ -267,6 +289,7 @@
                 <div class="urdu">اے اللہ! میں تیرے ہی نام کے ساتھ مرتا ہوں اور جیتا ہوں۔</div>
                 <div class="english">In Your Name, O Allah, I die and I live.</div>
                 <div class="bangla">হে আল্লাহ! আপনার নামেই আমি মৃত্যুবরণ করি এবং জীবিত হই।</div>
+                <div class="hindi">हे अल्लाह! तेरे ही नाम के साथ मैं सोता (मरता) हूँ और जागता (जीवित होता) हूँ।</div>
                 <span class="ref">(Bukhari: 6324)</span>
                 <button class="counter-btn" onclick="updateCount(this, 1, 'card8')">0 / 1</button>
             </div>
@@ -278,6 +301,7 @@
                 <div class="urdu">اے اللہ! مجھے اپنے عذاب سے بچا جس دن تو اپنے بندوں کو اٹھائے گا۔</div>
                 <div class="english">O Allah, protect me from Your punishment on the day You resurrect Your slaves.</div>
                 <div class="bangla">হে আল্লাহ! যেদিন আপনি আপনার বান্দাদের পুনরুত্থিত করবেন, সেদিন আমাকে আপনার শাস্তি থেকে রক্ষা করুন।</div>
+                <div class="hindi">हे अल्लाह! जिस दिन तू अपने सेवकों को पुनर्जीवित कर उठाएगा, उस दिन मुझे अपनी यातना से बचा ले।</div>
                 <span class="ref">(Abu Dawud: 5045)</span>
                 <button class="counter-btn" onclick="updateCount(this, 3, 'card9')">0 / 3</button>
             </div>
@@ -287,6 +311,7 @@
                 <div class="urdu">اے اللہ! بیشک تو نے ہی میری جان پیدا کی اور تو ہی اسے فوت کرے گا، اسی کا مرنا اور جینا تیرے ہی لیے ہے، اگر تو اسے زندہ رکھے تو اس کی حفاظت فرما اور اگر اسے مار دے تو اس کی مغفرت فرما۔ اے اللہ! میں تجھ سے عافیت کا سوال کرتا ہوں۔</div>
                 <div class="english">O Allah, You have created my soul and You take it back. Unto You is its death and its life. If You keep it alive, then protect it, and if You cause it to die, then forgive it. O Allah, I ask You for strength and well-being.</div>
                 <div class="bangla">হে আল্লাহ! আপনি আমার প্রাণ সৃষ্টি করেছেন এবং আপনিই তা হরণ করবেন। এর মৃত্যু ও জীবন আপনারই হাতে। যদি আপনি একে জীবিত রাখেন, তবে এর হেফাজত করুন, আর যদি একে মৃত্যু দেন, তবে একে ক্ষমা করুন। হে আল্লাহ! আমি আপনার কাছে নিরাপত্তা প্রার্থনা করছি।</div>
+                <div class="hindi">हे अल्लाह! तूने ही मेरे प्राण की सृष्टि की है और तू ही इसे वापस लेगा; इसकी मृत्यु और जीवन तेरे ही अधिकार में हैं। यदि तू इसे जीवित रखे तो इसकी रक्षा कर, और यदि इसे मृत्यु दे तो इसे क्षमा कर दे। हे अल्लाह! मैं तुझसे शांति व सुरक्षा की याचना करता हूँ।</div>
                 <span class="ref">(Muslim: 2712)</span>
                 <button class="counter-btn" onclick="updateCount(this, 1, 'card10')">0 / 1</button>
             </div>
@@ -297,6 +322,7 @@
                 <div class="urdu">اللہ پاک ہے۔</div>
                 <div class="english">Glory is to Allah.</div>
                 <div class="bangla">আল্লাহ পবিত্র।</div>
+                <div class="hindi">अल्लाह पवित्र (दोष-रहित) है।</div>
                 <button class="counter-btn" onclick="updateCount(this, 33, 'card11')">0 / 33</button>
             </div>
 
@@ -305,6 +331,7 @@
                 <div class="urdu">تمام تعریفیں اللہ کے لیے ہیں۔</div>
                 <div class="english">Praise is to Allah.</div>
                 <div class="bangla">সমস্ত প্রশংসা আল্লাহর জন্য।</div>
+                <div class="hindi">समस्त प्रशंसा अल्लाह के लिए है।</div>
                 <button class="counter-btn" onclick="updateCount(this, 33, 'card12')">0 / 33</button>
             </div>
 
@@ -313,6 +340,7 @@
                 <div class="urdu">اللہ سب سے بڑا ہے۔</div>
                 <div class="english">Allah is the Greatest.</div>
                 <div class="bangla">আল্লাহ সর্বশ্রেষ্ঠ।</div>
+                <div class="hindi">अल्लाह सबसे महान है।</div>
                 <span class="ref">(Bukhari: 3705)</span>
                 <button class="counter-btn" onclick="updateCount(this, 34, 'card13')">0 / 34</button>
             </div>
@@ -326,21 +354,21 @@
                 <div class="urdu">اے اللہ! میں نے اپنی جان تیرے سپرد کر دی، اور اپنا معاملہ تیرے حوالے کر دیا، اور اپنا رخ تیری طرف کر لیا، اور اپنی پشت کا سہارا تجھے بنا لیا، (تیرے ثواب کی) رغبت رکھتے ہوئے اور (تیرے عذاب سے) ڈرتے ہوئے۔ تیرے سوا کوئی پناہ گاہ اور نجات کی جگہ نہیں مگر تیری ہی طرف۔ میں ایمان لایا تیری اس کتاب پر جو تو نے نازل کی اور تیرے اس نبی ﷺ پر جسے تو نے بھیجا۔</div>
                 <div class="english">O Allah, I submit my face to You, and I entrust my affair to You, and I turn my face towards You, and I rely completely on You, in hope and fear of You. There is no refuge and no escape from You except to You. I believe in Your Book which You have revealed and in Your Prophet whom You have sent.</div>
                 <div class="bangla">হে আল্লাহ! আমি নিজেকে আপনার কাছে সমর্পণ করলাম, আমার বিষয় আপনার কাছে সোপর্দ করলাম, আমার চেহারা আপনার দিকে ফিরালাম এবং আমার পিঠের আশ্রয় আপনার ওপর ন্যস্ত করলাম; আপনার (সওয়াবের) আশায় এবং আপনার (আযাবের) ভয়ে। আপনি ছাড়া কোনো আশ্রয়স্থল ও মুক্তির জায়গা নেই। আমি ঈমান এনেছি আপনার অবতীর্ণ কিতাবের ওপর এবং আপনার প্রেরিত নবীর ওপর।</div>
+                <div class="hindi">हे अल्लाह! मैंने अपने आपको तेरे समर्पित कर दिया, अपना समस्त कार्य तुझे सौंप दिया, अपना मुख तेरी ओर मोड़ लिया और अपनी पीठ का सहारा तुझे बना लिया — तेरी कृपा की आशा और तेरे दंड के भय से। तेरे सिवा कोई आश्रय और मुक्ति का स्थान नहीं। मैं तेरे द्वारा अवतरित ग्रंथ और तेरे भेजे हुए नबी ﷺ पर विश्वास रखता हूँ।</div>
                 <span class="ref">(Bukhari: 6313)</span>
                 <button class="counter-btn" onclick="updateCount(this, 1, 'end')">0 / 1</button>
             </div>
 
-            <a href="azkar_menu.html" class="back-btn" id="btnBack">واپس جائیں</a>
+            <a href="azkar_menu.html" class="back-btn" id="btnBack" onclick="goBackSafe('azkar_menu.html'); return false;">واپس جائیں</a>
 
         </div>
     </div>
 
     <script>
-        // 🌟 1. Hardware Back Button Fix 🌟
-        window.addEventListener("popstate", function (event) {
-            window.location.href = 'azkar_menu.html';
-        });
-        history.pushState(null, document.title, location.href);
+        function goBackSafe(fallbackUrl) {
+            if (window.DailyAzkarPWA) { return DailyAzkarPWA.goBack(fallbackUrl); }
+            window.location.href = fallbackUrl;
+        }
 
         const uiText = {
             ur: { 
@@ -405,7 +433,22 @@
                 inst_baqarah: "নবী ﷺ বলেছেন: যে ব্যক্তি রাতে সূরা বাকারার শেষ দুই আয়াত পড়বে, তা তার জন্য যথেষ্ট হবে।",
                 inst_kafirun: "যে ব্যক্তি ঘুমানোর সময় সূরা কাফিরুন পড়বে, সে শিরক থেকে মুক্ত হবে।",
                 inst_right_side: "ডান কাত হয়ে শুয়ে ডান হাত গালের নিচে রেখে পড়ুন:",
-                inst_lastdua: "নবী সাল্লাল্লাহু আলাইহি ওয়াসাল্লাম বলেছেন: যে ব্যক্তি এই কালিমাগুলো পড়ে ঘুমাবে এবং ওই রাতেই মারা যাবে, সে ফিতরাতের (ইসলামের) ওপর মারা যাবে।"
+                inst_lastdua: "নবী সাল্লাল্লাহু আলাইহি ওয়াসাল্লাম বলেছেন: যে ব্যক্তি এই কালিমাগুলো পড়ে ঘুমাবে এবং ওই রাতেই মারা যাবে, সে ফিতরাতের (ইসলামের) ওপর মারা যাবে।" },
+            hi: {
+                title: "सोने से पहले के अज़कार", btn_count: "गिनती: ", btn_done: "पूर्ण ✅", back: "वापस जाएँ",
+                msg_done: "माशाअल्लाह! सोने से पहले के अज़कार पूर्ण हुए। शुभ एवं शांतिपूर्ण रात्रि! 🌙",
+                title_sunnah: "सोने से पूर्व की सुन्नत", title_bed: "बिस्तर झाड़ना", title_3qul: "मुअव्विज़ात (तीनों सूरह 3 बार)",
+                title_kursi: "आयतुल कुर्सी", title_baqarah: "सूरह अल-बक़रह (अंतिम 2 आयतें)", title_kafirun: "सूरह अल-काफ़िरून",
+                title_tasbeeh: "तस्बीह-ए-फ़ातिमी", title_lastdua: "सोने से पहले की अंतिम दुआ",
+                btn_sajdah: "📖 संपूर्ण सूरह अस-सजदाह पढ़ें", btn_mulk: "📖 संपूर्ण सूरह अल-मुल्क पढ़ें", btn_read_done: "पढ़ लिया ✅",
+                inst_sunnah: "नबी ﷺ सूरह अस-सजदाह और सूरह अल-मुल्क पढ़े बिना नहीं सोते थे। यदि कंठस्थ हो तो पढ़ें, अन्यथा नीचे दिए गए बटन से तिलावत करें। यह क़ब्र की यातना से रक्षा का माध्यम है।",
+                inst_bed: "बिस्तर को तीन बार झाड़ें।",
+                inst_3qul: "हथेलियों में फूँक मारकर पूरे शरीर पर फेरें।",
+                inst_kursi: "जो व्यक्ति सोते समय इसे पढ़ता है, अल्लाह की ओर से उस पर एक रक्षक नियुक्त कर दिया जाता है और शैतान सुबह तक उसके निकट नहीं आता।",
+                inst_baqarah: "नबी ﷺ ने फ़रमाया: जो व्यक्ति रात को सूरह अल-बक़रह की अंतिम दो आयतें पढ़ ले, वे उसके लिए हर विपत्ति से पर्याप्त हो जाती हैं।",
+                inst_kafirun: "जो व्यक्ति सोते समय सूरह अल-काफ़िरून पढ़ेगा, वह शिर्क (अनेकेश्वरवाद) से मुक्त रहेगा।",
+                inst_right_side: "दाईं करवट लेटकर, दायाँ हाथ गाल के नीचे रखकर पढ़ें:",
+                inst_lastdua: "नबी ﷺ ने फ़रमाया: जो यह शब्द कहकर सोए और उसी रात उसकी मृत्यु हो जाए, तो वह स्वाभाविक सत्य धर्म (इस्लाम) पर मृत्यु प्राप्त करेगा।"
             }
         };
 
@@ -413,7 +456,9 @@
 
         window.onload = function() {
             currentLang = localStorage.getItem('selectedLang') || 'ur';
+            if (!uiText[currentLang]) currentLang = 'ur';
             document.documentElement.lang = currentLang;
+            document.documentElement.dir = (currentLang === 'en' || currentLang === 'bn' || currentLang === 'hi') ? 'ltr' : 'rtl';
 
             const text = uiText[currentLang];
             if(text) {
@@ -445,22 +490,22 @@
                 if(document.getElementById('inst_kafirun')) document.getElementById('inst_kafirun').innerText = text.inst_kafirun;
                 if(document.getElementById('inst_right_side')) document.getElementById('inst_right_side').innerText = text.inst_right_side;
                 if(document.getElementById('inst_lastdua')) document.getElementById('inst_lastdua').innerText = text.inst_lastdua;
-            }
 
-            // Update Counter Buttons Initial Text
-            let btns = document.querySelectorAll('.counter-btn');
-            btns.forEach(btn => {
-                if(btn.id !== 'btn_read_done') {
-                    let parts = btn.innerText.split('/');
-                    if(parts.length > 1) {
-                        btn.innerText = text.btn_count + parts[0].trim() + " / " + parts[1].trim();
+                // Update Counter Buttons Initial Text
+                let btns = document.querySelectorAll('.counter-btn');
+                btns.forEach(btn => {
+                    if(btn.id !== 'btn_read_done' && !btn.innerText.includes('✅')) {
+                        let parts = btn.innerText.split('/');
+                        if(parts.length > 1) {
+                            btn.innerText = text.btn_count + parts[0].trim() + " / " + parts[1].trim();
+                        }
                     }
-                }
-            });
+                });
+            }
         };
 
         function updateCount(btn, max, nextCardId) {
-            let textData = uiText[currentLang];
+            let textData = uiText[currentLang] || uiText.ur;
 
             // 🟢 Agar pehle se complete hai, to direct auto-scroll ho jaye
             if (btn.innerText.includes('✅') || btn.id === 'btn_read_done') {
@@ -477,7 +522,7 @@
 
             let currentText = btn.innerText; 
             let parts = currentText.split('/'); 
-            let current = parseInt(parts[0].replace(/\D/g, '')); 
+            let current = parseInt(parts[0].replace(/\D/g, ''), 10) || 0; 
             
             if (current < max) {
                 current++;

@@ -23,6 +23,7 @@ body {
     background-color: #f4f4f9;
     text-align: center;
     padding: 20px;
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
     margin: 0;
 }
 

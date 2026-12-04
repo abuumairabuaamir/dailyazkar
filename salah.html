@@ -4,21 +4,25 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>After Salah Azkar</title>
-
     <link rel="manifest" href="manifest.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Daily Azkar">
     <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="stylesheet" href="pwa.css">
+    <script src="pwa.js"></script>
     <style>
+        * { font-weight: normal !important; }
+
         /* --- 1. FONTS --- */
-        @font-face { font-family: 'MyUrduFont'; src: url('fonts/jameel.ttf'); }
-        @font-face { font-family: 'Amiri'; src: url('fonts/amiri.ttf'); }
-        @font-face { font-family: 'TiroBangla'; src: url('fonts/tiro.ttf'); }
+        @font-face { font-family: 'MyUrduFont'; src: url('fonts/jameel.ttf'); font-display: swap; }
+        @font-face { font-family: 'Amiri'; src: url('fonts/amiri.ttf'); font-display: swap; }
+        @font-face { font-family: 'TiroHindi'; src: url('fonts/tiro_hindi.ttf'); font-display: swap; }
+        @font-face { font-family: 'TiroBangla'; src: url('fonts/tiro_bangla.ttf'); font-display: swap; }
         
         :root {
             /* 🌟 Notch bar ki height fix ki gayi hai 🌟 */
-            --notch-height: calc(max(5px, env(safe-area-inset-top)) + 30px);
+            --notch-height: calc(max(4px, env(safe-area-inset-top)) + 28px);
         }
 
         /* --- 2. MAIN LAYOUT SETTINGS --- */
@@ -31,28 +35,28 @@
         /* --- DYNAMIC FONT & DIRECTION --- */
         html[lang="ur"] body { font-family: 'MyUrduFont', sans-serif; direction: rtl; }
         html[lang="ar"] body { font-family: 'Amiri', serif; direction: rtl; }
-        /* ENGLISH IN JAMEEL FONT */
         html[lang="en"] body { font-family: 'MyUrduFont', sans-serif; direction: ltr; } 
-        /* BANGLA IN TIRO FONT */
-        html[lang="bn"] body { font-family: 'TiroBangla', serif; direction: ltr; }
+        html[lang="bn"] body { font-family: 'TiroBangla', 'Noto Sans Bengali', 'Noto Serif Bengali', 'Roboto', sans-serif; direction: ltr; }
+        html[lang="hi"] body { font-family: 'TiroHindi', 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif; direction: ltr; }
 
         /* --- 3. SHOW/HIDE LOGIC (FIXED WITH !IMPORTANT) --- */
-        .urdu, .english, .bangla { display: none !important; }
+        .urdu, .english, .bangla, .lang-ar, .hindi { display: none !important; }
         html[lang="ur"] .urdu { display: block !important; }
         html[lang="en"] .english { display: block !important; }
         html[lang="bn"] .bangla { display: block !important; }
+        html[lang="ar"] .lang-ar { display: block !important; }
+        html[lang="hi"] .hindi { display: block !important; }
 
         /* 🌟 GLOBAL FIXED NOTCH BAR (Always Visible) 🌟 */
         .global-notch {
             position: fixed; top: 0; left: 0; width: 100%; height: var(--notch-height);
-            display: flex; justify-content: space-between; align-items: flex-end;
-            padding: 0 15px 8px 15px; box-sizing: border-box;
-            background-color: #b71c1c; /* Dark Maroon Theme */
+            display: flex; justify-content: space-between; align-items: center; padding: 0 14px; box-sizing: border-box;
+            background-color: #061F18; border-bottom: 1px solid rgba(212, 175, 55, 0.28); /* Dark Maroon Theme */
             color: #e0f2f1; font-size: 13px; z-index: 500;
             direction: ltr; box-shadow: 0 1px 3px rgba(0,0,0,0.3);
         }
-        .global-notch .ar-text { font-family: 'Amiri', serif; font-size: 16px; color: #ffeb3b; direction: rtl;}
-        .global-notch .en-text { font-family: sans-serif; letter-spacing: 1px; }
+        .global-notch .ar-text { font-family: 'Amiri', serif; font-size: 16px; color: #E6C265; direction: rtl;}
+        .global-notch .en-text { font-family: inherit; color: #E6C265; letter-spacing: 1px; }
 
         /* --- APP CONTAINER --- */
         .app-container {
@@ -73,7 +77,7 @@
         .header-box { 
             background: #c62828; color: white; padding: 15px; 
             border-radius: 10px; text-align: center; 
-            font-size: 26px; font-weight: bold; 
+            font-size: 22px; font-weight: normal; 
             box-shadow: 0 4px 6px rgba(0,0,0,0.3); 
             border: 1px solid #b71c1c;
             width: 100%; box-sizing: border-box; margin: 0; margin-bottom: 10px;
@@ -83,7 +87,7 @@
         .scrollable-content {
             flex: 1; overflow-y: auto; width: 100%;
             padding: 15px; box-sizing: border-box;
-            padding-bottom: max(80px, env(safe-area-inset-bottom));
+            padding-bottom: 16px;
             -webkit-overflow-scrolling: touch; 
             scrollbar-width: none; -ms-overflow-style: none;
         }
@@ -99,7 +103,7 @@
         
         .arabic { 
             font-family: 'Amiri', serif; 
-            font-size: 22px; 
+            font-size: 21px; 
             font-weight: normal; 
             color: #b71c1c; 
             line-height: 1.8; margin-bottom: 12px; 
@@ -107,9 +111,10 @@
             direction: rtl; 
         }
 
-        .urdu { font-family: 'MyUrduFont'; font-size: 20px; color: #212121; margin-bottom: 8px; line-height: 1.6; direction: rtl; }
-        .english { font-family: 'MyUrduFont', sans-serif; font-size: 20px; color: #424242; margin-bottom: 15px; direction: ltr; line-height: 1.5; background: #f5f5f5; padding: 10px; border-radius: 5px; }
-        .bangla { font-family: 'TiroBangla', serif; font-size: 18px; color: #212121; margin-bottom: 15px; direction: ltr; line-height: 1.6; background: #fbe9e7; padding: 10px; border-radius: 5px; }
+        .urdu { font-family: 'MyUrduFont'; font-size: 18px; color: #212121; margin-bottom: 8px; line-height: 1.6; direction: rtl; }
+        .english { font-family: 'MyUrduFont', sans-serif; font-size: 18px; color: #424242; margin-bottom: 15px; direction: ltr; line-height: 1.5; background: #f5f5f5; padding: 10px; border-radius: 5px; }
+        .bangla { font-family: 'Noto Sans Bengali', 'Noto Serif Bengali', 'Roboto', sans-serif; font-size: 18px; color: #212121; margin-bottom: 15px; direction: ltr; line-height: 1.6; background: #fbe9e7; padding: 10px; border-radius: 5px; }
+        .hindi { font-family: 'TiroHindi', 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif; font-size: 18px; color: #263238; margin-bottom: 15px; direction: ltr; line-height: 1.75; background: #fffdf5; padding: 10px 12px; border-radius: 6px; border-left: 3px solid #D4AF37; }
 
         .ref { font-size: 13px; color: #757575; display: block; margin-bottom: 15px; font-family: sans-serif; }
 
@@ -118,20 +123,21 @@
             font-family: inherit;
             background: #ffcdd2; color: #b71c1c; border: 2px solid #c62828; 
             padding: 10px 40px; border-radius: 30px; font-size: 20px; 
-            cursor: pointer; user-select: none; width: 80%; font-weight: bold;
+            cursor: pointer; user-select: none; width: 80%; font-weight: normal;
             transition: all 0.2s; -webkit-tap-highlight-color: transparent;
             padding-top: 5px; margin-bottom: 10px;
         }
         .counter-btn:active { transform: scale(0.95); }
         .completed { background-color: #c8e6c9 !important; border-color: #2e7d32 !important; color: #1b5e20 !important; }
         
-        .section-title { color: #b71c1c; font-size: 22px; margin-bottom: 10px; text-decoration: underline; font-weight: bold; }
+        .section-title { color: #b71c1c; font-size: 22px; margin-bottom: 10px; text-decoration: underline; font-weight: normal; }
         
         /* Language specific instruction box */
         .instruction-box { background: #fff3e0; color: #e65100; padding: 10px; border-radius: 5px; margin-bottom: 10px; }
-        html[lang="ur"] .instruction-box { font-size: 20px; }
+        html[lang="ur"] .instruction-box { font-size: 18px; }
         html[lang="en"] .instruction-box { font-size: 18px; font-family: 'MyUrduFont', sans-serif; }
-        html[lang="bn"] .instruction-box { font-size: 16px; font-family: 'TiroBangla', serif; }
+        html[lang="bn"] .instruction-box { font-size: 18px; font-family: 'Noto Sans Bengali', 'Noto Serif Bengali', 'Roboto', sans-serif; }
+        html[lang="hi"] .instruction-box { font-size: 18px; font-family: 'TiroHindi', 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif; }
 
         .back-btn { display: block; background: #c62828; color: white; text-align: center; padding: 12px; border-radius: 8px; text-decoration: none; margin-top: 30px; font-size: 20px; font-family: inherit; }
     </style>
@@ -146,7 +152,14 @@
     <div class="app-container">
 
         <div class="fixed-header">
-            <div class="header-box" id="pageTitle">نماز کے بعد کے اذکار</div>
+            <div class="header-box pwa-header-has-back">
+                <a href="azkar_menu.html" class="pwa-top-back-btn" onclick="return DailyAzkarPWA.goBack('azkar_menu.html', event)">
+                    <svg viewBox="0 0 24 24"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+                    <span class="pwa-top-back-label">واپس</span>
+                </a>
+                <span class="pwa-header-title" id="pageTitle">نماز کے بعد کے اذکار</span>
+                <span class="pwa-header-spacer" aria-hidden="true"></span>
+            </div>
         </div>
 
         <div class="scrollable-content">
@@ -156,6 +169,7 @@
                 <div class="urdu">میں اللہ سے بخشش طلب کرتا ہوں (یہ 3 مرتبہ کہیں)۔<br> اے اللہ! تو ہی سلامتی والا ہے، اور تیری ہی طرف سے سلامتی ہے، تو بڑی برکت والا ہے اے جلال اور عزت والے۔</div>
                 <div class="english">I ask Allah for forgiveness. (Say 3 times).<br> O Allah, You are As-Salam and from You is all peace, blessed are You, O Possessor of majesty and honour.</div>
                 <div class="bangla">আমি আল্লাহর কাছে ক্ষমা চাচ্ছি (তিনবার পড়ুন)।<br> হে আল্লাহ! আপনিই শান্তিদাতা এবং আপনার পক্ষ থেকেই শান্তি আসে। আপনি বরকতময়, হে মর্যাদা ও সম্মানের অধিকারী।</div>
+                <div class="hindi">मैं अल्लाह से क्षमा प्रार्थना करता हूँ (3 बार कहें)।<br> हे अल्लाह! तू ही शांति का स्रोत है और तेरी ही ओर से शांति है; तू अत्यंत बरकत वाला है, हे महानता और सम्मान के स्वामी।</div>
                 <span class="ref">(Muslim: 591)</span>
                 <button class="counter-btn" onclick="updateCount(this, 1, 'card2')">0 / 1</button>
             </div>
@@ -165,6 +179,7 @@
                 <div class="urdu">اللہ کے سوا کوئی سچا معبود نہیں، وہ اکیلا ہے، اس کا کوئی شریک نہیں، اسی کی بادشاہی ہے اور اسی کی تعریف ہے، اور وہ ہر چیز پر قادر ہے۔ اے اللہ! جو تو دے اسے کوئی روکنے والا نہیں، اور جو تو روک لے اسے کوئی دینے والا نہیں، اور کسی مالدار کو اس کا مال تیرے عذاب سے نہیں بچا سکتا۔</div>
                 <div class="english">None has the right to be worshipped but Allah alone, He has no partner, His is the dominion and His is the praise, and He is Able to do all things. O Allah, there is none who can withhold what You give, and none may give what You have withheld, and the might of a mighty person cannot benefit him against You.</div>
                 <div class="bangla">আল্লাহ ছাড়া অন্য কোনো সত্য উপাস্য নেই, তিনি এক, তাঁর কোনো শরীক নেই। রাজত্ব তাঁরই এবং প্রশংসাও তাঁর। তিনি সবকিছুর ওপর ক্ষমতাবান। হে আল্লাহ! আপনি যা প্রদান করেন তা রোধ করার কেউ নেই, আর আপনি যা রোধ করেন তা প্রদান করার কেউ নেই। এবং কোনো সম্পদশালীর সম্পদ আপনার শাস্তি থেকে তাকে রক্ষা করতে পারে না।</div>
+                <div class="hindi">अल्लाह के अतिरिक्त कोई सत्य पूज्य नहीं, वह अकेला है, उसका कोई साझी नहीं; राज्य उसी का है, समस्त प्रशंसा उसी के लिए है और वह प्रत्येक वस्तु पर सर्वशक्तिमान है। हे अल्लाह! जो तू प्रदान करे उसे कोई रोकने वाला नहीं, और जो तू रोक ले उसे कोई देने वाला नहीं; तथा किसी धनवान को उसका धन या वैभव तेरे समक्ष लाभ नहीं पहुँचा सकता।</div>
                 <span class="ref">(Bukhari: 844)</span>
                 <button class="counter-btn" onclick="updateCount(this, 1, 'card3')">0 / 1</button>
             </div>
@@ -174,6 +189,7 @@
                 <div class="urdu">اللہ کے سوا کوئی معبود نہیں، وہ اکیلا ہے، اس کا کوئی شریک نہیں، اسی کے لیے بادشاہت ہے اور اسی کے لیے تعریف ہے، اور وہ ہر چیز پر قادر ہے۔ اللہ کی مدد کے بغیر نہ گناہوں سے بچنے کی طاقت ہے نہ نیکی کرنے کی ہمت۔ اللہ کے سوا کوئی معبود نہیں، ہم صرف اسی کی عبادت کرتے ہیں، اسی کی نعمتیں ہیں، اسی کا فضل ہے اور اسی کے لیے بہترین ثناء ہے۔ اللہ کے سوا کوئی معبود نہیں، ہم اسی کے لیے دین کو خالص کرنے والے ہیں، خواہ کافروں کو برا لگے۔</div>
                 <div class="english">None has the right to be worshipped but Allah alone, He has no partner, His is the dominion and His is the praise, and He is Able to do all things. There is no power and no might except by Allah. None has the right to be worshipped but Allah, and we do not worship except Him. For Him is all favor, grace, and glorious praise. None has the right to be worshipped but Allah, and we are sincere in faith and devotion to Him although the disbelievers detest it.</div>
                 <div class="bangla">আল্লাহ ছাড়া কোনো সত্য মাবুদ নেই, তিনি একক, তাঁর কোনো অংশীদার নেই। রাজত্ব তাঁরই, প্রশংসাও তাঁর, এবং তিনি সবকিছুর ওপর ক্ষমতাবান। আল্লাহর সাহায্য ছাড়া পাপ থেকে বাঁচার এবং নেক কাজ করার কোনো শক্তি নেই। আল্লাহ ছাড়া কোনো উপাস্য নেই, আমরা কেবল তাঁরই ইবাদত করি। সব নেয়ামত তাঁরই, সব অনুগ্রহ তাঁরই এবং উত্তম প্রশংসা তাঁরই প্রাপ্য। আল্লাহ ছাড়া কোনো উপাস্য নেই, আমরা তাঁর জন্যই দ্বীনকে একনিষ্ঠ করি, যদিও কাফিররা তা অপছন্দ করে।</div>
+                <div class="hindi">अल्लाह के सिवा कोई सत्य पूज्य नहीं, वह अकेला है, उसका कोई साझी नहीं; राज्य और प्रशंसा उसी की है और वह हर चीज़ पर शक्तिमान है। अल्लाह की सहायता के बिना न बुराई से बचने की शक्ति है और न भलाई करने का सामर्थ्य। अल्लाह के सिवा कोई पूज्य नहीं, हम केवल उसी की उपासना करते हैं; समस्त अनुग्रह, कृपा और सुंदर स्तुति उसी के लिए हैं। अल्लाह के सिवा कोई पूज्य नहीं, हम उसी के लिए धर्म को निष्ठापूर्वक समर्पित करते हैं, चाहे अस्वीकार करने वालों को यह अप्रिय ही क्यों न लगे।</div>
                 <span class="ref">(Muslim: 594)</span>
                 <button class="counter-btn" onclick="updateCount(this, 1, 'card4')">0 / 1</button>
             </div>
@@ -184,6 +200,7 @@
                 <div class="urdu">اللہ پاک ہے۔</div>
                 <div class="english">Glory is to Allah.</div>
                 <div class="bangla">আল্লাহ পবিত্র।</div>
+                <div class="hindi">अल्लाह पवित्र (दोष-रहित) है।</div>
                 <button class="counter-btn" onclick="updateCount(this, 33, 'card5')">0 / 33</button>
             </div>
 
@@ -192,6 +209,7 @@
                 <div class="urdu">تمام تعریفیں اللہ کے لیے ہیں۔</div>
                 <div class="english">Praise is to Allah.</div>
                 <div class="bangla">সমস্ত প্রশংসা আল্লাহর জন্য।</div>
+                <div class="hindi">समस्त प्रशंसा अल्लाह के लिए है।</div>
                 <button class="counter-btn" onclick="updateCount(this, 33, 'card6')">0 / 33</button>
             </div>
 
@@ -200,6 +218,7 @@
                 <div class="urdu">اللہ سب سے بڑا ہے۔</div>
                 <div class="english">Allah is the Greatest.</div>
                 <div class="bangla">আল্লাহ সর্বশ্রেষ্ঠ।</div>
+                <div class="hindi">अल्लाह सबसे महान है।</div>
                 <button class="counter-btn" onclick="updateCount(this, 33, 'card7')">0 / 33</button>
             </div>
 
@@ -209,6 +228,7 @@
                 <div class="urdu">اللہ کے سوا کوئی معبود نہیں، وہ اکیلا ہے اس کا کوئی شریک نہیں، اسی کی بادشاہت ہے اور اسی کے لئے تمام تعریفیں ہیں اور وہ ہر چیز پر کامل قدرت رکھنے والا ہے۔</div>
                 <div class="english">None has the right to be worshipped but Allah alone, Who has no partner. His is the dominion and His is the praise, and He is Able to do all things.</div>
                 <div class="bangla">আল্লাহ ছাড়া অন্য কোনো উপাস্য নেই, তিনি এক, তাঁর কোনো শরীক নেই। রাজত্ব তাঁরই এবং প্রশংসাও তাঁর। তিনি সবকিছুর ওপর ক্ষমতাবান।</div>
+                <div class="hindi">अल्लाह के सिवा कोई पूज्य नहीं, वह अकेला है, उसका कोई साझी नहीं। राज्य उसी का है, समस्त प्रशंसा उसी की है और वह हर वस्तु पर पूर्ण शक्ति रखने वाला है।</div>
                 <span class="ref">(Muslim: 597)</span>
                 <button class="counter-btn" onclick="updateCount(this, 1, 'card8')">0 / 1</button>
             </div>
@@ -219,11 +239,14 @@
                 <div class="instruction-box urdu">جو شخص ہر فرض نماز کے بعد اسے پڑھے، اسے جنت میں جانے سے موت کے سوا کوئی چیز نہیں روک سکتی۔</div>
                 <div class="instruction-box english">Whoever recites this after every obligatory prayer, nothing will prevent him from entering Paradise except death.</div>
                 <div class="instruction-box bangla">যে ব্যক্তি প্রত্যেক ফরজ নামাজের পর এটি পাঠ করবে, মৃত্যু ছাড়া অন্য কোনো কিছুই তাকে জান্নাতে প্রবেশ করতে বাধা দিতে পারবে না।</div>
+                <div class="instruction-box lang-ar">من قرأها دبر كل صلاة مكتوبة لم يمنعه من دخول الجنة إلا أن يموت.</div>
+                <div class="instruction-box hindi">जो व्यक्ति प्रत्येक फ़र्ज़ नमाज़ के बाद इसे पढ़ता है, उसे स्वर्ग (जन्नत) में प्रवेश करने से मृत्यु के अतिरिक्त कोई वस्तु नहीं रोक सकती।</div>
 
                 <div class="arabic">اللَّهُ لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ وَلَا يَئُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ</div>
                 <div class="urdu">ترجمہ: اللہ کے سوا کوئی معبود نہیں، وہ زندہ اور سب کو تھامنے والا ہے، نہ اسے اونگھ آتی ہے نہ نیند، اسی کا ہے جو آسمانوں میں ہے اور جو زمین میں ہے۔ کون ہے جو اس کے پاس سفارش کرے مگر اس کی اجازت کے ساتھ؟ وہ جانتا ہے جو ان کے آگے ہے اور جو ان کے پیچھے ہے، اور وہ اس کے علم میں سے کسی چیز کا احاطہ نہیں کر سکتے مگر جتنا وہ چاہے۔ اس کی کرسی نے آسمانوں اور زمین کو گھیر رکھا ہے، اور اسے ان دونوں کی حفاظت نہیں تھکاتی، اور وہ بہت بلند اور بہت عظمت والا ہے۔</div>
                 <div class="english">Allah - there is no deity except Him, the Ever-Living, the Sustainer of [all] existence. Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and whatever is on the earth. Who is it that can intercede with Him except by His permission? He knows what is [presently] before them and what will be after them, and they encompass not a thing of His knowledge except for what He wills. His Kursi extends over the heavens and the earth, and their preservation tires Him not. And He is the Most High, the Most Great.</div>
                 <div class="bangla">আল্লাহ ছাড়া অন্য কোনো উপাস্য নেই, তিনি জীবিত, সবকিছুর ধারক। তাঁকে তন্দ্রাও স্পর্শ করতে পারে না এবং নিদ্রাও নয়। আকাশ ও ভূমণ্ডলে যা কিছু রয়েছে, সবই তাঁর। কে আছে এমন, যে সুপারিশ করবে তাঁর কাছে তাঁর অনুমতি ছাড়া? দৃষ্টির সামনে কিংবা পেছনে যা কিছু রয়েছে সে সবই তিনি জানেন। তাঁর জ্ঞানসীমা থেকে তারা কোনো কিছুকেই পরিবেষ্টিত করতে পারে না, কিন্তু যতটুকু তিনি ইচ্ছা করেন। তাঁর সিংহাসন সমস্ত আকাশ ও ভূমণ্ডলকে পরিবেষ্টিত করে আছে। আর সেগুলোকে ধারণ করা তাঁর পক্ষে কঠিন নয়। তিনিই সর্বোচ্চ এবং সর্বাপেক্ষা মহান।</div>
+                <div class="hindi">अल्लाह के सिवा कोई पूज्य नहीं, वह जीवित और समस्त सृष्टि का संचालक है। न उसे ऊँघ आती है और न नींद। आकाशों और धरती में जो कुछ है, सब उसी का है। उसकी अनुमति के बिना उसके समक्ष कौन सिफ़ारिश कर सकता है? जो कुछ उनके सामने है और जो कुछ उनके पीछे है, वह सब जानता है। वे उसके ज्ञान में से किसी चीज़ को भी घेर नहीं सकते, सिवाय उसके जो वह स्वयं चाहे। उसकी कुर्सी ने आकाशों और धरती को घेर रखा है, और उन दोनों की रक्षा उसे थकाती नहीं। वह सर्वोच्च और महानतम है।</div>
                 <span class="ref">(Nasa'i: 100)</span>
                 <button class="counter-btn" onclick="updateCount(this, 1, 'card9')">0 / 1</button>
             </div>
@@ -234,11 +257,14 @@
                 <div class="instruction-box urdu">ظہر، عصر، اور عشاء کے بعد 1 مرتبہ۔ جبکہ فجر اور مغرب کے بعد 3 مرتبہ پڑھیں۔</div>
                 <div class="instruction-box english">Read 1 time after Dhuhr, Asr, and Isha. Read 3 times after Fajr and Maghrib prayers.</div>
                 <div class="instruction-box bangla">যোহর, আসর ও ইশার পর ১ বার। আর ফজর ও মাগরিবের পর ৩ বার পড়বেন।</div>
+                <div class="instruction-box lang-ar">تُقرأ مرة واحدة بعد الظهر والعصر والعشاء، وثلاث مرات بعد الفجر والمغرب.</div>
+                <div class="instruction-box hindi">ज़ोहर, अस्र और इशा की नमाज़ के बाद 1 बार पढ़ें, तथा फ़ज्र और मग़रिब की नमाज़ के बाद 3 बार पढ़ें।</div>
                 
                 <div class="arabic">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ<br>قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ ۝</div>
                 <div class="urdu">ترجمہ: کہہ دیجیے وہ اللہ ایک ہے۔ اللہ بے نیاز ہے۔ نہ اس کی کوئی اولاد ہے اور نہ وہ کسی کی اولاد ہے۔ اور اس کے برابر کوئی نہیں۔</div>
                 <div class="english">Say, "He is Allah, [who is] One, Allah, the Eternal Refuge. He neither begets nor is born, Nor is there to Him any equivalent."</div>
                 <div class="bangla">বলুন, তিনি আল্লাহ, এক, অদ্বিতীয়। আল্লাহ অমুখাপেক্ষী। তিনি কাউকে জন্ম দেননি এবং তাঁকেও জন্ম দেয়া হয়নি। এবং তাঁর সমতুল্য কেউ নেই।</div>
+                <div class="hindi">कह दीजिए: वह अल्लाह एक है। अल्लाह निरपेक्ष (बेनियाज़) है। न उसकी कोई संतान है और न वह किसी से जन्मा है, और उसके समतুল्य कोई नहीं।</div>
                 
                 <hr style="border: 0; border-top: 1px dashed #ccc; margin: 15px 0;">
 
@@ -246,6 +272,7 @@
                 <div class="urdu">ترجمہ: کہہ دیجیے! میں صبح کے رب کی پناہ مانگتا ہوں، ہر اس چیز کے شر سے جو اس نے پیدا کی، اور اندھیری رات کے شر سے جب وہ چھا جائے، اور گرہوں میں پھونکنے والیوں کے شر سے، اور حسد کرنے والے کے شر سے جب وہ حسد کرے۔</div>
                 <div class="english">Say, "I seek refuge in the Lord of daybreak, From the evil of that which He created, And from the evil of darkness when it settles, And from the evil of the blowers in knots, And from the evil of an envier when he envies."</div>
                 <div class="bangla">বলুন, আমি আশ্রয় গ্রহণ করছি প্রভাতের পালনকর্তার। তিনি যা সৃষ্টি করেছেন, তার অনিষ্ট থেকে। এবং অন্ধকার রাত্রির অনিষ্ট থেকে, যখন তা সমাগত হয়। এবং গ্রন্থিতে ফুৎকার দিয়ে জাদুকারিণীদের অনিষ্ট থেকে। এবং হিংসুকের অনিষ্ট থেকে, যখন সে হিংসা করে।</div>
+                <div class="hindi">कह दीजिए: मैं भोर के स्वामी (प्रभु) की शरण लेता हूँ, प्रत्येक उस वस्तु की बुराई से जो उसने रची है, और घने अंधकार वाली रात की बुराई से जब वह छा जाए, और गाँठों में फूँकने वालों की बुराई से, तथा ईर्ष्या करने वाले की बुराई से जब वह ईर्ष्या करे।</div>
 
                 <hr style="border: 0; border-top: 1px dashed #ccc; margin: 15px 0;">
 
@@ -253,9 +280,10 @@
                 <div class="urdu">ترجمہ: کہہ دیجیے! میں لوگوں کے رب کی پناہ مانگتا ہوں، لوگوں کے بادشاہ کی، لوگوں کے معبود کی، وسوسہ ڈالنے والے پیچھے ہٹ جانے والے (شیطان) کے شر سے، جو لوگوں کے سینوں میں وسوسہ ڈالتا ہے، چاہے وہ جنوں میں سے ہو یا انسانوں میں سے۔</div>
                 <div class="english">Say, "I seek refuge in the Lord of mankind, The King of mankind, The God of mankind, From the evil of the retreating whisperer - Who whispers [evil] into the breasts of mankind - From among the jinn and mankind."</div>
                 <div class="bangla">বলুন, আমি আশ্রয় চাই মানুষের পালনকর্তার। মানুষের অধিপতির, মানুষের মাবুদের। তার কুমন্ত্রণার অনিষ্ট থেকে, যে কুমন্ত্রণা দেয় ও আত্মগোপন করে। যে মানুষের অন্তরে কুমন্ত্রণা দেয়। জিন ও মানুষের মধ্য থেকে।</div>
+                <div class="hindi">कह दीजिए: मैं मनुष्यों के पालनहार, मनुष्यों के सम्राट और मनुष्यों के पूज्य की शरण लेता हूँ — फुसलाकर पीछे हटने वाले (शैतान) की बुराई से, जो लोगों के हृदयों में कुविचार डालता है, चाहे वह जिन्नों में से हो या मनुष्यों में से।</div>
                 
                 <span class="ref">(Abu Dawud: 1523)</span>
-                <button class="counter-btn" onclick="updateCount(this, 1, 'card10')">پڑھ لیا ✅</button>
+                <button class="counter-btn" onclick="updateCount(this, 1, 'card10')">0 / 1</button>
             </div>
 
             <div class="card" id="card10">
@@ -264,21 +292,21 @@
                 <div class="urdu">اے اللہ! میں تجھ سے نفع بخش علم، پاکیزہ رزق اور قبول ہونے والے عمل کا سوال کرتا ہوں۔</div>
                 <div class="english">O Allah, I ask You for knowledge that is of benefit, a good provision, and deeds that will be accepted.</div>
                 <div class="bangla">হে আল্লাহ! আমি আপনার নিকট উপকারী জ্ঞান, পবিত্র রিজিক এবং কবুলযোগ্য আমলের প্রার্থনা করছি।</div>
+                <div class="hindi">हे अल्लाह! मैं तुझसे कल्याणकारी ज्ञान, पवित्र आजीविका और स्वीकार होने वाले सत्कर्मों की याचना करता हूँ।</div>
                 <span class="ref">(Ibn Majah: 925)</span>
                 <button class="counter-btn" onclick="updateCount(this, 1, 'end')">0 / 1</button>
             </div>
 
-            <a href="azkar_menu.html" class="back-btn" id="btnBack">واپس جائیں</a>
+            <a href="azkar_menu.html" onclick="goBackSafe('azkar_menu.html'); return false;" class="back-btn" id="btnBack">واپس جائیں</a>
 
         </div>
     </div>
 
     <script>
-        // 🌟 1. Hardware Back Button Fix 🌟
-        window.addEventListener("popstate", function (event) {
-            window.location.href = 'azkar_menu.html';
-        });
-        history.pushState(null, document.title, location.href);
+        function goBackSafe(fallbackUrl) {
+            if (window.DailyAzkarPWA) { return DailyAzkarPWA.goBack(fallbackUrl); }
+            window.location.href = fallbackUrl;
+        }
 
         const uiText = {
             ur: { 
@@ -303,7 +331,12 @@
                 title: "সালাতের পরের আজকার", btn_count: "গণনা: ", btn_done: "সম্পন্ন ✅", back: "ফিরে যান", 
                 msg_done: "মাশাআল্লাহ! আজকার সম্পন্ন হয়েছে। আল্লাহ কবুল করুন! 🤲", 
                 title_tasbeeh: "তাসবীহ", title_hundred: "১০০ বার পূর্ণ করুন", title_kursi: "আয়াতুল কুরসী", 
-                title_3qul: "৩ কুল", title_fajr: "শুধুমাত্র ফজরের পরের দোয়া"
+                title_3qul: "৩ কুল", title_fajr: "শুধুমাত্র ফজরের পরের দোয়া" },
+            hi: {
+                title: "नमाज़ के बाद के अज़कार", btn_count: "गिनती: ", btn_done: "पूर्ण ✅", back: "वापस जाएँ",
+                msg_done: "माशाअल्लाह! नमाज़ के अज़कार पूर्ण हुए। अल्लाह स्वीकार करे! 🤲",
+                title_tasbeeh: "तस्बीह-ए-फ़ातिमी", title_hundred: "100 की संख्या पूर्ण करें", title_kursi: "आयतुल कुर्सी",
+                title_3qul: "तीनों मुअव्विज़ात (क़ुल)", title_fajr: "केवल फ़ज्र की नमाज़ के बाद की दुआ"
             }
         };
 
@@ -311,21 +344,21 @@
 
         window.onload = function() {
             currentLang = localStorage.getItem('selectedLang') || 'ur';
+            if (!uiText[currentLang]) currentLang = 'ur';
             document.documentElement.lang = currentLang;
+            document.documentElement.dir = (currentLang === 'en' || currentLang === 'bn' || currentLang === 'hi') ? 'ltr' : 'rtl';
 
-            const text = uiText[currentLang];
-            if(text) {
-                // UI Titles
-                document.getElementById('pageTitle').innerText = text.title;
-                document.getElementById('btnBack').innerText = text.back;
-                
-                // Section Titles
-                if(document.getElementById('title_tasbeeh')) document.getElementById('title_tasbeeh').innerText = text.title_tasbeeh;
-                if(document.getElementById('title_hundred')) document.getElementById('title_hundred').innerText = text.title_hundred;
-                if(document.getElementById('title_kursi')) document.getElementById('title_kursi').innerText = text.title_kursi;
-                if(document.getElementById('title_3qul')) document.getElementById('title_3qul').innerText = text.title_3qul;
-                if(document.getElementById('title_fajr')) document.getElementById('title_fajr').innerText = text.title_fajr;
-            }
+            const text = uiText[currentLang] || uiText['ur'];
+            // UI Titles
+            document.getElementById('pageTitle').innerText = text.title;
+            document.getElementById('btnBack').innerText = text.back;
+            
+            // Section Titles
+            if(document.getElementById('title_tasbeeh')) document.getElementById('title_tasbeeh').innerText = text.title_tasbeeh;
+            if(document.getElementById('title_hundred')) document.getElementById('title_hundred').innerText = text.title_hundred;
+            if(document.getElementById('title_kursi')) document.getElementById('title_kursi').innerText = text.title_kursi;
+            if(document.getElementById('title_3qul')) document.getElementById('title_3qul').innerText = text.title_3qul;
+            if(document.getElementById('title_fajr')) document.getElementById('title_fajr').innerText = text.title_fajr;
 
             // Update Counter Buttons Initial Text
             let btns = document.querySelectorAll('.counter-btn');
@@ -340,7 +373,7 @@
         };
 
         function updateCount(btn, max, nextCardId) {
-            let textData = uiText[currentLang];
+            let textData = uiText[currentLang] || uiText['ur'];
 
             // 🟢 Agar pehle se complete hai, to direct auto-scroll ho jaye 🟢
             if (btn.innerText.includes('✅')) {

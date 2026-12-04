@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Qibla Compass - Daily Azkar</title>
+
+    <link rel="manifest" href="manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Daily Azkar">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="stylesheet" href="pwa.css">
+    <script src="pwa.js"></script>
+    <script src="prayer_engine.js"></script>
+
+    <style>
+        * { font-weight: normal !important; box-sizing: border-box; }
+
+        @font-face { font-family: 'MyUrduFont'; src: url('fonts/jameel.ttf'); font-display: swap; }
+        @font-face { font-family: 'Amiri'; src: url('fonts/amiri.ttf'); font-display: swap; }
+        @font-face { font-family: 'TiroHindi'; src: url('fonts/tiro_hindi.ttf'); font-display: swap; }
+        @font-face { font-family: 'TiroBangla'; src: url('fonts/tiro_bangla.ttf'); font-display: swap; }
+
+        :root {
+            --notch-height: calc(max(4px, env(safe-area-inset-top)) + 28px);
+        }
+
+        html, body {
+            height: 100%; width: 100%; margin: 0; padding: 0; overflow: hidden;
+            background-color: #061F18;
+            background-image: linear-gradient(160deg, #092B21 0%, #061F18 55%, #041510 100%);
+            color: #FAF6EA;
+        }
+
+        html[lang="ur"] body, html[lang="en"] body { font-family: 'MyUrduFont', 'Arial', sans-serif; }
+        html[lang="ar"] body { font-family: 'Amiri', serif; }
+        html[lang="bn"] body { font-family: 'TiroBangla', 'Noto Sans Bengali', sans-serif; }
+        html[lang="hi"] body { font-family: 'TiroHindi', 'Noto Serif Devanagari', sans-serif; line-height: 1.5; }
+
+        .global-notch {
+            position: fixed; top: 0; left: 0; width: 100%; height: var(--notch-height);
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 14px; background-color: #061F18;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.28);
+            color: #e0f2f1; font-size: 13px; z-index: 500; direction: ltr;
+        }
+        .global-notch .ar-text { font-family: 'Amiri', serif; font-size: 16px; color: #E6C265; direction: rtl; }
+        .global-notch .en-text { font-family: inherit; color: #E6C265; letter-spacing: 0.5px; }
+
+        .app-container {
+            display: flex; flex-direction: column; height: 100%; width: 100%;
+            max-width: 800px; margin: 0 auto; padding-top: var(--notch-height);
+        }
+
+        .fixed-header { flex: 0 0 auto; width: 100%; padding: 10px 10px 4px 10px; z-index: 10; }
+        .header-box {
+            background: linear-gradient(145deg, #0D362A, #08241B);
+            border: 1px solid rgba(212, 175, 55, 0.55);
+            color: #E6C265; padding: 12px; border-radius: 14px;
+            font-size: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .scrollable-content {
+            flex: 1; overflow-y: auto; padding: 10px 12px 32px 12px;
+            -webkit-overflow-scrolling: touch; scrollbar-width: none;
+        }
+        .scrollable-content::-webkit-scrollbar { display: none; }
+
+        .q-card {
+            background: linear-gradient(155deg, rgba(14, 52, 40, 0.95), rgba(8, 32, 24, 0.97));
+            border: 1px solid rgba(212, 175, 55, 0.42);
+            border-radius: 16px; padding: 14px; margin-bottom: 12px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+            text-align: center;
+        }
+
+        .q-status {
+            font-size: 17px; padding: 8px 12px; border-radius: 10px;
+            background: rgba(6, 31, 24, 0.72); border: 1px solid rgba(212, 175, 55, 0.32);
+            color: #E6C265; margin-bottom: 12px; min-height: 24px;
+        }
+        .q-status.aligned {
+            color: #4CE099; border-color: #4CE099; background: rgba(19, 86, 56, 0.5);
+        }
+
+        .compass-wrap {
+            position: relative; width: 264px; height: 264px; margin: 4px auto 12px auto;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .compass-svg {
+            width: 100%; height: 100%; display: block;
+            filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.45));
+        }
+
+        .q-stats {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px;
+        }
+        .q-stat-box {
+            background: rgba(6, 31, 24, 0.78); border: 1px solid rgba(212, 175, 55, 0.32);
+            border-radius: 10px; padding: 8px 6px;
+        }
+        .q-stat-lbl { font-size: 12px; color: #B9D5CA; display: block; margin-bottom: 2px; }
+        .q-stat-val { font-size: 15px; color: #F0D57A; direction: ltr; display: block; word-break: break-word; }
+
+        .q-btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+        .q-btn-gold {
+            flex: 1; min-width: 140px; padding: 10px 14px; border-radius: 10px; border: none;
+            background: linear-gradient(135deg, #E6C265, #D4AF37); color: #061F18;
+            font-family: inherit; font-size: 15px; cursor: pointer;
+        }
+        .q-btn-dark {
+            flex: 1; min-width: 140px; padding: 10px 14px; border-radius: 10px;
+            background: #0D362A; color: #FAF6EA; border: 1px solid rgba(212, 175, 55, 0.5);
+            font-family: inherit; font-size: 15px; cursor: pointer;
+        }
+        .q-btn-gold:active, .q-btn-dark:active { transform: scale(0.97); }
+
+        .q-manual-box {
+            background: rgba(6, 31, 24, 0.72); border: 1px dashed rgba(212, 175, 55, 0.45);
+            border-radius: 12px; padding: 12px; margin-top: 10px; text-align: start;
+        }
+        .q-manual-title { font-size: 15px; color: #E6C265; margin-bottom: 6px; }
+        .q-slider { width: 100%; accent-color: #E6C265; cursor: pointer; margin: 6px 0; }
+
+        .q-input-row { display: flex; gap: 8px; margin-top: 8px; }
+        .q-input {
+            flex: 1; padding: 9px 10px; border-radius: 8px;
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            background: #072219; color: #FAF6EA; font-family: inherit; font-size: 15px;
+        }
+
+        .q-note {
+            font-size: 13.5px; line-height: 1.55; color: #D5E8E0; text-align: start;
+            background: rgba(212, 175, 55, 0.1); border: 1px dashed rgba(230, 194, 101, 0.5);
+            border-radius: 10px; padding: 10px 12px;
+        }
+
+        .q-sensor-badge {
+            display: inline-block; font-size: 12px; padding: 3px 10px; border-radius: 999px;
+            background: rgba(212, 175, 55, 0.16); color: #E6C265;
+            border: 1px solid rgba(212, 175, 55, 0.4); margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="globalNotchBar" class="global-notch">
+        <span class="en-text">Daily Azkar</span>
+        <span class="ar-text">الأذكار اليومية</span>
+    </div>
+
+    <div class="app-container">
+        <div class="fixed-header">
+            <div class="header-box pwa-header-has-back">
+                <a href="index.html" class="pwa-top-back-btn" onclick="return DailyAzkarPWA.goBack('index.html', event)">
+                    <svg viewBox="0 0 24 24"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+                    <span class="pwa-top-back-label">واپس</span>
+                </a>
+                <span class="pwa-header-title" id="ui_title">قبلہ نما</span>
+                <span class="pwa-header-spacer" aria-hidden="true"></span>
+            </div>
+        </div>
+
+        <div class="scrollable-content">
+            <div class="q-card">
+                <span class="q-sensor-badge" id="sensorBadge">Compass Standby</span>
+                <div class="q-status" id="qStatus">...</div>
+
+                <div class="compass-wrap">
+                    <svg class="compass-svg" viewBox="0 0 260 260" aria-label="Qibla Compass">
+                        <defs>
+                            <radialGradient id="dialGrad" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#113F31"/>
+                                <stop offset="85%" stop-color="#072219"/>
+                                <stop offset="100%" stop-color="#041510"/>
+                            </radialGradient>
+                        </defs>
+                        <!-- Fixed top lubber line -->
+                        <polygon points="130,3 124,15 136,15" fill="#E6C265"/>
+
+                        <!-- Rotating compass rose (rotates by -headingDeg) -->
+                        <g id="compassDialGroup" transform="rotate(0 130 130)">
+                            <circle cx="130" cy="130" r="114" fill="url(#dialGrad)" stroke="#D4AF37" stroke-width="2.5"/>
+                            <circle cx="130" cy="130" r="96" fill="none" stroke="rgba(212,175,55,0.28)" stroke-width="1" stroke-dasharray="3 5"/>
+                            <text x="130" y="34" text-anchor="middle" fill="#FF7043" font-size="16" font-family="sans-serif">N</text>
+                            <text x="226" y="135" text-anchor="middle" fill="#B9D5CA" font-size="14" font-family="sans-serif">E</text>
+                            <text x="130" y="236" text-anchor="middle" fill="#B9D5CA" font-size="14" font-family="sans-serif">S</text>
+                            <text x="34" y="135" text-anchor="middle" fill="#B9D5CA" font-size="14" font-family="sans-serif">W</text>
+                        </g>
+
+                        <!-- Qibla Needle (rotates by qiblaBearingDeg - headingDeg) -->
+                        <g id="qiblaNeedleGroup" transform="rotate(0 130 130)">
+                            <polygon points="130,34 120,126 140,126" fill="#E6C265"/>
+                            <polygon points="130,222 123,134 137,134" fill="rgba(185,213,202,0.35)"/>
+                            <!-- Kaaba square marker at needle tip -->
+                            <rect x="122" y="50" width="16" height="16" rx="2" fill="#111" stroke="#FAF6EA" stroke-width="1.2"/>
+                            <line x1="122" y1="55" x2="138" y2="55" stroke="#E6C265" stroke-width="1.8"/>
+                        </g>
+
+                        <circle cx="130" cy="130" r="10" fill="#0D362A" stroke="#E6C265" stroke-width="2.5"/>
+                    </svg>
+                </div>
+
+                <div class="q-stats">
+                    <div class="q-stat-box">
+                        <span class="q-stat-lbl" id="lblCity">City</span>
+                        <span class="q-stat-val" id="valCity">--</span>
+                    </div>
+                    <div class="q-stat-box">
+                        <span class="q-stat-lbl" id="lblBearing">Qibla</span>
+                        <span class="q-stat-val" id="valBearing">--°</span>
+                    </div>
+                    <div class="q-stat-box">
+                        <span class="q-stat-lbl" id="lblDist">Distance</span>
+                        <span class="q-stat-val" id="valDist">-- km</span>
+                    </div>
+                </div>
+
+                <div class="q-btn-row">
+                    <button type="button" class="q-btn-gold" id="btnEnableCompass" onclick="requestCompassPermission()">🧭 Enable Live Compass</button>
+                    <button type="button" class="q-btn-dark" id="btnRefreshLoc" onclick="detectLocation(true)">📍 Update GPS Location</button>
+                </div>
+
+                <div class="q-manual-box" id="manualHeadingBox">
+                    <div class="q-manual-title" id="lblManualHeading">Manual North Alignment (Fallback): <span id="valHeading" style="direction:ltr; color:#FAF6EA;">0°</span></div>
+                    <input type="range" min="0" max="359" value="0" class="q-slider" id="manualHeadingSlider" oninput="onManualHeadingInput(this.value)">
+                    <div style="font-size:12.5px; color:#B9D5CA;" id="lblManualHint">If sensors are unavailable, rotate slider to your phone's compass heading (0° = North).</div>
+                </div>
+            </div>
+
+            <!-- Location Fallback Card -->
+            <div class="q-card" style="text-align: start;">
+                <div class="q-manual-title" id="lblCityFallback">Manual City / Location Fallback</div>
+                <div class="q-input-row">
+                    <input type="text" class="q-input" id="qCityInput" placeholder="Lucknow, Makkah, London">
+                    <button type="button" class="q-btn-gold" style="flex:0 0 auto; min-width:auto;" id="btnSearchCity" onclick="searchCityManual()">🔍</button>
+                </div>
+                <div id="qLocMsg" style="font-size:13px; color:#E6C265; margin-top:6px;"></div>
+            </div>
+
+            <!-- Calibration & Sensor Limitations -->
+            <div class="q-note" id="qCalibrationNote"></div>
+        </div>
+    </div>
+
+    <script>
+        var i18n = {
+            ur: {
+                dir: 'rtl',
+                title: 'قبلہ نما',
+                city: 'شہر',
+                bearing: 'سمتِ قبلہ',
+                dist: 'فاصلہ',
+                enableCompass: '🧭 لائیو کمپاس چالو کریں',
+                compassActive: 'لائیو کمپاس فعال ہے',
+                compassDenied: 'کمپاس سینسر کی اجازت نہیں ملی — دستی سلائیڈر استعمال کریں',
+                compassUnsupported: 'اس ڈیوائس میں لائیو کمپاس دستیاب نہیں — دستی سلائیڈر استعمال کریں',
+                compassStandby: 'کمپاس تیار ہے',
+                updateLoc: '📍 موجودہ لوکیشن (GPS)',
+                needLoc: 'قبلہ معلوم کرنے کے لیے GPS دبائیں یا شہر تلاش کریں۔',
+                locSaved: 'لوکیشن محفوظ ہو گئی',
+                locErr: 'GPS لوکیشن نہیں مل سکی — نیچے شہر لکھ کر تلاش کریں۔',
+                manualHeading: 'دستی شمال ایڈجسٹمنٹ (متبادل):',
+                manualHint: 'اگر سینسر کام نہ کرے تو فون کی سمت (0° = شمال) سیٹ کریں یا اوپر درج زاویہ دیکھیں۔',
+                cityFallback: 'شہر تلاش کریں (اگر GPS دستیاب نہ ہو)',
+                cityPh: 'مثلاً: Lucknow, Makkah, Mumbai',
+                searching: 'تلاش جاری...',
+                cityNotFound: 'شہر نہیں ملا، درست نام لکھیں۔',
+                aligned: 'آپ کا رخ عین قبلہ کی طرف ہے',
+                turnRight: '{deg}° دائیں مڑیں',
+                turnLeft: '{deg}° بائیں مڑیں',
+                note: '⚠️ کیلیبریشن اور سینسر کی حدود: درست سمت کے لیے فون کو 8 کی شکل میں گھمائیں اور مقناطیس یا دھات سے دور رکھیں۔ iPhone Safari میں لائیو کمپاس کے لیے Motion & Orientation اجازت درکار ہوتی ہے؛ سینسر دستیاب نہ ہونے پر اوپر دیا گیا دستی سلائیڈر اور سمتِ قبلہ زاویہ استعمال کریں۔'
+            },
+            ar: {
+                dir: 'rtl',
+                title: 'اتجاه القبلة',
+                city: 'المدينة',
+                bearing: 'زاوية القبلة',
+                dist: 'المسافة',
+                enableCompass: '🧭 تفعيل البوصلة الحية',
+                compassActive: 'البوصلة الحية مفعّلة',
+                compassDenied: 'تم رفض إذن البوصلة — استخدم الشريط اليدوي أدناه',
+                compassUnsupported: 'مستشعر البوصلة غير مدعوم — استخدم الشريط اليدوي',
+                compassStandby: 'البوصلة جاهزة',
+                updateLoc: '📍 تحديث الموقع (GPS)',
+                needLoc: 'يرجى تفعيل GPS أو البحث عن مدينتك لحساب القبلة.',
+                locSaved: 'تم حفظ الموقع',
+                locErr: 'تعذر تحديد GPS — ابحث عن مدينتك يدوياً أدناه.',
+                manualHeading: 'الضبط اليدوي للشمال (بديل):',
+                manualHint: 'إذا لم تتوفر المستشعرات، اضبط اتجاه الهاتف (0° = الشمال) أو اتبع زاوية القبلة.',
+                cityFallback: 'البحث عن المدينة يدوياً',
+                cityPh: 'مثال: Makkah, Riyadh, Lucknow',
+                searching: 'جاري البحث...',
+                cityNotFound: 'المدينة غير موجودة.',
+                aligned: 'أنت متجه نحو القبلة تماماً',
+                turnRight: 'استدر {deg}° لليمين',
+                turnLeft: 'استدر {deg}° لليسار',
+                note: '⚠️ المعايرة وحدود المستشعرات: لمعايرة البوصلة حرّك الهاتف على شكل الرقم 8 وأبعده عن المعادن والمغناطيس. يتطلب سفاري على الآيفون إذن الحركة والاتجاه؛ وعند عدم توفره يمكنك استخدام الشريط اليدوي أعلاه.'
+            },
+            en: {
+                dir: 'ltr',
+                title: 'Qibla Compass',
+                city: 'City',
+                bearing: 'Qibla',
+                dist: 'Distance',
+                enableCompass: '🧭 Enable Live Compass',
+                compassActive: 'Live Compass Active',
+                compassDenied: 'Compass permission denied — use the manual dial below',
+                compassUnsupported: 'Live compass unavailable here — use the manual dial below',
+                compassStandby: 'Compass Standby',
+                updateLoc: '📍 Update GPS Location',
+                needLoc: 'Tap Update GPS Location or search your city below to compute Qibla.',
+                locSaved: 'Location updated',
+                locErr: 'Could not detect GPS — please search your city manually below.',
+                manualHeading: 'Manual North Alignment (Fallback):',
+                manualHint: 'If compass sensors are unavailable, set your phone heading (0° = North) or use the Qibla degree.',
+                cityFallback: 'Manual City Search (Location Fallback)',
+                cityPh: 'e.g., Bhatkal, Makkah, London',
+                searching: 'Searching...',
+                cityNotFound: 'City not found. Check spelling.',
+                aligned: 'Facing the Qibla accurately',
+                turnRight: 'Turn {deg}° right',
+                turnLeft: 'Turn {deg}° left',
+                note: '⚠️ Calibration & Sensor Limitations: Move your phone in a figure-8 motion and keep away from metal or magnets for better accuracy. On iPhone Safari, Motion & Orientation permission is required for live compass readings; if sensors are blocked or absent, use the manual dial and exact True-North Qibla bearing.'
+            },
+            bn: {
+                dir: 'ltr',
+                title: 'কিবলা কম্পাস',
+                city: 'শহর',
+                bearing: 'কিবলা কোণ',
+                dist: 'দূরত্ব',
+                enableCompass: '🧭 লাইভ কম্পাস চালু করুন',
+                compassActive: 'লাইভ কম্পাস সক্রিয়',
+                compassDenied: 'কম্পাস অনুমতি মেলেনি — নিচের ম্যানুয়াল স্লাইডার ব্যবহার করুন',
+                compassUnsupported: 'সেন্সর উপলব্ধ নয় — ম্যানুয়াল স্লাইডার ব্যবহার করুন',
+                compassStandby: 'কম্পাস প্রস্তুত',
+                updateLoc: '📍 অবস্থান আপডেট (GPS)',
+                needLoc: 'কিবলা নির্ণয় করতে GPS চাপুন বা নিচে শহর খুঁজুন।',
+                locSaved: 'অবস্থান সংরক্ষিত হয়েছে',
+                locErr: 'GPS পাওয়া যায়নি — নিচে শহর লিখে খুঁজুন।',
+                manualHeading: 'ম্যানুয়াল উত্তর সমন্বয় (বিকল্প):',
+                manualHint: 'সেন্সর না থাকলে ফোনের দিক (0° = উত্তর) সেট করুন।',
+                cityFallback: 'ম্যানুয়াল শহর অনুসন্ধান',
+                cityPh: 'যেমন: Kolkata, Dhaka, Makkah',
+                searching: 'খোঁজা হচ্ছে...',
+                cityNotFound: 'শহর পাওয়া যায়নি।',
+                aligned: 'আপনি সঠিক কিবলার দিকে মুখ করে আছেন',
+                turnRight: '{deg}° ডানদিকে ঘুরুন',
+                turnLeft: '{deg}° বামদিকে ঘুরুন',
+                note: '⚠️ ক্যালিব্রেশন ও সেন্সর সীমাবদ্ধতা: সঠিক দিকের জন্য ফোনটি ৮ (8) আকারে ঘোরান এবং ধাতব বস্তু থেকে দূরে রাখুন। আইফোন সাফারিতে লাইভ কম্পাসের জন্য Motion & Orientation অনুমতি প্রয়োজন; সেন্সর না থাকলে ম্যানুয়াল স্লাইডার ব্যবহার করুন।'
+            },
+            hi: {
+                dir: 'ltr',
+                title: 'क़िबला कम्पास',
+                city: 'शहर',
+                bearing: 'क़िबला कोण',
+                dist: 'दूरी',
+                enableCompass: '🧭 लाइव कम्पास चालू करें',
+                compassActive: 'लाइव कम्पास सक्रिय',
+                compassDenied: 'कम्पास अनुमति नहीं मिली — नीचे मैनुअल स्लाइडर उपयोग करें',
+                compassUnsupported: 'सेंसर उपलब्ध नहीं — मैनुअल स्लाइडर उपयोग करें',
+                compassStandby: 'कम्पास तैयार',
+                updateLoc: '📍 लोकेशन अपडेट (GPS)',
+                needLoc: 'क़िबला जानने के लिए GPS दबाएँ या नीचे अपना शहर खोजें।',
+                locSaved: 'लोकेशन सेव हो गई',
+                locErr: 'GPS नहीं मिला — कृपया नीचे शहर का नाम लिखकर खोजें।',
+                manualHeading: 'मैनुअल उत्तर समायोजन (विकल्प):',
+                manualHint: 'सेंसर उपलब्ध न होने पर फ़ोन की दिशा (0° = उत्तर) सेट करें।',
+                cityFallback: 'मैनुअल शहर खोज (लोकेशन विकल्प)',
+                cityPh: 'जैसे: Bhatkal, Lucknow, Makkah',
+                searching: 'खोज जारी...',
+                cityNotFound: 'शहर नहीं मिला।',
+                aligned: 'आपका मुख बिल्कुल क़िबला की ओर है',
+                turnRight: '{deg}° दाईं ओर मुड़ें',
+                turnLeft: '{deg}° बाईं ओर मुड़ें',
+                note: '⚠️ कैलिब्रेशन और सेंसर सीमाएँ: सटीक दिशा के लिए फ़ोन को 8 के आकार में घुमाएँ और चुंबक/धातु से दूर रखें। iPhone Safari में लाइव कम्पास के लिए Motion & Orientation अनुमति आवश्यक है; सेंसर न मिलने पर ऊपर मैनुअल स्लाइडर और क़िबला कोण का उपयोग करें।'
+            }
+        };
+
+        var currentLang = localStorage.getItem('selectedLang') || 'ur';
+        if (!i18n[currentLang]) currentLang = 'ur';
+
+        var qiblaBearing = null;
+        var currentHeading = 0;
+        var hasSmoothed = false;
+        var compassListenersAttached = false;
+        var hasReceivedSensor = false;
+        var isLiveCompass = false;
+
+        function t() { return i18n[currentLang] || i18n.en; }
+
+        function applyLocalization() {
+            var d = t();
+            document.documentElement.lang = currentLang;
+            document.documentElement.setAttribute('dir', d.dir);
+            document.getElementById('ui_title').textContent = d.title;
+            document.getElementById('lblCity').textContent = d.city;
+            document.getElementById('lblBearing').textContent = d.bearing;
+            document.getElementById('lblDist').textContent = d.dist;
+            document.getElementById('btnEnableCompass').textContent = d.enableCompass;
+            document.getElementById('btnRefreshLoc').textContent = d.updateLoc;
+            document.getElementById('lblManualHeading').childNodes[0].textContent = d.manualHeading + ' ';
+            document.getElementById('lblManualHint').textContent = d.manualHint;
+            document.getElementById('lblCityFallback').textContent = d.cityFallback;
+            document.getElementById('qCityInput').placeholder = d.cityPh;
+            document.getElementById('qCalibrationNote').textContent = d.note;
+            if (!isLiveCompass) {
+                document.getElementById('sensorBadge').textContent = d.compassStandby;
+            }
+            if (window.DailyAzkarPWA) DailyAzkarPWA.updateLanguage(currentLang);
+        }
+
+        function updateCompassVisuals() {
+            var dial = document.getElementById('compassDialGroup');
+            var needle = document.getElementById('qiblaNeedleGroup');
+            var hVal = document.getElementById('valHeading');
+            var statusEl = document.getElementById('qStatus');
+            var d = t();
+
+            if (hVal) hVal.textContent = Math.round(currentHeading) + '°';
+            if (dial) dial.setAttribute('transform', 'rotate(' + (-currentHeading).toFixed(1) + ' 130 130)');
+
+            if (qiblaBearing === null) {
+                if (needle) needle.setAttribute('transform', 'rotate(0 130 130)');
+                statusEl.classList.remove('aligned');
+                statusEl.textContent = d.needLoc;
+                return;
+            }
+
+            var relAngle = ((qiblaBearing - currentHeading) % 360 + 360) % 360;
+            if (needle) needle.setAttribute('transform', 'rotate(' + relAngle.toFixed(1) + ' 130 130)');
+
+            var delta = relAngle;
+            if (delta > 180) delta -= 360;
+
+            if (Math.abs(delta) <= 5) {
+                statusEl.classList.add('aligned');
+                statusEl.textContent = d.aligned;
+            } else {
+                statusEl.classList.remove('aligned');
+                var absDeg = Math.round(Math.abs(delta));
+                statusEl.textContent = (delta > 0 ? d.turnRight : d.turnLeft).replace('{deg}', String(absDeg));
+            }
+        }
+
+        function bindSavedLocation() {
+            var lat = parseFloat(localStorage.getItem('savedLat'));
+            var lon = parseFloat(localStorage.getItem('savedLon'));
+            var city = localStorage.getItem('savedCity') || '';
+
+            if (!isNaN(lat) && !isNaN(lon) && window.DailyAzkarEngine) {
+                qiblaBearing = DailyAzkarEngine.computeQiblaBearingDeg(lat, lon);
+                var distKm = DailyAzkarEngine.computeDistanceToKaabaKm(lat, lon);
+                document.getElementById('valCity').textContent = city || (lat.toFixed(2) + ', ' + lon.toFixed(2));
+                document.getElementById('valBearing').textContent = qiblaBearing.toFixed(1) + '°';
+                document.getElementById('valDist').textContent = Math.round(distKm).toLocaleString('en-US') + ' km';
+                updateCompassVisuals();
+                return true;
+            }
+            document.getElementById('valCity').textContent = '--';
+            document.getElementById('valBearing').textContent = '--°';
+            document.getElementById('valDist').textContent = '-- km';
+            updateCompassVisuals();
+            return false;
+        }
+
+        function detectLocation(explicit) {
+            var msgEl = document.getElementById('qLocMsg');
+            var d = t();
+            if (!navigator.geolocation) {
+                msgEl.textContent = d.locErr;
+                return;
+            }
+            if (explicit) msgEl.textContent = d.searching;
+            navigator.geolocation.getCurrentPosition(
+                function (pos) {
+                    var lat = pos.coords.latitude;
+                    var lon = pos.coords.longitude;
+                    localStorage.setItem('savedLat', String(lat));
+                    localStorage.setItem('savedLon', String(lon));
+                    if (!localStorage.getItem('savedCity')) {
+                        localStorage.setItem('savedCity', 'GPS Location');
+                    }
+                    // Reverse-geocode city name if online
+                    fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lon) + '&zoom=14&accept-language=en')
+                        .then(function (r) { return r.json(); })
+                        .then(function (data) {
+                            var a = data && data.address;
+                            var city = (a && (a.city || a.town || a.village || a.suburb || a.state_district || a.county)) || 'GPS Location';
+                            localStorage.setItem('savedCity', city);
+                            bindSavedLocation();
+                        })
+                        .catch(function () { bindSavedLocation(); });
+
+                    bindSavedLocation();
+                    msgEl.textContent = d.locSaved;
+                },
+                function () {
+                    msgEl.textContent = d.locErr;
+                },
+                { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
+            );
+        }
+
+        function searchCityManual() {
+            var q = (document.getElementById('qCityInput').value || '').trim();
+            var msgEl = document.getElementById('qLocMsg');
+            var d = t();
+            if (!q) return;
+            msgEl.textContent = d.searching;
+            fetch('https://nominatim.openstreetmap.org/search?format=json&q=' + encodeURIComponent(q) + '&addressdetails=1&accept-language=en')
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (res && res.length > 0) {
+                        var a = res[0].address;
+                        var cleanName = (a && (a.city || a.town || a.village || a.suburb || a.state_district || a.county)) || res[0].name || q;
+                        localStorage.setItem('savedLat', String(res[0].lat));
+                        localStorage.setItem('savedLon', String(res[0].lon));
+                        localStorage.setItem('savedCity', cleanName);
+                        localStorage.setItem('isAppSetupDone', 'yes');
+                        bindSavedLocation();
+                        msgEl.textContent = d.locSaved + ': ' + cleanName;
+                    } else {
+                        msgEl.textContent = d.cityNotFound;
+                    }
+                })
+                .catch(function () {
+                    msgEl.textContent = d.locErr;
+                });
+        }
+
+        function smoothHeading(target) {
+            if (!hasSmoothed) {
+                hasSmoothed = true;
+                return target;
+            }
+            var delta = (target - currentHeading) % 360;
+            if (delta > 180) delta -= 360;
+            if (delta < -180) delta += 360;
+            return ((currentHeading + delta * 0.22) % 360 + 360) % 360;
+        }
+
+        function handleOrientation(event) {
+            var heading = null;
+            if (typeof event.webkitCompassHeading === 'number' && !isNaN(event.webkitCompassHeading)) {
+                // iOS Safari magnetic compass heading (clockwise from North)
+                heading = event.webkitCompassHeading;
+            } else if (typeof event.alpha === 'number' && !isNaN(event.alpha) && (event.absolute === true || event.type === 'deviceorientationabsolute')) {
+                var screenAngle = (window.screen && window.screen.orientation && typeof window.screen.orientation.angle === 'number')
+                    ? window.screen.orientation.angle
+                    : (typeof window.orientation === 'number' ? window.orientation : 0);
+                heading = (360 - event.alpha + screenAngle) % 360;
+            }
+            if (heading === null) return;
+
+            heading = ((heading % 360) + 360) % 360;
+            hasReceivedSensor = true;
+            isLiveCompass = true;
+            document.getElementById('sensorBadge').textContent = t().compassActive;
+            currentHeading = smoothHeading(heading);
+            var slider = document.getElementById('manualHeadingSlider');
+            if (slider) slider.value = String(Math.round(currentHeading));
+            updateCompassVisuals();
+        }
+
+        function attachOrientationListeners() {
+            if (compassListenersAttached) return;
+            compassListenersAttached = true;
+            if ('ondeviceorientationabsolute' in window) {
+                window.addEventListener('deviceorientationabsolute', handleOrientation, true);
+            }
+            window.addEventListener('deviceorientation', handleOrientation, true);
+
+            // Detect missing hardware sensor after short delay
+            setTimeout(function () {
+                if (!hasReceivedSensor) {
+                    document.getElementById('sensorBadge').textContent = t().compassUnsupported;
+                }
+            }, 2500);
+        }
+
+        function requestCompassPermission() {
+            var d = t();
+            if (typeof DeviceOrientationEvent === 'undefined') {
+                document.getElementById('sensorBadge').textContent = d.compassUnsupported;
+                return;
+            }
+            if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+                DeviceOrientationEvent.requestPermission()
+                    .then(function (state) {
+                        if (state === 'granted') {
+                            attachOrientationListeners();
+                        } else {
+                            document.getElementById('sensorBadge').textContent = d.compassDenied;
+                        }
+                    })
+                    .catch(function () {
+                        document.getElementById('sensorBadge').textContent = d.compassDenied;
+                    });
+            } else {
+                attachOrientationListeners();
+            }
+        }
+
+        function onManualHeadingInput(val) {
+            isLiveCompass = false;
+            hasSmoothed = false;
+            currentHeading = parseFloat(val) || 0;
+            updateCompassVisuals();
+        }
+
+        window.addEventListener('DOMContentLoaded', function () {
+            applyLocalization();
+            var hasSaved = bindSavedLocation();
+            // Request GPS permission automatically only if no saved coordinates exist yet
+            if (!hasSaved) {
+                detectLocation(false);
+            }
+            // Auto-attach on platforms that don't require iOS requestPermission gesture
+            if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission !== 'function') {
+                attachOrientationListeners();
+            }
+        });
+    </script>
+</body>
+</html>

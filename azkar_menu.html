@@ -4,51 +4,62 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Daily Azkar</title>
-
     <link rel="manifest" href="manifest.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Daily Azkar">
     <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="stylesheet" href="pwa.css">
+    <script src="pwa.js"></script>
     <style>
+        * { font-weight: normal !important; }
+
         /* --- 1. FONTS --- */
-        @font-face { font-family: 'MyUrduFont'; src: url('fonts/jameel.ttf'); }
-        @font-face { font-family: 'Amiri'; src: url('fonts/amiri.ttf'); }
+        @font-face { font-family: 'MyUrduFont'; src: url('fonts/jameel.ttf'); font-display: swap; }
+        @font-face { font-family: 'Amiri'; src: url('fonts/amiri.ttf'); font-display: swap; }
+        @font-face { font-family: 'TiroHindi'; src: url('fonts/tiro_hindi.ttf'); font-display: swap; }
+        @font-face { font-family: 'TiroBangla'; src: url('fonts/tiro_bangla.ttf'); font-display: swap; }
         
         :root {
             /* 🌟 Notch bar ki height fix ki gayi hai 🌟 */
-            --notch-height: calc(max(5px, env(safe-area-inset-top)) + 30px);
+            --notch-height: calc(max(4px, env(safe-area-inset-top)) + 28px);
         }
 
         /* --- 2. DYNAMIC FONT HANDLING --- */
-        /* Urdu & English -> Jameel Noori */
-        html[lang="ur"] body, html[lang="en"] body { font-family: 'MyUrduFont', 'Arial', sans-serif; }
+        /* Urdu -> Jameel Noori */
+        html[lang="ur"] body { font-family: 'MyUrduFont', 'Arial', sans-serif; }
+        /* English -> Clean Latin */
+        html[lang="en"] body { font-family: 'MyUrduFont', sans-serif; }
         /* Arabic -> Amiri */
         html[lang="ar"] body { font-family: 'Amiri', serif; }
-        /* Bangla -> System Default */
-        html[lang="bn"] body { font-family: 'Arial', sans-serif; }
+        /* Bangla -> System Bengali */
+        html[lang="bn"] body { font-family: 'TiroBangla', 'Noto Sans Bengali', 'Noto Serif Bengali', 'Roboto', sans-serif; }
+        html[lang="hi"] body { font-family: 'TiroHindi', 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif; }
 
         /* --- 3. MAIN LAYOUT SETTINGS --- */
         html, body {
             height: 100%; width: 100%; margin: 0; padding: 0;
             overflow: hidden; /* Main Scroll Locked */
-            background: url('https://i.pinimg.com/736x/87/05/29/8705296061680d2222301981297d2685.jpg') no-repeat center center fixed; 
+            background-color: #061F18;
+            background-image: linear-gradient(160deg, #092B21 0%, #061F18 55%, #041510 100%);
+            background-repeat: no-repeat;
+            background-position: center center;
+            background-attachment: fixed;
             background-size: cover;
             text-align: center;
         }
 
-        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 40, 30, 0.85); z-index: -1; }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(6, 31, 24, 0.88); z-index: -1; }
 
         /* 🌟 GLOBAL FIXED NOTCH BAR (Always Visible) 🌟 */
         .global-notch {
             position: fixed; top: 0; left: 0; width: 100%; height: var(--notch-height);
-            display: flex; justify-content: space-between; align-items: flex-end;
-            padding: 0 15px 8px 15px; box-sizing: border-box;
-            background-color: rgba(0,0,0,0.5); color: #e0f2f1; font-size: 13px; z-index: 500;
+            display: flex; justify-content: space-between; align-items: center; padding: 0 14px; box-sizing: border-box;
+            background-color: #061F18; border-bottom: 1px solid rgba(212, 175, 55, 0.28); color: #e0f2f1; font-size: 13px; z-index: 500;
             direction: ltr; box-shadow: 0 1px 3px rgba(0,0,0,0.3);
         }
-        .global-notch .ar-text { font-family: 'Amiri', serif; font-size: 16px; color: #ffeb3b; direction: rtl;}
-        .global-notch .en-text { font-family: sans-serif; letter-spacing: 1px; }
+        .global-notch .ar-text { font-family: 'Amiri', serif; font-size: 16px; color: #E6C265; direction: rtl;}
+        .global-notch .en-text { font-family: inherit; color: #E6C265; letter-spacing: 1px; }
 
         /* --- 4. APP CONTAINER --- */
         .app-container {
@@ -67,13 +78,11 @@
         }
 
         .header-box { 
-            background: rgba(255, 255, 255, 0.2); 
-            border: 1px solid rgba(255,255,255,0.3);
-            color: white; padding: 15px; 
+            background: linear-gradient(145deg, #0D362A, #08241B); border: 1px solid rgba(212, 175, 55, 0.55); color: #E6C265; padding: 15px; 
             border-radius: 15px; 
             width: 100%; box-sizing: border-box; margin: 0; margin-bottom: 10px;
-            font-size: 32px; font-weight: bold; 
-            text-shadow: 0 2px 4px black;
+            font-size: 22px; font-weight: normal; 
+            
             box-shadow: 0 4px 6px rgba(0,0,0,0.2);
         }
 
@@ -81,7 +90,7 @@
         .scrollable-content {
             flex: 1; overflow-y: auto; width: 100%;
             padding: 15px; box-sizing: border-box;
-            padding-bottom: max(50px, env(safe-area-inset-bottom));
+            padding-bottom: 16px;
             -webkit-overflow-scrolling: touch; 
             scrollbar-width: none; -ms-overflow-style: none;
             display: flex; flex-direction: column; align-items: center;
@@ -108,25 +117,24 @@
 
         /* --- ITEMS STYLING --- */
         .grid-item {
-            background: linear-gradient(145deg, #ffffff, #f0f0f0);
+            background: linear-gradient(155deg, #FCFBF7, #F1ECE0);
             padding: 20px 10px; border-radius: 20px; 
             text-align: center; text-decoration: none;
-            color: #1b5e20; 
+            color: #0F3D2E; 
             box-shadow: 0 4px 8px rgba(0,0,0,0.3); 
-            border: 2px solid #4CAF50;
+            border: 1px solid rgba(212, 175, 55, 0.65);
             display: flex; flex-direction: column; 
             align-items: center; justify-content: center; 
             height: 140px; transition: transform 0.1s;
         }
         .grid-item:active { transform: scale(0.95); background: #e8f5e9; }
         
-        .icon svg { width: 50px; height: 50px; margin-bottom: 10px; }
-        .item-title { font-size: 24px; font-weight: bold; white-space: nowrap; }
+        .icon svg { width: 44px; height: 44px; margin-bottom: 10px; }
+        .item-title { font-size: 18px; font-weight: normal; white-space: nowrap; }
 
         /* --- BACK BUTTON --- */
         .back-btn { 
-            display: inline-block; background: rgba(0,0,0,0.6); color: white; 
-            border: 1px solid rgba(255,255,255,0.5); padding: 12px 40px; 
+            display: inline-block; background: linear-gradient(145deg, #0D362A, #08241B); color: #E6C265; border: 1px solid rgba(212, 175, 55, 0.6); padding: 12px 40px; 
             border-radius: 30px; text-decoration: none; margin-top: 10px; 
             font-size: 22px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); transition: background 0.2s;
         }
@@ -146,7 +154,14 @@
     <div class="app-container">
 
         <div class="fixed-header">
-            <div class="header-box" id="page_title">روزانہ کے اذکار</div>
+            <div class="header-box pwa-header-has-back">
+                <a href="index.html" class="pwa-top-back-btn" onclick="return DailyAzkarPWA.goBack('index.html', event)">
+                    <svg viewBox="0 0 24 24"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+                    <span class="pwa-top-back-label">واپس</span>
+                </a>
+                <span class="pwa-header-title" id="page_title">روزانہ کے اذکار</span>
+                <span class="pwa-header-spacer" aria-hidden="true"></span>
+            </div>
         </div>
 
         <div class="scrollable-content">
@@ -199,18 +214,16 @@
 
             </div>
 
-            <a href="index.html" class="back-btn" id="btn_back">واپس جائیں</a>
+            <a href="index.html" onclick="goBackSafe('index.html'); return false;" class="back-btn" id="btn_back">واپس جائیں</a>
 
         </div>
     </div>
 
     <script>
-        // 🌟 1. Hardware Back Button Fix 🌟
-        // Agar user mobile ka apna back button dabaye, tou index.html par jaye.
-        window.addEventListener("popstate", function (event) {
-            window.location.href = 'index.html';
-        });
-        history.pushState(null, document.title, location.href);
+        function goBackSafe(fallbackUrl) {
+            if (window.DailyAzkarPWA) { return DailyAzkarPWA.goBack(fallbackUrl); }
+            window.location.href = fallbackUrl;
+        }
 
         const translations = {
             ur: {
@@ -255,7 +268,17 @@
                 salah: "সালাতের পর",
                 jawami: "জাওয়ামিউদ দুআ",
                 munasabat: "দৈনন্দিন দোয়া",
-                back: "ফিরে যান"
+                back: "ফিরে যান" },
+            hi: {
+                dir: "ltr",
+                title: "दैनिक अज़कार",
+                morning: "सुबह के अज़कार",
+                evening: "शाम के अज़कार",
+                sleep: "सोने से पहले के अज़कार",
+                salah: "नमाज़ के बाद",
+                jawami: "जवामिउद दुआ",
+                munasabat: "दैनिक अवसरों की दुआएँ",
+                back: "वापस जाएँ"
             }
         };
 

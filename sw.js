@@ -1,6 +1,8 @@
-const CACHE_NAME = 'daily-azkar-v3';
+const CACHE_NAME = 'daily-azkar-v6';
+const RUNTIME_CACHE = 'daily-azkar-runtime-v1';
+const ACTIVE_CACHES = [CACHE_NAME, RUNTIME_CACHE];
 
-// Yahan humne aapki saari files ka naam likh diya hai taaki offline save ho jayein
+// Precache only verified same-origin local assets (no external CDN URLs in addAll)
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -10,6 +12,7 @@ const ASSETS_TO_CACHE = [
   './eidain.html',
   './evening.html',
   './hajj.html',
+  './jawami_dua.html',
   './juma.html',
   './kahf_full.html',
   './morning.html',
@@ -25,30 +28,56 @@ const ASSETS_TO_CACHE = [
   './surah_sajdah.html',
   './zakat.html',
   './manifest.json',
+  './pwa.css',
+  './pwa.js',
+  './prayer_engine.js',
+  './qibla.html',
+  './reminders.html',
   './icon-192.png',
   './icon-512.png',
+  './data/daily_365.js',
+  './data/bhatkal_shafi.js',
+  './vendor/swiper-bundle.min.css',
+  './vendor/swiper-bundle.min.js',
+  './vendor/quran_names.js',
   './fonts/jameel.ttf',
   './fonts/amiri.ttf',
-  './fonts/tiro.ttf'
+  './fonts/tiro_bangla.ttf',
+  './fonts/tiro_hindi.ttf',
+  './eid/index.html',
+  './eid/style.css',
+  './eid/script.js'
 ];
 
-// Install Event
+// External UI assets eligible for safe runtime caching (excludes live APIs & large Mushaf page sets)
+function isCacheableExternalAsset(url) {
+  if (url.hostname === 'cdn.jsdelivr.net' && url.pathname.indexOf('/npm/swiper') === 0) {
+    return true;
+  }
+  if (url.hostname === 'cdnjs.cloudflare.com' && url.pathname.indexOf('/ajax/libs/font-awesome') === 0) {
+    return true;
+  }
+  if (url.hostname === 'i.pinimg.com' || url.hostname === 'upload.wikimedia.org') {
+    return true;
+  }
+  return false;
+}
+
+// Install Event: precache local app shell
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS_TO_CACHE);
-    })
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_TO_CACHE))
   );
   self.skipWaiting();
 });
 
-// Activate Event (Puraana data delete karne ke liye)
+// Activate Event: clean up old caches
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames.map((cache) => {
-          if (cache !== CACHE_NAME) {
+          if (!ACTIVE_CACHES.includes(cache)) {
             return caches.delete(cache);
           }
         })
@@ -58,13 +87,69 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Fetch Event (Pehle offline dikhayega, na ho to net se layega)
+// Fetch Event: safe offline-capable routing with graceful fallbacks
 self.addEventListener('fetch', (event) => {
-  event.respondWith(
-    caches.match(event.request).then((response) => {
-      return response || fetch(event.request);
-    })
-  );
+  if (event.request.method !== 'GET') return;
 
+  const url = new URL(event.request.url);
+
+  // Same-origin requests
+  if (url.origin === self.location.origin) {
+    // HTML page navigations: network-first with cache fallback
+    if (event.request.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
+      event.respondWith(
+        fetch(event.request)
+          .then((networkResponse) => {
+            if (networkResponse && networkResponse.ok) {
+              const copy = networkResponse.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+            }
+            return networkResponse;
+          })
+          .catch(() => {
+            return caches.match(event.request, { ignoreSearch: true }).then((cached) => {
+              return cached || caches.match('./index.html');
+            });
+          })
+      );
+      return;
+    }
+
+    // Local fonts, styles, scripts, icons: cache-first with runtime update
+    event.respondWith(
+      caches.match(event.request, { ignoreSearch: true }).then((cached) => {
+        if (cached) return cached;
+        return fetch(event.request)
+          .then((networkResponse) => {
+            if (networkResponse && networkResponse.ok) {
+              const copy = networkResponse.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+            }
+            return networkResponse;
+          })
+          .catch(() => new Response('', { status: 504, statusText: 'Offline' }));
+      })
+    );
+    return;
+  }
+
+  // External UI CDN assets (Swiper, Font Awesome, background/badge): safe stale-while-revalidate
+  if (isCacheableExternalAsset(url)) {
+    event.respondWith(
+      caches.open(RUNTIME_CACHE).then((cache) => {
+        return cache.match(event.request).then((cached) => {
+          const networkFetch = fetch(event.request)
+            .then((networkResponse) => {
+              if (networkResponse && (networkResponse.ok || networkResponse.type === 'opaque')) {
+                cache.put(event.request, networkResponse.clone());
+              }
+              return networkResponse;
+            })
+            .catch(() => cached || new Response('', { status: 504, statusText: 'Offline' }));
+
+          return cached || networkFetch;
+        });
+      })
+    );
+  }
 });
-

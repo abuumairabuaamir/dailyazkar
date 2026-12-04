@@ -4,21 +4,25 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Ahkam & Zakat Calculator</title>
-
     <link rel="manifest" href="manifest.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Daily Azkar">
     <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="stylesheet" href="pwa.css">
+    <script src="pwa.js"></script>
     <style>
+        * { font-weight: normal !important; }
+
         /* --- 1. FONTS SETUP --- */
-        @font-face { font-family: 'MyUrduFont'; src: url('fonts/jameel.ttf'); }
-        @font-face { font-family: 'Amiri'; src: url('fonts/amiri.ttf'); }
-        @font-face { font-family: 'TiroBangla'; src: url('fonts/tiro.ttf'); }
+        @font-face { font-family: 'MyUrduFont'; src: url('fonts/jameel.ttf'); font-display: swap; }
+        @font-face { font-family: 'Amiri'; src: url('fonts/amiri.ttf'); font-display: swap; }
+        @font-face { font-family: 'TiroHindi'; src: url('fonts/tiro_hindi.ttf'); font-display: swap; }
+        @font-face { font-family: 'TiroBangla'; src: url('fonts/tiro_bangla.ttf'); font-display: swap; }
 
         :root {
             /* 🌟 Notch bar ki height fix ki gayi hai 🌟 */
-            --notch-height: calc(max(5px, env(safe-area-inset-top)) + 30px);
+            --notch-height: calc(max(4px, env(safe-area-inset-top)) + 28px);
         }
 
         /* --- 2. MAIN LAYOUT SETTINGS --- */
@@ -32,25 +36,26 @@
         html[lang="ur"] body { font-family: 'MyUrduFont', sans-serif; direction: rtl; }
         html[lang="ar"] body { font-family: 'Amiri', serif; direction: rtl; }
         html[lang="en"] body { font-family: 'MyUrduFont', sans-serif; direction: ltr; } 
-        html[lang="bn"] body { font-family: 'TiroBangla', serif; direction: ltr; }
+        html[lang="bn"] body { font-family: 'TiroBangla', 'Noto Sans Bengali', 'Noto Serif Bengali', 'Roboto', sans-serif; direction: ltr; }
+        html[lang="hi"] body { font-family: 'TiroHindi', 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif; direction: ltr; }
 
         /* --- SHOW/HIDE LOGIC --- */
-        .lang-ur, .lang-en, .lang-bn, .lang-ar { display: none !important; }
+        .lang-ur, .lang-en, .lang-bn, .lang-ar, .lang-hi { display: none !important; }
         html[lang="ur"] .lang-ur { display: block !important; }
         html[lang="en"] .lang-en { display: block !important; }
         html[lang="bn"] .lang-bn { display: block !important; }
         html[lang="ar"] .lang-ar { display: block !important; }
+        html[lang="hi"] .lang-hi { display: block !important; }
 
         /* 🌟 GLOBAL FIXED NOTCH BAR (Always Visible) 🌟 */
         .global-notch {
             position: fixed; top: 0; left: 0; width: 100%; height: var(--notch-height);
-            display: flex; justify-content: space-between; align-items: flex-end;
-            padding: 0 15px 8px 15px; box-sizing: border-box;
-            background-color: #1b5e20; color: #e0f2f1; font-size: 13px; z-index: 500;
+            display: flex; justify-content: space-between; align-items: center; padding: 0 14px; box-sizing: border-box;
+            background-color: #061F18; border-bottom: 1px solid rgba(212, 175, 55, 0.28); color: #e0f2f1; font-size: 13px; z-index: 500;
             direction: ltr; box-shadow: 0 1px 3px rgba(0,0,0,0.3);
         }
-        .global-notch .ar-text { font-family: 'Amiri', serif; font-size: 16px; color: #ffeb3b; direction: rtl;}
-        .global-notch .en-text { font-family: sans-serif; letter-spacing: 1px; }
+        .global-notch .ar-text { font-family: 'Amiri', serif; font-size: 16px; color: #E6C265; direction: rtl;}
+        .global-notch .en-text { font-family: inherit; color: #E6C265; letter-spacing: 1px; }
 
 
         .app-container {
@@ -70,26 +75,27 @@
         .header-box { 
             background: #33691e; color: white; padding: 12px; 
             border-radius: 10px; text-align: center; 
-            font-size: 26px; font-weight: bold; 
+            font-size: 22px; font-weight: normal; 
             margin-bottom: 10px;
         }
 
         /* Open Calculator Button */
         .open-calc-btn {
-            background: #c62828; color: white; border: none; text-decoration: none;
-            padding: 12px; width: 100%; border-radius: 8px;
-            font-family: inherit; font-size: 20px; font-weight: bold;
-            cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            background: linear-gradient(135deg, #0C3126 0%, #061F18 100%);
+            color: #FAF6EA; border: 1.5px solid #D4AF37; text-decoration: none;
+            padding: 12px 16px; width: 100%; border-radius: 10px;
+            font-family: inherit; font-size: 20px; font-weight: normal;
+            cursor: pointer; box-shadow: 0 3px 10px rgba(6, 31, 24, 0.28);
             display: flex; align-items: center; justify-content: center; gap: 10px;
-            box-sizing: border-box;
+            box-sizing: border-box; transition: transform 0.12s, opacity 0.15s;
         }
-        .open-calc-btn:active { transform: scale(0.98); }
+        .open-calc-btn:active { transform: scale(0.98); opacity: 0.92; }
 
         /* --- SCROLLABLE CONTENT --- */
         .scrollable-content {
             flex: 1; overflow-y: auto; width: 100%;
             padding: 15px; box-sizing: border-box;
-            padding-bottom: max(80px, env(safe-area-inset-bottom));
+            padding-bottom: 16px;
             -webkit-overflow-scrolling: touch; 
             scrollbar-width: none;
         }
@@ -100,7 +106,7 @@
             box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 15px; 
             border-right: 5px solid #33691e; 
         }
-        html[lang="en"] .card, html[lang="bn"] .card { border-right: none; border-left: 5px solid #33691e; }
+        html[lang="en"] .card, html[lang="bn"] .card, html[lang="hi"] .card { border-right: none; border-left: 5px solid #33691e; }
 
         h3 { color: #1b5e20; border-bottom: 1px solid #dcedc8; padding-bottom: 5px; margin-top: 0; }
         p, li { font-size: 19px; line-height: 1.7; color: #333; margin-bottom: 5px; }
@@ -109,12 +115,12 @@
         .arabic-text { font-family: 'Amiri', serif; font-size: 20px; color: #2e7d32; background: #e8f5e9; padding: 8px; border-radius: 6px; text-align: center; margin: 10px 0; border: 1px solid #c8e6c9; direction: rtl; }
         .ref { font-size: 14px; color: #757575; display: block; margin-top: 5px; font-family: sans-serif; text-align: center;}
         
-        .alert-box { background: #ffebee; color: #c62828; padding: 10px; border-radius: 5px; border: 1px dashed #ef5350; font-weight: bold; text-align: center; margin-top: 10px; font-size: 18px; }
+        .alert-box { background: #ffebee; color: #c62828; padding: 10px; border-radius: 5px; border: 1px dashed #ef5350; font-weight: normal; text-align: center; margin-top: 10px; font-size: 18px; }
 
         .back-btn { display: block; background: #33691e; color: white; text-align: center; padding: 12px; border-radius: 8px; text-decoration: none; margin-top: 20px; font-size: 20px; font-family: inherit; }
 
         .fiqh-note { background: #fff3e0; padding: 12px; border-radius: 8px; border-right: 4px solid #ff9800; margin-top: 10px; font-size: 18px; }
-        html[lang="en"] .fiqh-note, html[lang="bn"] .fiqh-note { border-right: none; border-left: 4px solid #ff9800; }
+        html[lang="en"] .fiqh-note, html[lang="bn"] .fiqh-note, html[lang="hi"] .fiqh-note { border-right: none; border-left: 4px solid #ff9800; }
         .fiqh-note b { color: #e65100; }
     </style>
 </head>
@@ -128,7 +134,14 @@
     <div class="app-container">
 
         <div class="fixed-header">
-            <div class="header-box" id="ui_page_title">احکامِ زکوٰۃ و فطرانہ</div>
+            <div class="header-box pwa-header-has-back">
+                <a href="index.html" class="pwa-top-back-btn" onclick="return DailyAzkarPWA.goBack('index.html', event)">
+                    <svg viewBox="0 0 24 24"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+                    <span class="pwa-top-back-label">واپس</span>
+                </a>
+                <span class="pwa-header-title" id="ui_page_title">احکامِ زکوٰۃ و فطرانہ</span>
+                <span class="pwa-header-spacer" aria-hidden="true"></span>
+            </div>
             <a href="calculator.html" class="open-calc-btn" id="ui_btn_open_calc">
                 <span>🧮</span> زکوٰۃ کیلکولیٹر کھولیں
             </a>
@@ -221,6 +234,25 @@
                     </div>
                 </div>
 
+                <div class="lang-hi">
+                    <p>ज़कात तब फ़र्ज़ (अनिवार्य) होती है जब संपत्ति निसाब तक पहुँच जाए और उस पर <b>एक चंद्र (हिजरी) वर्ष</b> पूरा हो जाए।</p>
+                    <ul>
+                        <li><b>सोना:</b> 85 ग्राम</li>
+                        <li><b>चाँदी:</b> 595 ग्राम</li>
+                    </ul>
+                    <div class="fiqh-note">
+                        <b>नक़द राशि और व्यापारिक माल का निसाब:</b><br>
+                        नक़दी का निसाब उस समय सोने और चाँदी में से जो अधिक सस्ता हो (सामान्यतः आजकल 595 ग्राम चाँदी का मूल्य), उसके बराबर माना जाता है ताकि निर्धनों को अधिक लाभ हो सके।
+                    </div>
+                    <div class="fiqh-note">
+                        <b>क्या सोना, चाँदी और नक़दी को मिलाकर गणना की जाए?</b><br>
+                        इस विषय में विद्वानों के मध्य दो दृष्टिकोण हैं:
+                        <ul>
+                            <li><b>अधिकांश विद्वान (हनफ़ी, मालिकी, हंबली):</b> सोना, चाँदी और नक़द संपत्ति का कुल मूल्य जोड़कर देखा जाता है; यदि वह चाँदी के निसाब तक पहुँच जाए तो संपूर्ण संपत्ति पर ज़कात अनिवार्य होती है।</li>
+                            <li><b>अहले-हदीस / सलफ़ी विद्वान (जैसे शैख़ अल-अल्बानी रह.):</b> सोना, चाँदी और नक़दी अलग-अलग वर्ग हैं; इन्हें आपस में नहीं मिलाया जाता। यदि सोना अकेला 85 ग्राम हो तो उस पर ज़कात होगी, और चाँदी अकेली 595 ग्राम हो तो उस पर ज़कात होगी। नक़दी और व्यापार का माल साथ जोड़ा जाता है (हमारे कैलकुलेटर में यह सुविधा उपलब्ध है)।</li>
+                        </ul>
+                    </div>
+                </div>
                 <div class="arabic-text">«لَيْسَ فِيمَا دُونَ خَمْسِ أَوَاقٍ مِنَ الوَرِقِ صَدَقَةٌ»</div>
                 <span class="ref">(Bukhari: 1447)</span>
             </div>
@@ -284,16 +316,34 @@
                     </div>
                 </div>
 
-                <div class="arabic-text">«فَرَضَ رَسُولُ اللَّهِ ﷺ زَكَاةَ الْفِطْرِ صَاعًا مِنْ تَمْرٍ أَوْ صَاعًا مِنْ شَعِيرٍ»</div>
+                <div class="lang-hi">
+                    <p>प्रत्येक मुस्लिम (पुरुष, स्त्री, बच्चे) पर सदक़ा-ए-फ़ित्र (फ़ितरा) अनिवार्य है:</p>
+                    <ul>
+                        <li><b>कब देना है?</b> ईद की नमाज़ के लिए निकलने से पहले।</li>
+                        <li><b>किसे देना है?</b> केवल निर्धन एवं ज़रूरतमंद मुसलमानों को।</li>
+                        <li><b>कितना देना है?</b> प्रति व्यक्ति एक 'सा' (लगभग 2.5 से 3 किलोग्राम)।</li>
+                        <li><b>किस रूप में?</b> मुख्य खाद्य अनाज (जैसे खजूर, जौ, चावल, गेहूँ) के रूप में देना सुन्नत है।</li>
+                    </ul>
+                    <div class="alert-box">
+                        ⚠ महत्वपूर्ण टिप्पणी (शैख़ अल-अल्बानी रह.):<br>
+                        सदक़तुल फ़ित्र को नक़द राशि के बजाय मुख्य खाद्य पदार्थ (अनाज/राशन) के रूप में अदा करना सुन्नत के अनुरूप है।
+                    </div>
+                </div>
+                <div class="arabic-text">«فَرَضَ رَسُولُ اللَّهِ ﷺ زَكَاةَ الْفِطْرِ صَاعًا مِنْ تَمْرٍ أَوْ صَاعًا مِنْ شَعِيرٍ»</div>
                 <span class="ref">(Bukhari: 1503)</span>
             </div>
 
-            <a href="index.html" class="back-btn" id="btnBack">واپس جائیں</a>
+            <a href="index.html" class="back-btn" id="btnBack" onclick="goBackSafe('index.html'); return false;">واپس جائیں</a>
 
         </div>
     </div>
 
     <script>
+        function goBackSafe(fallbackUrl) {
+            if (window.DailyAzkarPWA) { return DailyAzkarPWA.goBack(fallbackUrl); }
+            window.location.href = fallbackUrl;
+        }
+
         const uiText = {
             ur: { 
                 page_title: "احکامِ زکوٰۃ و فطرانہ", btn_open_calc: " زکوٰۃ کیلکولیٹر کھولیں",
@@ -314,6 +364,11 @@
                 page_title: "أحكام الزكاة والفطر", btn_open_calc: " فتح حاسبة الزكاة",
                 zakat_title: "1. نصاب الزكاة", fitr_title: "2. تفاصيل صدقة الفطر",
                 back: "رجوع"
+            },
+            hi: {
+                page_title: "ज़कात व फ़ितरा के नियम", btn_open_calc: " ज़कात कैलकुलेटर खोलें",
+                zakat_title: "1. ज़कात का निसाब (सीमा)", fitr_title: "2. सदक़ा-ए-फ़ित्र का विवरण",
+                back: "वापस जाएँ"
             }
         };
 
@@ -321,7 +376,9 @@
 
         window.onload = function() {
             currentLang = localStorage.getItem('selectedLang') || 'ur';
+            if (!uiText[currentLang]) currentLang = 'ur';
             document.documentElement.lang = currentLang;
+            document.documentElement.dir = (currentLang === 'en' || currentLang === 'bn' || currentLang === 'hi') ? 'ltr' : 'rtl';
             updateUIText();
         };
 
@@ -332,7 +389,7 @@
             document.getElementById('ui_page_title').innerText = t.page_title;
             document.getElementById('ui_zakat_title').innerText = t.zakat_title;
             document.getElementById('ui_fitr_title').innerText = t.fitr_title;
-            document.getElementById('ui_btn_open_calc').innerHTML = `<span></span> ${t.btn_open_calc}`;
+            document.getElementById('ui_btn_open_calc').innerHTML = `<span>🧮</span> ${t.btn_open_calc}`;
             document.getElementById('btnBack').innerText = t.back;
         }
     </script>

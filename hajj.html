@@ -4,21 +4,25 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Hajj and Umrah</title>
-
     <link rel="manifest" href="manifest.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Daily Azkar">
     <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="stylesheet" href="pwa.css">
+    <script src="pwa.js"></script>
     <style>
+        * { font-weight: normal !important; }
+
         /* --- 1. FONTS --- */
-        @font-face { font-family: 'MyUrduFont'; src: url('fonts/jameel.ttf'); }
-        @font-face { font-family: 'Amiri'; src: url('fonts/amiri.ttf'); }
-        @font-face { font-family: 'TiroBangla'; src: url('fonts/tiro.ttf'); }
+        @font-face { font-family: 'MyUrduFont'; src: url('fonts/jameel.ttf'); font-display: swap; }
+        @font-face { font-family: 'Amiri'; src: url('fonts/amiri.ttf'); font-display: swap; }
+        @font-face { font-family: 'TiroHindi'; src: url('fonts/tiro_hindi.ttf'); font-display: swap; }
+        @font-face { font-family: 'TiroBangla'; src: url('fonts/tiro_bangla.ttf'); font-display: swap; }
 
         :root {
             /* 🌟 Notch bar ki height fix ki gayi hai 🌟 */
-            --notch-height: calc(max(5px, env(safe-area-inset-top)) + 30px);
+            --notch-height: calc(max(4px, env(safe-area-inset-top)) + 28px);
         }
 
         /* --- 2. MAIN LAYOUT SETTINGS --- */
@@ -32,26 +36,27 @@
         html[lang="ur"] body { font-family: 'MyUrduFont', sans-serif; direction: rtl; }
         html[lang="ar"] body { font-family: 'Amiri', serif; direction: rtl; }
         html[lang="en"] body { font-family: 'MyUrduFont', sans-serif; direction: ltr; } 
-        html[lang="bn"] body { font-family: 'TiroBangla', serif; direction: ltr; }
+        html[lang="bn"] body { font-family: 'TiroBangla', 'Noto Sans Bengali', 'Noto Serif Bengali', 'Roboto', sans-serif; direction: ltr; }
+        html[lang="hi"] body { font-family: 'TiroHindi', 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif; direction: ltr; }
 
         /* --- SHOW/HIDE LOGIC --- */
-        .lang-ur, .lang-en, .lang-bn, .lang-ar { display: none !important; }
+        .lang-ur, .lang-en, .lang-bn, .lang-ar, .lang-hi { display: none !important; }
         html[lang="ur"] .lang-ur { display: block !important; }
         html[lang="en"] .lang-en { display: block !important; }
         html[lang="bn"] .lang-bn { display: block !important; }
         html[lang="ar"] .lang-ar { display: block !important; }
+        html[lang="hi"] .lang-hi { display: block !important; }
 
         /* 🌟 GLOBAL FIXED NOTCH BAR (Always Visible) 🌟 */
         .global-notch {
             position: fixed; top: 0; left: 0; width: 100%; height: var(--notch-height);
-            display: flex; justify-content: space-between; align-items: flex-end;
-            padding: 0 15px 8px 15px; box-sizing: border-box;
-            background-color: #002171; /* Dark Navy Blue for Hajj Theme */
+            display: flex; justify-content: space-between; align-items: center; padding: 0 14px; box-sizing: border-box;
+            background-color: #061F18; border-bottom: 1px solid rgba(212, 175, 55, 0.28); /* Dark Navy Blue for Hajj Theme */
             color: #e0f2f1; font-size: 13px; z-index: 500;
             direction: ltr; box-shadow: 0 1px 3px rgba(0,0,0,0.3);
         }
-        .global-notch .ar-text { font-family: 'Amiri', serif; font-size: 16px; color: #ffeb3b; direction: rtl;}
-        .global-notch .en-text { font-family: sans-serif; letter-spacing: 1px; }
+        .global-notch .ar-text { font-family: 'Amiri', serif; font-size: 16px; color: #E6C265; direction: rtl;}
+        .global-notch .en-text { font-family: inherit; color: #E6C265; letter-spacing: 1px; }
 
         /* --- 3. APP CONTAINER --- */
         .app-container {
@@ -71,7 +76,7 @@
         .header-box { 
             background: #0d47a1; color: white; padding: 15px; 
             border-radius: 10px; text-align: center; 
-            font-size: 24px; font-weight: bold; 
+            font-size: 22px; font-weight: normal; 
             border-bottom: 4px solid #002171;
             box-shadow: 0 4px 6px rgba(0,0,0,0.2); 
             width: 100%; box-sizing: border-box; margin: 0; margin-bottom: 10px;
@@ -81,7 +86,7 @@
         .scrollable-content {
             flex: 1; overflow-y: auto; width: 100%;
             padding: 15px; box-sizing: border-box;
-            padding-bottom: max(80px, env(safe-area-inset-bottom));
+            padding-bottom: 16px;
             -webkit-overflow-scrolling: touch; 
             scrollbar-width: none; -ms-overflow-style: none;
         }
@@ -92,7 +97,7 @@
             color: white; background: #1976d2; padding: 8px 15px; 
             border-radius: 20px; display: inline-block; margin-bottom: 15px; 
             font-size: 18px; box-shadow: 0 2px 4px rgba(0,0,0,0.2); 
-            text-align: center; width: auto; font-weight: bold;
+            text-align: center; width: auto; font-weight: normal;
         }
 
         .card { 
@@ -100,16 +105,16 @@
             box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 20px; 
             border-right: 5px solid #0d47a1; 
         }
-        html[lang="en"] .card, html[lang="bn"] .card { border-right: none; border-left: 5px solid #0d47a1; }
+        html[lang="en"] .card, html[lang="bn"] .card, html[lang="hi"] .card { border-right: none; border-left: 5px solid #0d47a1; }
 
         /* Font sizes adjusted */
-        h3 { color: #0d47a1; border-bottom: 1px dashed #bbdefb; padding-bottom: 5px; margin-top: 0; font-size: 20px; font-weight: bold; }
+        h3 { color: #0d47a1; border-bottom: 1px dashed #bbdefb; padding-bottom: 5px; margin-top: 0; font-size: 20px; font-weight: normal; }
         p, li { font-size: 17px; line-height: 1.6; color: #333; margin-bottom: 8px; }
         ul { padding-inline-start: 25px; margin: 5px 0; }
         
         /* Arabic Text Style: Bold removed, font size reduced */
         .arabic-text { 
-            font-family: 'Amiri', serif; font-size: 22px; color: #0d47a1; 
+            font-family: 'Amiri', serif; font-size: 21px; color: #0d47a1; 
             background: #e3f2fd; padding: 10px; border-radius: 8px; 
             margin: 8px 0; text-align: center; line-height: 1.6; 
             border: 1px solid #90caf9; font-weight: normal; direction: rtl; 
@@ -122,7 +127,7 @@
             border: 1px solid #eee; line-height: 1.5; 
         }
         
-        .ref { font-size: 13px; color: #757575; display: block; margin-top: 5px; direction: ltr; text-align: left; font-family: sans-serif; font-weight: bold;}
+        .ref { font-size: 13px; color: #757575; display: block; margin-top: 5px; direction: ltr; text-align: left; font-family: sans-serif; font-weight: normal;}
         
         .type-badge { background: #ff9800; color: white; padding: 3px 8px; border-radius: 6px; font-size: 14px; margin: 0 5px; vertical-align: middle; }
         
@@ -143,7 +148,14 @@
     <div class="app-container">
 
         <div class="fixed-header">
-            <div class="header-box" id="pageTitle">حج و عمرہ (مناسک الحج - البانیؒ)</div>
+            <div class="header-box pwa-header-has-back">
+                <a href="index.html" class="pwa-top-back-btn" onclick="return DailyAzkarPWA.goBack('index.html', event)">
+                    <svg viewBox="0 0 24 24"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+                    <span class="pwa-top-back-label">واپس</span>
+                </a>
+                <span class="pwa-header-title" id="pageTitle">حج و عمرہ (مناسک الحج - البانیؒ)</span>
+                <span class="pwa-header-spacer" aria-hidden="true"></span>
+            </div>
         </div>
 
         <div class="scrollable-content">
@@ -153,11 +165,13 @@
                 <h3 class="lang-en">📍 Meeqat (Places for assuming Ihram)</h3>
                 <h3 class="lang-bn">📍 মিকাত (ইহরাম বাঁধার স্থানসমূহ)</h3>
                 <h3 class="lang-ar">📍 المواقيت (أماكن الإحرام)</h3>
+                <h3 class="lang-hi">📍 मीक़ात (एहराम बाँधने के निर्धारित स्थान)</h3>
                 
                 <p class="lang-ur">نبی ﷺ نے ان 5 مقامات کو مقرر فرمایا ہے، ان سے بغیر احرام گزرنا جائز نہیں:</p>
                 <p class="lang-en">The Prophet ﷺ designated these 5 places; it is not permissible to cross them without Ihram:</p>
                 <p class="lang-bn">নবী ﷺ এই ৫টি স্থান নির্ধারণ করেছেন, ইহরাম ছাড়া এগুলো অতিক্রম করা জায়েজ নয়:</p>
                 <p class="lang-ar">وقّت النبي ﷺ هذه المواقيت الخمسة، ولا يجوز تجاوزها بدون إحرام:</p>
+                <p class="lang-hi">नबी ﷺ ने इन 5 स्थानों को मीक़ात निर्धारित किया है; हज या उमराह के इरादे से बिना एहराम इन्हें पार करना जायज़ नहीं:</p>
 
                 <ul class="lang-ur">
                     <li><b>1. ذوالحلیفہ (ابیارِ علی):</b> اہل مدینہ کے لیے۔</li>
@@ -191,11 +205,20 @@
                     <li><b>5. ذات عرق:</b> لأهل العراق.</li>
                 </ul>
 
+                <ul class="lang-hi">
+                    <li><b>1. ज़ुल-हुलाइफ़ा (अबयार-ए-अली):</b> मदीना निवासियों के लिए।</li>
+                    <li><b>2. अल-जुहफ़ा (राबिग़):</b> शाम (सीरिया), मिस्र और मोरक्को वालों के लिए।</li>
+                    <li><b>3. क़र्नुल-मनाज़िल (अस-सैल अल-कबीर):</b> नजद (रियाद) और ताइफ़ वालों के लिए।</li>
+                    <li><b>4. यलमलम (अस-सअदिया):</b> यमन, भारत और पाकिस्तान वालों के लिए।</li>
+                    <li><b>5. ज़ात-ए-इर्क़:</b> इराक़ निवासियों के लिए।</li>
+                </ul>
+
                 <div class="arabic-text">هُنَّ لَهُنَّ، وَلِمَنْ أَتَى عَلَيْهِنَّ مِنْ غَيْرِهِنَّ</div>
                 
                 <span class="trans lang-ur">یہ جگہیں ان والوں کے لیے ہیں اور ان کے لیے بھی جو یہاں سے گزریں (چاہے کہیں کے بھی ہوں)۔</span>
                 <span class="trans lang-en">These Meeqats are for the people at those very places, and besides them for those who come thorough those places.</span>
                 <span class="trans lang-bn">এগুলো তাদের জন্য এবং তাদের ছাড়া যারা এই পথ দিয়ে আসবে তাদের সকলের জন্যই মিকাত।</span>
+                <span class="trans lang-hi">ये स्थान वहाँ के निवासियों के लिए भी हैं और हर उस व्यक्ति के लिए भी जो हज व उमराह के इरादे से यहाँ से गुज़रे (चाहे कहीं का भी हो)।</span>
                 
                 <span class="ref">(Bukhari: 1524)</span>
             </div>
@@ -205,17 +228,20 @@
                 <h3 style="color: #d32f2f;" class="lang-en">🚫 Prohibitions in Ihram</h3>
                 <h3 style="color: #d32f2f;" class="lang-bn">🚫 ইহরাম অবস্থায় নিষিদ্ধ কাজ</h3>
                 <h3 style="color: #d32f2f;" class="lang-ar">🚫 محظورات الإحرام</h3>
+                <h3 style="color: #d32f2f;" class="lang-hi">🚫 एहराम की अवस्था में वर्जित कार्य</h3>
                 
                 <p class="lang-ur"><b>1. سلی ہوئی چیز پہننا (مردوں کے لیے):</b></p>
                 <p class="lang-en"><b>1. Wearing sewn clothes (for men):</b></p>
                 <p class="lang-bn"><b>১. সেলাই করা কাপড় পরা (পুরুষদের জন্য):</b></p>
                 <p class="lang-ar"><b>1. لبس المخيط (للرجال):</b></p>
+                <p class="lang-hi"><b>1. सिले हुए वस्त्र पहनना (पुरुषों के लिए):</b></p>
                 
                 <div class="arabic-text">لاَ يَلْبَسُ الْقُمُصَ، وَلاَ الْعَمَائِمَ، وَلاَ السَّرَاوِيلَاتِ، وَلاَ الْبَرَانِسَ، وَلاَ الْخِفَافَ إِلَّا أَحَدٌ لاَ يَجِدُ نَعْلَيْنِ فَلْيَلْبَسْ خُفَّيْنِ، وَلْيَقْطَعْهُمَا أَسْفَلَ مِنَ الكَعْبَيْنِ، وَلاَ تَلْبَسُوا مِنَ الثِّيَابِ شَيْئًا مَسَّهُ الزَّعْفَرَانُ أَوْ وَرْسٌ</div>
                 
                 <span class="trans lang-ur">نہ وہ قمیض (کرتہ) پہنے، نہ عمامہ (پگڑی)، نہ پاجامہ (شلوار)، نہ برنس (ٹوپی والا کوٹ)، اور نہ موزے (سوائے اس کے کہ جوتے نہ ملیں تو موزے ٹخنوں سے نیچے کاٹ کر پہنے)، اور نہ ایسا کپڑا پہنے جسے خوشبو لگی ہو۔</span>
                 <span class="trans lang-en">He should not wear a shirt, turban, trousers, hooded cloak, or leather socks (unless he cannot find sandals, then cut them below the ankles), nor wear clothes touched by perfume.</span>
                 <span class="trans lang-bn">সে যেন শার্ট, পাগড়ি, পাজামা, টুপিওয়ালা জোব্বা এবং মোজা না পরে (তবে জুতো না পেলে মোজা টাখনুর নিচ থেকে কেটে পরবে), এবং এমন কাপড় পরবে না যাতে সুগন্ধি লেগে আছে।</span>
+                <span class="trans lang-hi">वह न क़मीज़ (कुर्ता) पहने, न पगड़ी (अमामा), न पाजामा, न टोपी वाला कोट और न मोज़े (सिवाय इसके कि चप्पल न मिलें तो टखनों के नीचे से काटकर पहने), और न ऐसा वस्त्र पहने जिस पर ज़ाफ़रान या सुगंध लगी हो।</span>
                 <span class="ref">(Bukhari: 1542)</span>
 
                 <hr>
@@ -224,11 +250,13 @@
                 <p class="lang-en"><b>2. Applying perfume:</b></p>
                 <p class="lang-bn"><b>২. সুগন্ধি লাগানো:</b></p>
                 <p class="lang-ar"><b>2. التطيب:</b></p>
+                <p class="lang-hi"><b>2. सुगंध (इत्र) लगाना:</b></p>
 
                 <div class="arabic-text">لاَ تَمَسُّوهُ بِطِيبٍ</div>
                 <span class="trans lang-ur">اسے (احرام والے کو) خوشبو مت لگاؤ۔</span>
                 <span class="trans lang-en">Do not apply perfume to him.</span>
                 <span class="trans lang-bn">তাকে সুগন্ধি লাগিও না।</span>
+                <span class="trans lang-hi">उसे (एहराम वाले को) सुगंध न लगाओ।</span>
                 <span class="ref">(Bukhari: 1265)</span>
 
                 <hr>
@@ -237,11 +265,13 @@
                 <p class="lang-en"><b>3. Shaving or cutting hair:</b></p>
                 <p class="lang-bn"><b>৩. চুল কাটা বা মুণ্ডানো:</b></p>
                 <p class="lang-ar"><b>3. حلق الشعر:</b></p>
+                <p class="lang-hi"><b>3. बाल मुँडवाना या काटना:</b></p>
 
                 <div class="arabic-text">وَلَا تَحْلِقُوا رُءُوسَكُمْ حَتَّى يَبْلُغَ الْهَدْيُ مَحِلَّهُ</div>
                 <span class="trans lang-ur">اور اپنے سر نہ منڈواؤ جب تک کہ قربانی اپنے مقام تک نہ پہنچ جائے۔</span>
                 <span class="trans lang-en">And do not shave your heads until the sacrificial animal has reached its place of slaughter.</span>
-                <span class="trans lang-bn">আর কোরবানির পশু তার নির্দিষ্ট স্থানে না পৌঁছানো পর্যন্ত তোমরা মাথা মুণ্ডন করো কামিও না।</span>
+                <span class="trans lang-bn">আর কোরবানির পশু তার নির্দিষ্ট স্থানে না পৌঁছানো পর্যন্ত তোমরা মাথা মুণ্ডন করো না।</span>
+                <span class="trans lang-hi">और अपने सिर न मुँडवाओ जब तक क़ुर्बानी का पशु अपने निर्धारित स्थान तक न पहुँच जाए।</span>
                 <span class="ref">(Surah Baqarah: 196)</span>
 
                 <hr>
@@ -250,11 +280,13 @@
                 <p class="lang-en"><b>4. Marriage or Proposal:</b></p>
                 <p class="lang-bn"><b>৪. বিয়ে করা বা প্রস্তাব দেওয়া:</b></p>
                 <p class="lang-ar"><b>4. النكاح أو الخطبة:</b></p>
+                <p class="lang-hi"><b>4. निकाह करना या विवाह का प्रस्ताव भेजना:</b></p>
 
                 <div class="arabic-text">لاَ يَنْكِحُ الْمُحْرِمُ وَلاَ يُنْكِحُ وَلاَ يَخْطُبُ</div>
                 <span class="trans lang-ur">احرام والا نہ خود نکاح کرے، نہ کسی کا نکاح کروائے اور نہ نکاح کا پیغام بھیجے۔</span>
                 <span class="trans lang-en">A Muhrim should not marry, nor give in marriage, nor propose.</span>
                 <span class="trans lang-bn">ইহরামকারী নিজে বিয়ে করবে না, অন্যের বিয়ে দেবে না এবং বিয়ের প্রস্তাবও দেবে না।</span>
+                <span class="trans lang-hi">एहराम वाला न स्वयं निकाह करे, न किसी का निकाह कराए और न निकाह का संदेश भेजे।</span>
                 <span class="ref">(Muslim: 1409)</span>
 
                 <hr>
@@ -263,11 +295,13 @@
                 <p class="lang-en"><b>5. Hunting land animals:</b></p>
                 <p class="lang-bn"><b>৫. স্থলভাগের প্রাণী শিকার করা:</b></p>
                 <p class="lang-ar"><b>5. صيد البر:</b></p>
+                <p class="lang-hi"><b>5. थल (ज़मीन) का शिकार करना:</b></p>
 
                 <div class="arabic-text">وَحُرِّمَ عَلَيْكُمْ صَيْدُ الْبَرِّ مَا دُمْتُمْ حُرُمًا</div>
                 <span class="trans lang-ur">اور تم پر خشکی کا شکار حرام کیا گیا ہے جب تک تم احرام کی حالت میں ہو۔</span>
                 <span class="trans lang-en">And hunting on land is forbidden to you as long as you are in a state of Ihram.</span>
                 <span class="trans lang-bn">আর তোমরা যতক্ষণ ইহরাম অবস্থায় থাকবে, তোমাদের জন্য স্থলভাগের শিকার হারাম করা হয়েছে।</span>
+                <span class="trans lang-hi">और जब तक तुम एहराम की अवस्था में हो, तुम पर ज़मीन का शिकार निषिद्ध (हराम) कर दिया गया है।</span>
                 <span class="ref">(Surah Ma'idah: 96)</span>
             </div>
 
@@ -276,6 +310,7 @@
                 <span class="section-title lang-en">Method of Umrah</span>
                 <span class="section-title lang-bn">ওমরাহ করার নিয়ম</span>
                 <span class="section-title lang-ar">صفة العمرة</span>
+                <span class="section-title lang-hi">उमराह करने की विधि</span>
             </div>
             
             <div class="card">
@@ -283,11 +318,13 @@
                 <h3 class="lang-en">1. Ihram & Intention</h3>
                 <h3 class="lang-bn">১. ইহরাম ও নিয়ত</h3>
                 <h3 class="lang-ar">1. الإحرام والنية</h3>
+                <h3 class="lang-hi">1. एहराम व नीयत</h3>
                 
                 <p class="lang-ur">میقات سے غسل کریں اور احرام باندھ کر نیت کریں:</p>
                 <p class="lang-en">Take a bath at Meeqat, put on Ihram, and make the intention:</p>
                 <p class="lang-bn">মিকাত থেকে গোসল করুন, ইহরাম পরিধান করুন এবং নিয়ত করুন:</p>
                 <p class="lang-ar">يغتسل من الميقات، ويلبس الإحرام وينوي قائلاً:</p>
+                <p class="lang-hi">मीक़ात पर स्नान (ग़ुस्ल) करें, एहराम पहनें और यह कहते हुए नीयत करें:</p>
                 
                 <div class="arabic-text">لَبَّيْكَ عُمْرَةً</div>
             </div>
@@ -297,11 +334,13 @@
                 <h3 class="lang-en">2. Tawaf & Sa'i</h3>
                 <h3 class="lang-bn">২. তাওয়াফ ও সাঈ</h3>
                 <h3 class="lang-ar">2. الطواف والسعي</h3>
+                <h3 class="lang-hi">2. तवाफ़ और सई</h3>
                 
                 <p class="lang-ur">کعبہ کے 7 چکر (طواف) لگائیں۔ مقام ابراہیم پر 2 نفل پڑھیں۔ پھر صفا اور مروہ کے درمیان 7 چکر (سعی) کریں۔</p>
                 <p class="lang-en">Perform 7 circuits (Tawaf) around the Kaaba. Pray 2 Rakahs behind Maqam Ibrahim. Then perform 7 circuits (Sa'i) between Safa and Marwah.</p>
                 <p class="lang-bn">কাবা ঘরের ৭ চক্কর (তাওয়াফ) দিন। মাকামে ইব্রাহিমের পেছনে ২ রাকাত নামাজ পড়ুন। এরপর সাফা ও মারওয়ার মাঝে ৭ চক্কর (সাঈ) করুন।</p>
                 <p class="lang-ar">يطوف بالكعبة 7 أشواط. يصلي ركعتين خلف مقام إبراهيم. ثم يسعى بين الصفا والمروة 7 أشواط.</p>
+                <p class="lang-hi">काबा शरीफ़ के 7 चक्कर (तवाफ़) लगाएँ। मक़ाम-ए-इब्राहीम के पीछे 2 रकअत नफ़्ल पढ़ें। फिर सफ़ा और मरवा पहाड़ियों के बीच 7 चक्कर (सई) लगाएँ।</p>
             </div>
             
             <div class="card">
@@ -309,11 +348,13 @@
                 <h3 class="lang-en">3. Halq (Shaving the Head)</h3>
                 <h3 class="lang-bn">৩. মাথা মুণ্ডানো বা চুল কাটা</h3>
                 <h3 class="lang-ar">3. الحلق أو التقصير</h3>
+                <h3 class="lang-hi">3. हल्क़ (बाल मुँडवाना या कतरवाना)</h3>
                 
                 <p class="lang-ur">سعی کے بعد سر کے بال منڈوائیں (عورتیں کچھ بال کاٹیں)۔ احرام کھول دیں۔ عمرہ مکمل ہوا۔</p>
                 <p class="lang-en">After Sa'i, men shave/trim their heads (women cut a little). Exit Ihram. Umrah is complete.</p>
                 <p class="lang-bn">সাঈর পর পুরুষরা মাথা মুণ্ডন করবেন (নারীরা সামান্য চুল কাটবেন)। ইহরাম খুলে ফেলুন। ওমরাহ সম্পন্ন হলো।</p>
                 <p class="lang-ar">بعد السعي يحلق الرجل رأسه (والمرأة تقص قليلاً). ويحل من إحرامه. تمت العمرة.</p>
+                <p class="lang-hi">सई के बाद पुरुष सिर के बाल मुँडवाएँ या छोटे कराएँ (स्त्रियाँ थोड़े बाल काटें), फिर एहराम खोल दें। आपका उमराह पूर्ण हुआ।</p>
             </div>
 
             <div class="center-wrap" style="margin-top: 30px;">
@@ -321,6 +362,7 @@
                 <span class="section-title lang-en">3 Types of Hajj</span>
                 <span class="section-title lang-bn">হজের ৩টি প্রকার</span>
                 <span class="section-title lang-ar">أنواع الحج الثلاثة</span>
+                <span class="section-title lang-hi">हज के 3 प्रकार</span>
             </div>
             
             <div class="card">
@@ -328,11 +370,13 @@
                 <h3 class="lang-en">1. Hajj Tamattu <span class="type-badge">Best</span></h3>
                 <h3 class="lang-bn">১. হজে তামাত্তু <span class="type-badge">সর্বোত্তম</span></h3>
                 <h3 class="lang-ar">1. التمتع <span class="type-badge">الأفضل</span></h3>
+                <h3 class="lang-hi">1. हज-ए-तमत्तु <span class="type-badge">सर्वोत्तम</span></h3>
                 
                 <p class="lang-ur">حج کے مہینوں میں پہلے عمرہ کریں، احرام کھول دیں، پھر 8 ذوالحجہ کو حج کا احرام باندھیں۔ (قربانی واجب ہے)۔</p>
                 <p class="lang-en">Perform Umrah during Hajj months, exit Ihram, then assume Ihram for Hajj on 8th Dhul Hijjah. (Sacrifice is obligatory).</p>
                 <p class="lang-bn">হজের মাসগুলোতে প্রথমে ওমরাহ করুন, ইহরাম খুলে ফেলুন, এরপর ৮ জিলহজ হজের ইহরাম বাঁধুন। (কোরবানি ওয়াজিব)।</p>
                 <p class="lang-ar">يُحرم بالعمرة في أشهر الحج، ثم يحل منها، ثم يُحرم بالحج يوم 8 ذي الحجة. (يجب فيه الهدي).</p>
+                <p class="lang-hi">हज के महीनों में पहले उमराह करें, एहराम खोल दें, फिर 8 ज़ुल-हिज्जा को हज का एहराम बाँधें। (इसमें क़ुर्बानी अनिवार्य है)।</p>
             </div>
 
             <div class="card">
@@ -340,11 +384,13 @@
                 <h3 class="lang-en">2. Hajj Qiran</h3>
                 <h3 class="lang-bn">২. হজে কিরান</h3>
                 <h3 class="lang-ar">2. القِران</h3>
+                <h3 class="lang-hi">2. हज-ए-क़िरान</h3>
                 
                 <p class="lang-ur">عمرہ اور حج کا احرام اکٹھا باندھیں اور احرام نہ کھولیں۔ (قربانی واجب ہے)۔</p>
                 <p class="lang-en">Assume Ihram for both Umrah and Hajj together. Do not exit Ihram until Hajj ends. (Sacrifice is obligatory).</p>
                 <p class="lang-bn">ওমরাহ এবং হজের ইহরাম একত্রে বাঁধুন এবং ইহরাম খুলবেন না। (কোরবানি ওয়াজিব)।</p>
                 <p class="lang-ar">يُحرم بالعمرة والحج معاً ولا يحل من إحرامه حتى ينتهي من الحج. (يجب فيه الهدي).</p>
+                <p class="lang-hi">उमराह और हज दोनों का एहराम एक साथ बाँधें और हज समाप्त होने तक एहराम न खोलें। (इसमें क़ुर्बानी अनिवार्य है)।</p>
                 
                 <div class="arabic-text">لَبَّيْكَ عُمْرَةً وَحَجًّا</div>
             </div>
@@ -354,43 +400,44 @@
                 <h3 class="lang-en">3. Hajj Ifrad</h3>
                 <h3 class="lang-bn">৩. হজে ইফরাদ</h3>
                 <h3 class="lang-ar">3. الإفراد</h3>
+                <h3 class="lang-hi">3. हज-ए-इफ़राद</h3>
                 
                 <p class="lang-ur">صرف حج کا احرام باندھیں، اس میں عمرہ نہیں ہوتا۔ (قربانی واجب نہیں)۔</p>
                 <p class="lang-en">Assume Ihram for Hajj only. There is no Umrah in this. (Sacrifice is not obligatory).</p>
                 <p class="lang-bn">শুধুমাত্র হজের ইহরাম বাঁধুন, এতে ওমরাহ নেই। (কোরবানি ওয়াজিব নয়)।</p>
                 <p class="lang-ar">يُحرم بالحج مفرداً ليس معه عمرة. (لا يجب فيه الهدي).</p>
+                <p class="lang-hi">केवल हज का एहराम बाँधें, इसमें उमराह सम्मिलित नहीं होता। (इसमें क़ुर्बानी अनिवार्य नहीं है)।</p>
                 
                 <div class="arabic-text">لَبَّيْكَ حَجًّا</div>
             </div>
 
-            <a href="index.html" class="back-btn" id="btnBack">واپس جائیں</a>
+            <a href="index.html" class="back-btn" id="btnBack" onclick="goBackSafe('index.html'); return false;">واپس جائیں</a>
 
         </div>
     </div>
 
     <script>
-        // 🌟 1. Hardware Back Button Fix 🌟
-        // Agar user mobile ka apna back button dabaye, tou index.html par jaye.
-        window.addEventListener("popstate", function (event) {
-            window.location.href = 'index.html';
-        });
-        history.pushState(null, document.title, location.href);
+        function goBackSafe(fallbackUrl) {
+            if (window.DailyAzkarPWA) { return DailyAzkarPWA.goBack(fallbackUrl); }
+            window.location.href = fallbackUrl;
+        }
 
         const uiText = {
             ur: { page_title: "حج و عمرہ (مناسک الحج - البانیؒ)", back: "واپس جائیں" },
             en: { page_title: "Hajj & Umrah (Albani)", back: "Go Back" },
             bn: { page_title: "হজ ও ওমরাহ (আলবানী)", back: "ফিরে যান" },
-            ar: { page_title: "الحج والعمرة (الألباني)", back: "رجوع" }
+            ar: { page_title: "الحج والعمرة (الألباني)", back: "رجوع" },
+            hi: { page_title: "हज व उमराह मार्गदर्शिका (अल-अल्बानी)", back: "वापस जाएँ" }
         };
 
         window.onload = function() {
             let currentLang = localStorage.getItem('selectedLang') || 'ur';
+            if (!uiText[currentLang]) currentLang = 'ur';
             document.documentElement.lang = currentLang;
+            document.documentElement.dir = (currentLang === 'en' || currentLang === 'bn' || currentLang === 'hi') ? 'ltr' : 'rtl';
             
-            if(uiText[currentLang]) {
-                document.getElementById('pageTitle').innerText = uiText[currentLang].page_title;
-                document.getElementById('btnBack').innerText = uiText[currentLang].back;
-            }
+            document.getElementById('pageTitle').innerText = uiText[currentLang].page_title;
+            document.getElementById('btnBack').innerText = uiText[currentLang].back;
         };
     </script>
 

@@ -4,21 +4,25 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Zakat Calculator</title>
-
     <link rel="manifest" href="manifest.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Daily Azkar">
     <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="stylesheet" href="pwa.css">
+    <script src="pwa.js"></script>
     <style>
+        * { font-weight: normal !important; }
+
         /* --- FONTS SETUP --- */
-        @font-face { font-family: 'MyUrduFont'; src: url('fonts/jameel.ttf'); }
-        @font-face { font-family: 'Amiri'; src: url('fonts/amiri.ttf'); }
-        @font-face { font-family: 'TiroBangla'; src: url('fonts/tiro.ttf'); }
+        @font-face { font-family: 'MyUrduFont'; src: url('fonts/jameel.ttf'); font-display: swap; }
+        @font-face { font-family: 'Amiri'; src: url('fonts/amiri.ttf'); font-display: swap; }
+        @font-face { font-family: 'TiroHindi'; src: url('fonts/tiro_hindi.ttf'); font-display: swap; }
+        @font-face { font-family: 'TiroBangla'; src: url('fonts/tiro_bangla.ttf'); font-display: swap; }
 
         :root {
             /* 🌟 Notch bar ki height fix ki gayi hai 🌟 */
-            --notch-height: calc(max(5px, env(safe-area-inset-top)) + 30px);
+            --notch-height: calc(max(4px, env(safe-area-inset-top)) + 28px);
         }
 
         html, body {
@@ -28,19 +32,19 @@
         html[lang="ur"] body { font-family: 'MyUrduFont', sans-serif; direction: rtl; }
         html[lang="ar"] body { font-family: 'Amiri', serif; direction: rtl; }
         html[lang="en"] body { font-family: 'MyUrduFont', sans-serif; direction: ltr; } 
-        html[lang="bn"] body { font-family: 'TiroBangla', serif; direction: ltr; }
+        html[lang="bn"] body { font-family: 'TiroBangla', 'Noto Sans Bengali', 'Noto Serif Bengali', 'Roboto', sans-serif; direction: ltr; }
+        html[lang="hi"] body { font-family: 'TiroHindi', 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif; direction: ltr; }
 
         /* 🌟 GLOBAL FIXED NOTCH BAR (Always Visible) 🌟 */
         .global-notch {
             position: fixed; top: 0; left: 0; width: 100%; height: var(--notch-height);
-            display: flex; justify-content: space-between; align-items: flex-end;
-            padding: 0 15px 8px 15px; box-sizing: border-box;
-            background-color: #1b5e20; /* Dark Green Theme */
+            display: flex; justify-content: space-between; align-items: center; padding: 0 14px; box-sizing: border-box;
+            background-color: #061F18; border-bottom: 1px solid rgba(212, 175, 55, 0.28); /* Dark Green Theme */
             color: #e0f2f1; font-size: 13px; z-index: 500;
             direction: ltr; box-shadow: 0 1px 3px rgba(0,0,0,0.3);
         }
-        .global-notch .ar-text { font-family: 'Amiri', serif; font-size: 16px; color: #ffeb3b; direction: rtl;}
-        .global-notch .en-text { font-family: sans-serif; letter-spacing: 1px; }
+        .global-notch .ar-text { font-family: 'Amiri', serif; font-size: 16px; color: #E6C265; direction: rtl;}
+        .global-notch .en-text { font-family: inherit; color: #E6C265; letter-spacing: 1px; }
 
         .app-container { 
             display: flex; flex-direction: column; height: 100%; 
@@ -57,20 +61,20 @@
         .header-box { 
             background: #33691e; color: white; padding: 15px; 
             border-radius: 10px; text-align: center; 
-            font-size: 24px; font-weight: bold; margin-bottom: 5px;
+            font-size: 22px; font-weight: normal; margin-bottom: 5px;
             box-shadow: 0 4px 6px rgba(0,0,0,0.1); 
         }
 
         .scrollable-content {
             flex: 1; overflow-y: auto; padding: 15px; box-sizing: border-box;
-            padding-bottom: max(80px, env(safe-area-inset-bottom));
+            padding-bottom: 16px;
         }
 
         /* --- CALCULATOR UI STYLES --- */
         .calc-card { background: #ffffff; padding: 20px; border-radius: 15px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); margin-bottom: 20px; border-bottom: 4px solid #33691e; }
-        .calc-section-title { color: #33691e; font-size: 22px; margin-bottom: 15px; font-weight: bold; border-bottom: 2px solid #e8f5e9; padding-bottom: 5px; }
+        .calc-section-title { color: #33691e; font-size: 22px; margin-bottom: 15px; font-weight: normal; border-bottom: 2px solid #e8f5e9; padding-bottom: 5px; }
         
-        label { display: block; font-size: 18px; font-weight: bold; color: #333; margin-bottom: 5px; margin-top: 10px; }
+        label { display: block; font-size: 18px; font-weight: normal; color: #333; margin-bottom: 5px; margin-top: 10px; }
         input[type="number"], select {
             width: 100%; padding: 12px; font-size: 18px; border-radius: 8px;
             border: 1px solid #b0bec5; box-sizing: border-box; background: #f5f5f5;
@@ -79,23 +83,23 @@
         input:focus, select:focus { outline: none; border-color: #33691e; background: #fff; }
 
         .label-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; margin-top: 10px; }
-        .rate-link { background: #e3f2fd; color: #1976d2; padding: 4px 10px; border-radius: 15px; font-size: 14px; text-decoration: none; font-weight: bold; border: 1px solid #bbdefb; font-family: inherit; }
+        .rate-link { background: #e3f2fd; color: #1976d2; padding: 4px 10px; border-radius: 15px; font-size: 14px; text-decoration: none; font-weight: normal; border: 1px solid #bbdefb; font-family: inherit; }
         
         .gold-row, .silver-row { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; padding: 10px; border-radius: 8px; }
         .gold-row { background: #f9fbe7; border: 1px solid #e6ee9c; }
         .silver-row { background: #eceff1; border: 1px solid #cfd8dc; }
         .gold-row > div, .silver-row > div { flex: 1; }
 
-        .btn-remove { background: #e53935; color: white; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; font-family: inherit;}
-        .btn-add { background: #ffca28; color: #33691e; font-weight: bold; border: 2px solid #33691e; padding: 10px; width: 100%; border-radius: 8px; font-size: 18px; cursor: pointer; font-family: inherit; margin-bottom: 10px; }
-        .btn-calc { background: #33691e; color: #ffca28; font-weight: bold; border: none; padding: 15px; width: 100%; border-radius: 30px; font-size: 24px; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.3); font-family: inherit; margin-top: 10px; }
+        .btn-remove { background: #e53935; color: white; border: none; padding: 10px; border-radius: 8px; font-weight: normal; cursor: pointer; font-family: inherit;}
+        .btn-add { background: #ffca28; color: #33691e; font-weight: normal; border: 2px solid #33691e; padding: 10px; width: 100%; border-radius: 8px; font-size: 18px; cursor: pointer; font-family: inherit; margin-bottom: 10px; }
+        .btn-calc { background: #33691e; color: #ffca28; font-weight: normal; border: none; padding: 15px; width: 100%; border-radius: 30px; font-size: 24px; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.3); font-family: inherit; margin-top: 10px; }
         
         .result-box { background: #e8f5e9; border: 2px solid #4caf50; padding: 15px; border-radius: 10px; text-align: center; margin-top: 15px; }
         .res-item { font-size: 20px; color: #333; margin-bottom: 10px; }
         
         /* 🌟 Yahan Font Family aur Direction Set ki gayi hai 🌟 */
-        .res-val { font-size: 28px; font-weight: bold; color: #33691e; direction: ltr; display: inline-block; font-family: inherit;}
-        .zakat-amount { font-size: 38px; color: #c62828; font-weight: bold; direction: ltr; font-family: inherit; }
+        .res-val { font-size: 28px; font-weight: normal; color: #33691e; direction: ltr; display: inline-block; font-family: inherit;}
+        .zakat-amount { font-size: 38px; color: #c62828; font-weight: normal; direction: ltr; font-family: inherit; }
         
         .back-btn { display: block; background: #546e7a; color: white; text-align: center; padding: 12px; border-radius: 8px; text-decoration: none; margin-top: 20px; font-size: 20px; font-family: inherit; }
     </style>
@@ -110,7 +114,14 @@
     <div class="app-container">
 
         <div class="fixed-header">
-            <div class="header-box" id="ui_calc_main_title">زکوٰۃ کیلکولیٹر</div>
+            <div class="header-box pwa-header-has-back">
+                <a href="index.html" class="pwa-top-back-btn" onclick="return DailyAzkarPWA.goBack('index.html', event)">
+                    <svg viewBox="0 0 24 24"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+                    <span class="pwa-top-back-label">واپس</span>
+                </a>
+                <span class="pwa-header-title" id="ui_calc_main_title">زکوٰۃ کیلکولیٹر</span>
+                <span class="pwa-header-spacer" aria-hidden="true"></span>
+            </div>
         </div>
 
         <div class="scrollable-content">
@@ -204,23 +215,22 @@
                 </div>
                 <div class="result-box">
                     <div style="font-size: 18px; margin-bottom: 5px;" id="txt_status">کیا زکوٰۃ فرض ہے؟</div>
-                    <div id="out_status" style="font-size: 22px; font-weight: bold; margin-bottom: 15px;">-</div>
+                    <div id="out_status" style="font-size: 22px; font-weight: normal; margin-bottom: 15px;">-</div>
                     <div style="font-size: 20px; color: #c62828;" id="txt_zakat_amount">زکوٰۃ کی رقم (2.5%):</div>
                     <div class="zakat-amount" id="out_zakat">0.00</div>
                 </div>
             </div>
 
-            <a href="index.html" class="back-btn" id="btnBack">واپس جائیں</a>
+            <a href="index.html" onclick="goBackSafe('index.html'); return false;" class="back-btn" id="btnBack">واپس جائیں</a>
 
         </div>
     </div>
 
     <script>
-        // 🌟 1. Hardware Back Button Fix 🌟
-        window.addEventListener("popstate", function (event) {
-            window.location.href = 'index.html';
-        });
-        history.pushState(null, document.title, location.href);
+        function goBackSafe(fallbackUrl) {
+            if (window.DailyAzkarPWA) { return DailyAzkarPWA.goBack(fallbackUrl); }
+            window.location.href = fallbackUrl;
+        }
 
         const uiText = {
             ur: { 
@@ -234,7 +244,9 @@
                 txt_pure_gold: "کل خالص سونا:", txt_pure_silver: "کل خالص چاندی:", txt_net_wealth: "کل قابلِ زکوٰۃ مالیت:", txt_nisab_applied: "نصاب کی حد (Nisab Threshold):",
                 txt_status: "کیا زکوٰۃ فرض ہے؟", txt_zakat: "زکوٰۃ کی رقم (2.5%):", 
                 yes: "ہاں (نصاب مکمل ہے) ✅", no: "نہیں (نصاب سے کم ہے) ❌", back: "واپس جائیں", btn_del: "حذف", btn_live: "🔍 لائیو ریٹ",
-                err_rate: "براہ کرم نصاب معلوم کرنے کے لیے آج کے سونے یا چاندی کا ریٹ (قیمت) ضرور درج کریں!"
+                ph_gold_rate: "مثلاً: 25000", ph_silver_rate: "مثلاً: 300",
+                err_rate: "براہ کرم نصاب معلوم کرنے کے لیے آج کے سونے یا چاندی کا ریٹ (قیمت) ضرور درج کریں!",
+                err_negative: "براہ کرم منفی (negative) نمبر درج نہ کریں!"
             },
             en: { 
                 calc_main_title: "Zakat Calculator",
@@ -247,7 +259,9 @@
                 txt_pure_gold: "Total Pure Gold:", txt_pure_silver: "Total Pure Silver:", txt_net_wealth: "Total Zakat-Eligible Wealth:", txt_nisab_applied: "Nisab Threshold:",
                 txt_status: "Is Zakat Obligatory?", txt_zakat: "Zakat Amount (2.5%):", 
                 yes: "Yes (Eligible) ✅", no: "No (Below Nisab) ❌", back: "Go Back", btn_del: "Del", btn_live: "🔍 Live Rate",
-                err_rate: "Please enter today's Gold or Silver rate to calculate the Nisab threshold!"
+                ph_gold_rate: "e.g. 25000", ph_silver_rate: "e.g. 300",
+                err_rate: "Please enter today's Gold or Silver rate to calculate the Nisab threshold!",
+                err_negative: "Please enter non-negative numbers only!"
             },
             bn: { 
                 calc_main_title: "যাকাত ক্যালকুলেটর",
@@ -260,7 +274,9 @@
                 txt_pure_gold: "মোট খাঁটি সোনা:", txt_pure_silver: "মোট খাঁটি রুপা:", txt_net_wealth: "মোট জাকাতযোগ্য সম্পদ:", txt_nisab_applied: "নিসাব সীমা:",
                 txt_status: "জাকাত কি ফরজ?", txt_zakat: "জাকাতের পরিমাণ (২.৫%):", 
                 yes: "হ্যাঁ (নিসাব পূর্ণ হয়েছে) ✅", no: "না (নিসাবের কম) ❌", back: "ফিরে যান", btn_del: "মুছুন", btn_live: "🔍 লাইভ দাম",
-                err_rate: "দয়া করে নিসাব গণনা করতে আজকের সোনা বা রুপার দাম লিখুন!"
+                ph_gold_rate: "যেমন: 25000", ph_silver_rate: "যেমন: 300",
+                err_rate: "দয়া করে নিসাব গণনা করতে আজকের সোনা বা রুপার দাম লিখুন!",
+                err_negative: "দয়া করে ঋণাত্মক সংখ্যা লিখবেন না!"
             },
             ar: { 
                 calc_main_title: "حاسبة الزكاة",
@@ -273,7 +289,23 @@
                 txt_pure_gold: "إجمالي الذهب الخالص:", txt_pure_silver: "إجمالي الفضة الخالصة:", txt_net_wealth: "إجمالي الثروة للزكاة:", txt_nisab_applied: "حد النصاب المطبق:",
                 txt_status: "هل تجب الزكاة؟", txt_zakat: "مبلغ الزكاة (2.5%):", 
                 yes: "نعم (بلغ النصاب) ✅", no: "لا (أقل من النصاب) ❌", back: "رجوع", btn_del: "حذف", btn_live: "🔍 السعر المباشر",
-                err_rate: "الرجاء إدخال سعر الذهب أو الفضة اليوم لحساب النصاب!"
+                ph_gold_rate: "مثال: 25000", ph_silver_rate: "مثال: 300",
+                err_rate: "الرجاء إدخال سعر الذهب أو الفضة اليوم لحساب النصاب!",
+                err_negative: "يرجى إدخال أرقام غير سالبة فقط!" },
+            hi: {
+                calc_main_title: "ज़कात कैलकुलेटर",
+                gold_title: "सोने का विवरण", silver_title: "चाँदी का विवरण",
+                lbl_weight: "वज़न (ग्राम)", lbl_karat: "कैरेट", btn_add: "➕ और सोना जोड़ें",
+                lbl_silver_weight: "चाँदी का वज़न (ग्राम)", lbl_silver_rate: "चाँदी का आज का भाव (प्रति ग्राम)", lbl_silver_purity: "चाँदी की शुद्धता",
+                fin_title: "नक़द राशि व ऋण का विवरण", lbl_rate: "24K सोने का आज का भाव (प्रति ग्राम)",
+                lbl_cash: "नक़द राशि / बैंक शेष / बचत", lbl_debt: "ऋण (जो चुकाना बाकी है)",
+                btn_calc: "ज़कात की गणना करें", res_title: "परिणाम",
+                txt_pure_gold: "कुल शुद्ध सोना:", txt_pure_silver: "कुल शुद्ध चाँदी:", txt_net_wealth: "कुल ज़कात-योग्य संपत्ति:", txt_nisab_applied: "निसाब की सीमा:",
+                txt_status: "क्या ज़कात अनिवार्य है?", txt_zakat: "ज़कात की राशि (2.5%):",
+                yes: "हाँ (निसाब पूर्ण है) ✅", no: "नहीं (निसाब से कम है) ❌", back: "वापस जाएँ", btn_del: "हटाएँ", btn_live: "🔍 लाइव भाव",
+                ph_gold_rate: "जैसे: 25000", ph_silver_rate: "जैसे: 300",
+                err_rate: "कृपया निसाब की गणना के लिए आज के सोने या चाँदी का भाव दर्ज करें!",
+                err_negative: "कृपया केवल शून्य या धनात्मक संख्याएँ दर्ज करें!"
             }
         };
 
@@ -282,13 +314,14 @@
 
         window.onload = function() {
             currentLang = localStorage.getItem('selectedLang') || 'ur';
+            if (!uiText[currentLang]) currentLang = 'ur';
             document.documentElement.lang = currentLang;
+            document.documentElement.dir = (currentLang === 'en' || currentLang === 'bn' || currentLang === 'hi') ? 'ltr' : 'rtl';
             updateUIText();
         };
 
         function updateUIText() {
-            const t = uiText[currentLang];
-            if(!t) return;
+            const t = uiText[currentLang] || uiText['ur'];
             
             document.getElementById('ui_calc_main_title').innerText = t.calc_main_title;
             document.getElementById('ui_gold_title').innerText = t.gold_title;
@@ -296,8 +329,10 @@
             document.getElementById('btn_add_gold').innerText = t.btn_add;
             document.getElementById('ui_fin_title').innerText = t.fin_title;
             document.getElementById('lbl_rate').innerText = t.lbl_rate;
+            document.getElementById('in_rate').placeholder = t.ph_gold_rate;
             document.getElementById('lbl_silver_weight').innerText = t.lbl_silver_weight;
             document.getElementById('lbl_silver_rate').innerText = t.lbl_silver_rate;
+            document.getElementById('in_silver_rate').placeholder = t.ph_silver_rate;
             document.getElementById('lbl_silver_purity').innerText = t.lbl_silver_purity;
             document.getElementById('lbl_cash').innerText = t.lbl_cash;
             document.getElementById('lbl_debt').innerText = t.lbl_debt;
@@ -333,6 +368,11 @@
                 silverPuritySelect.options[1].text = "فضة إسترليني (92.5%)";
                 silverPuritySelect.options[2].text = "فضة عملات (90.0%)";
                 silverPuritySelect.options[3].text = "مجوهرات (80.0%)";
+            } else if (currentLang === 'hi') {
+                silverPuritySelect.options[0].text = "शुद्ध चाँदी (99.9%)";
+                silverPuritySelect.options[1].text = "स्टर्लिंग सिल्वर (92.5%)";
+                silverPuritySelect.options[2].text = "सिक्का चाँदी (90.0%)";
+                silverPuritySelect.options[3].text = "आभूषण चाँदी (80.0%)";
             } else {
                 silverPuritySelect.options[0].text = "خالص چاندی (99.9%)";
                 silverPuritySelect.options[1].text = "سٹرلنگ سلور (92.5%)";
@@ -368,12 +408,15 @@
         }
 
         function calculateZakat() {
-            const t = uiText[currentLang];
+            const t = uiText[currentLang] || uiText['ur'];
+            const resultCard = document.getElementById('result_card');
             
             let totalPureGold = 0;
+            let hasNegative = false;
             const rows = document.querySelectorAll('.gold-row');
             rows.forEach(row => {
                 let weight = parseFloat(row.querySelector('.g-weight').value) || 0;
+                if (weight < 0) hasNegative = true;
                 let karat = parseInt(row.querySelector('.g-karat').value) || 24;
                 totalPureGold += (weight * purityChart[karat]);
             });
@@ -387,7 +430,19 @@
             let cash = parseFloat(document.getElementById('in_cash').value) || 0;
             let debt = parseFloat(document.getElementById('in_debt').value) || 0;
 
+            if (hasNegative || goldRate < 0 || silverWeightRaw < 0 || silverRate < 0 || cash < 0 || debt < 0) {
+                resultCard.style.display = 'none';
+                alert(t.err_negative);
+                return;
+            }
+
             let totalPureSilver = silverWeightRaw * silverPurity;
+
+            if ((totalPureGold > 0 && goldRate <= 0) || (totalPureSilver > 0 && silverRate <= 0)) {
+                resultCard.style.display = 'none';
+                alert(t.err_rate);
+                return;
+            }
 
             let goldValue = totalPureGold * goldRate;
             let silverValue = totalPureSilver * silverRate;
@@ -404,10 +459,10 @@
 
             if (totalPureGold > 0 && totalPureSilver === 0 && cash === 0) {
                 activeNisabValue = goldNisabValue;
-                if (totalPureGold >= 85) isEligible = true;
+                if (totalPureGold >= 85 && netWealth >= goldNisabValue) isEligible = true;
             } else if (totalPureSilver > 0 && totalPureGold === 0 && cash === 0) {
                 activeNisabValue = silverNisabValue;
-                if (totalPureSilver >= 595) isEligible = true;
+                if (totalPureSilver >= 595 && netWealth >= silverNisabValue) isEligible = true;
             } else if (totalWealth > 0) {
                 if (silverNisabValue > 0) {
                     activeNisabValue = silverNisabValue;
@@ -416,6 +471,7 @@
                 }
 
                 if (activeNisabValue === 0) {
+                    resultCard.style.display = 'none';
                     alert(t.err_rate);
                     return;
                 }
@@ -425,7 +481,7 @@
                 }
             }
 
-            document.getElementById('result_card').style.display = 'block';
+            resultCard.style.display = 'block';
             
             // 🌟 1. 'en-US' lagaya gaya hai taake ginti hamesha English (0,1,2,3..) me aaye.
             // 🌟 2. Font family style me uper set kar di gayi hai taake Urdu Font apply ho.

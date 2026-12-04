@@ -4,21 +4,25 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Ramadan Rules</title>
-
     <link rel="manifest" href="manifest.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Daily Azkar">
     <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="stylesheet" href="pwa.css">
+    <script src="pwa.js"></script>
     <style>
+        * { font-weight: normal !important; }
+
         /* --- 1. FONTS --- */
-        @font-face { font-family: 'MyUrduFont'; src: url('fonts/jameel.ttf'); }
-        @font-face { font-family: 'Amiri'; src: url('fonts/amiri.ttf'); }
-        @font-face { font-family: 'TiroBangla'; src: url('fonts/tiro.ttf'); }
+        @font-face { font-family: 'MyUrduFont'; src: url('fonts/jameel.ttf'); font-display: swap; }
+        @font-face { font-family: 'Amiri'; src: url('fonts/amiri.ttf'); font-display: swap; }
+        @font-face { font-family: 'TiroHindi'; src: url('fonts/tiro_hindi.ttf'); font-display: swap; }
+        @font-face { font-family: 'TiroBangla'; src: url('fonts/tiro_bangla.ttf'); font-display: swap; }
 
         :root {
             /* 🌟 Notch bar ki height fix ki gayi hai 🌟 */
-            --notch-height: calc(max(5px, env(safe-area-inset-top)) + 30px);
+            --notch-height: calc(max(4px, env(safe-area-inset-top)) + 28px);
         }
 
         /* --- 2. MAIN LAYOUT SETTINGS --- */
@@ -32,26 +36,27 @@
         html[lang="ur"] body { font-family: 'MyUrduFont', sans-serif; direction: rtl; }
         html[lang="ar"] body { font-family: 'Amiri', serif; direction: rtl; }
         html[lang="en"] body { font-family: 'MyUrduFont', sans-serif; direction: ltr; } 
-        html[lang="bn"] body { font-family: 'TiroBangla', serif; direction: ltr; }
+        html[lang="bn"] body { font-family: 'TiroBangla', 'Noto Sans Bengali', 'Noto Serif Bengali', 'Roboto', sans-serif; direction: ltr; }
+        html[lang="hi"] body { font-family: 'TiroHindi', 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif; direction: ltr; }
 
         /* --- 3. SHOW/HIDE LOGIC --- */
-        .lang-ur, .lang-en, .lang-bn, .lang-ar { display: none !important; }
+        .lang-ur, .lang-en, .lang-bn, .lang-ar, .lang-hi { display: none !important; }
         html[lang="ur"] .lang-ur { display: block !important; }
         html[lang="en"] .lang-en { display: block !important; }
         html[lang="bn"] .lang-bn { display: block !important; }
         html[lang="ar"] .lang-ar { display: block !important; }
+        html[lang="hi"] .lang-hi { display: block !important; }
 
         /* 🌟 GLOBAL FIXED NOTCH BAR (Always Visible) 🌟 */
         .global-notch {
             position: fixed; top: 0; left: 0; width: 100%; height: var(--notch-height);
-            display: flex; justify-content: space-between; align-items: flex-end;
-            padding: 0 15px 8px 15px; box-sizing: border-box;
-            background-color: #004d40; /* Dark Teal Theme */
+            display: flex; justify-content: space-between; align-items: center; padding: 0 14px; box-sizing: border-box;
+            background-color: #061F18; border-bottom: 1px solid rgba(212, 175, 55, 0.28); /* Dark Teal Theme */
             color: #e0f2f1; font-size: 13px; z-index: 500;
             direction: ltr; box-shadow: 0 1px 3px rgba(0,0,0,0.3);
         }
-        .global-notch .ar-text { font-family: 'Amiri', serif; font-size: 16px; color: #ffeb3b; direction: rtl;}
-        .global-notch .en-text { font-family: sans-serif; letter-spacing: 1px; }
+        .global-notch .ar-text { font-family: 'Amiri', serif; font-size: 16px; color: #E6C265; direction: rtl;}
+        .global-notch .en-text { font-family: inherit; color: #E6C265; letter-spacing: 1px; }
 
         /* --- 4. APP CONTAINER --- */
         .app-container {
@@ -72,7 +77,7 @@
         .header-box { 
             background: #00695c; color: white; padding: 15px; 
             border-radius: 10px; text-align: center; 
-            font-size: 24px; font-weight: bold; 
+            font-size: 22px; font-weight: normal; 
             border-bottom: 4px solid #004d40;
             box-shadow: 0 4px 6px rgba(0,0,0,0.2); 
             width: 100%; box-sizing: border-box; margin: 0; margin-bottom: 10px;
@@ -82,7 +87,7 @@
         .scrollable-content {
             flex: 1; overflow-y: auto; width: 100%;
             padding: 15px; box-sizing: border-box;
-            padding-bottom: max(80px, env(safe-area-inset-bottom));
+            padding-bottom: 16px;
             -webkit-overflow-scrolling: touch; 
             scrollbar-width: none; -ms-overflow-style: none;
         }
@@ -94,13 +99,13 @@
             box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 15px; 
             border-right: 5px solid #00695c; 
         }
-        html[lang="en"] .card, html[lang="bn"] .card { border-right: none; border-left: 5px solid #00695c; }
+        html[lang="en"] .card, html[lang="bn"] .card, html[lang="hi"] .card { border-right: none; border-left: 5px solid #00695c; }
         
-        h3 { color: #004d40; border-bottom: 1px dashed #b2dfdb; padding-bottom: 5px; margin-top: 0; font-size: 20px; font-weight: bold; }
+        h3 { color: #004d40; border-bottom: 1px dashed #b2dfdb; padding-bottom: 5px; margin-top: 0; font-size: 20px; font-weight: normal; }
         p, li { font-size: 17px; line-height: 1.6; color: #333; margin-bottom: 5px; }
         ul { padding-inline-start: 25px; margin: 5px 0; }
         
-        .arabic-text { font-family: 'Amiri', serif; font-size: 22px; color: #00796b; background: #f0f4c3; padding: 10px; border-radius: 8px; margin: 8px 0; text-align: center; line-height: 1.6; border: 1px solid #dce775; font-weight: normal; direction: rtl; }
+        .arabic-text { font-family: 'Amiri', serif; font-size: 21px; color: #00796b; background: #f0f4c3; padding: 10px; border-radius: 8px; margin: 8px 0; text-align: center; line-height: 1.6; border: 1px solid #dce775; font-weight: normal; direction: rtl; }
         
         .trans { font-size: 17px; color: #424242; text-align: center; display: block; margin-bottom: 5px; background: #fafafa; padding: 8px; border-radius: 5px; line-height: 1.5; }
         
@@ -113,8 +118,8 @@
         /* Dynamic Card Colors */
         .card-gold { border-right-color: #fbc02d; }
         .card-red { border-right-color: #d32f2f; }
-        html[lang="en"] .card-gold, html[lang="bn"] .card-gold { border-right: none; border-left: 5px solid #fbc02d; }
-        html[lang="en"] .card-red, html[lang="bn"] .card-red { border-right: none; border-left: 5px solid #d32f2f; }
+        html[lang="en"] .card-gold, html[lang="bn"] .card-gold, html[lang="hi"] .card-gold { border-right: none; border-left: 5px solid #fbc02d; }
+        html[lang="en"] .card-red, html[lang="bn"] .card-red, html[lang="hi"] .card-red { border-right: none; border-left: 5px solid #d32f2f; }
 
     </style>
 </head>
@@ -128,7 +133,14 @@
     <div class="app-container">
 
         <div class="fixed-header">
-            <div class="header-box" id="pageTitle">احکامِ رمضان (بمطابق شیخ البانیؒ)</div>
+            <div class="header-box pwa-header-has-back">
+                <a href="index.html" class="pwa-top-back-btn" onclick="return DailyAzkarPWA.goBack('index.html', event)">
+                    <svg viewBox="0 0 24 24"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+                    <span class="pwa-top-back-label">واپس</span>
+                </a>
+                <span class="pwa-header-title" id="pageTitle">احکامِ رمضان (بمطابق شیخ البانیؒ)</span>
+                <span class="pwa-header-spacer" aria-hidden="true"></span>
+            </div>
         </div>
 
         <div class="scrollable-content">
@@ -138,12 +150,14 @@
                 <h3 class="lang-en">1. Supplication upon seeing the New Moon</h3>
                 <h3 class="lang-bn">১. নতুন চাঁদ দেখার দোয়া</h3>
                 <h3 class="lang-ar">1. دعاء رؤية الهلال</h3>
+                <h3 class="lang-hi">1. नया चाँद देखने की दुआ</h3>
                 
                 <div class="arabic-text">اللَّهُمَّ أَهِلَّهُ عَلَيْنَا بِالْأَمْنِ وَالْإِيمَانِ، وَالسَّلَامَةِ وَالْإِسْلَامِ، رَبِّي وَرَبُّكَ اللَّهُ، هِلَالُ رُشْدٍ وَخَيْرٍ</div>
                 
                 <span class="trans lang-ur">اے اللہ! اس چاند کو ہم پر امن و ایمان، سلامتی اور اسلام کے ساتھ طلوع فرما۔ (اے چاند!) میرا اور تیرا رب اللہ ہے۔ یہ چاند ہدایت اور بھلائی والا ہو۔</span>
                 <span class="trans lang-en">O Allah, let this moon appear on us with security and faith; with safety and Islam. (O moon!) Your Lord and my Lord is Allah. May this be a moon of guidance and goodness.</span>
                 <span class="trans lang-bn">হে আল্লাহ! এই চাঁদকে আমাদের ওপর নিরাপত্তা, ঈমান, শান্তি ও ইসলামের সাথে উদিত করুন। (হে চাঁদ!) আমার ও তোমার রব আল্লাহ। এটি হিদায়াত ও কল্যাণের চাঁদ হোক।</span>
+                <span class="trans lang-hi">हे अल्लाह! इस चाँद को हम पर शांति व ईमान, सुरक्षा और इस्लाम के साथ उदय कर। (हे चाँद!) मेरा और तेरा स्वामी अल्लाह है। यह मार्गदर्शन और कल्याण का चाँद हो।</span>
                 
                 <span class="ref">(Tirmidhi: 3451)</span>
             </div>
@@ -153,17 +167,20 @@
                 <h3 class="lang-en">2. The Issue of Intention (Niyyah)</h3>
                 <h3 class="lang-bn">২. রোজার নিয়ত</h3>
                 <h3 class="lang-ar">2. مسألة النية</h3>
+                <h3 class="lang-hi">2. रोज़े की नीयत (संकल्प) का नियम</h3>
                 
                 <p class="lang-ur">فرض روزے کے لیے فجر سے پہلے نیت (دل کا ارادہ) ضروری ہے۔ زبان سے الفاظ کہنا بدعت ہے۔</p>
                 <p class="lang-en">For an obligatory fast, intention (resolve in the heart) before Fajr is necessary. Saying words aloud is an innovation (Bid'ah).</p>
                 <p class="lang-bn">ফরজ রোজার জন্য ফজরের আগে নিয়ত (অন্তরের সংকল্প) করা জরুরি। মুখে উচ্চারণ করে নিয়ত করা বিদআত。</p>
                 <p class="lang-ar">النية (القصد بالقلب) قبل الفجر شرط لصيام الفرض. والتلفظ بها بدعة.</p>
+                <p class="lang-hi">फ़र्ज़ रोज़े के लिए फ़ज्र से पहले हृदय का दृढ़ संकल्प (नीयत) आवश्यक है। ज़बान से विशेष शब्द बोलना बिदअत है।</p>
 
                 <div class="arabic-text">إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ</div>
                 
                 <span class="trans lang-ur">بیشک اعمال کا دارومدار نیتوں پر ہے۔</span>
                 <span class="trans lang-en">Indeed, actions are based upon intentions.</span>
                 <span class="trans lang-bn">নিশ্চয়ই সমস্ত আমল নিয়তের ওপর নির্ভরশীল।</span>
+                <span class="trans lang-hi">निःसंदेह समस्त कर्मों का आधार नीयत (इरादों) पर है।</span>
                 
                 <span class="ref">(Bukhari: 1)</span>
             </div>
@@ -173,17 +190,20 @@
                 <h3 class="lang-en">3. The Blessing of Suhoor</h3>
                 <h3 class="lang-bn">৩. সাহরির বরকত</h3>
                 <h3 class="lang-ar">3. بركة السحور</h3>
+                <h3 class="lang-hi">3. सेहरी की बरकत</h3>
                 
                 <p class="lang-ur">سحری کھانا باعثِ برکت ہے، چاہے ایک گھونٹ پانی ہی پی لیں۔</p>
                 <p class="lang-en">Having Suhoor brings blessings, even if it is just a sip of water.</p>
                 <p class="lang-bn">সাহরি খাওয়া বরকতের কারণ, এমনকি এক ঢোঁক পানি পান করলেও।</p>
                 <p class="lang-ar">أكلة السحر بركة، ولو أن يتجرع أحدكم جرعة من ماء.</p>
+                <p class="lang-hi">सेहरी खाना बरकत का कारण है, चाहे एक घूँट जल ही क्यों न ग्रहण किया जाए।</p>
 
                 <div class="arabic-text">تَسَحَّرُوا فَإِنَّ فِي السَّحُورِ بَرَكَةً</div>
                 
                 <span class="trans lang-ur">سحری کھایا کرو، کیونکہ سحری میں برکت ہے۔</span>
                 <span class="trans lang-en">Take Suhoor, for indeed in Suhoor is blessing.</span>
                 <span class="trans lang-bn">তোমরা সাহরি খাও, কারণ সাহরিতে বরকত রয়েছে।</span>
+                <span class="trans lang-hi">सेहरी खाया करो, क्योंकि निश्चय ही सेहरी में बरकत है।</span>
                 
                 <span class="ref">(Bukhari: 1923)</span>
             </div>
@@ -193,17 +213,20 @@
                 <h3 class="lang-en">4. Hastening the Iftar</h3>
                 <h3 class="lang-bn">৪. ইফতারে তাড়াহুড়ো করা</h3>
                 <h3 class="lang-ar">4. تعجيل الفطر</h3>
+                <h3 class="lang-hi">4. इफ़्तार में शीघ्रता</h3>
                 
                 <p class="lang-ur">سورج غروب ہوتے ہی افطار میں جلدی کرنا دین کے غلبے کی علامت ہے۔</p>
                 <p class="lang-en">Hastening to break the fast as soon as the sun sets is a sign of the dominance of religion.</p>
                 <p class="lang-bn">সূর্য ডোবার সাথে সাথে ইফতার করা দ্বীন বিজয়ী থাকার আলামত।</p>
                 <p class="lang-ar">تعجيل الفطر بمجرد غروب الشمس من علامات ظهور الدين.</p>
+                <p class="lang-hi">सूर्यास्त होते ही इफ़्तार में शीघ्रता करना धर्म के प्रबल व विजयी होने का प्रतीक है।</p>
 
                 <div class="arabic-text">لا يَزَالُ النَّاسُ بِخَيْرٍ مَا عَجَّلُوا الْفِطْرَ</div>
                 
                 <span class="trans lang-ur">لوگ اس وقت تک خیر پر رہیں گے جب تک افطار میں جلدی کرتے رہیں گے۔</span>
                 <span class="trans lang-en">The people will remain upon goodness as long as they hasten to break their fast.</span>
                 <span class="trans lang-bn">মানুষ ততদিন কল্যাণের ওপর থাকবে, যতদিন তারা দ্রুত ইফতার করবে।</span>
+                <span class="trans lang-hi">लोग तब तक भलाई पर रहेंगे जब तक वे इफ़्तार करने में शीघ्रता करते रहेंगे।</span>
                 
                 <span class="ref">(Bukhari: 1957)</span>
             </div>
@@ -213,17 +236,20 @@
                 <h3 class="lang-en">5. Authentic Dua for Iftar</h3>
                 <h3 class="lang-bn">৫. ইফতারের সহিহ দোয়া</h3>
                 <h3 class="lang-ar">5. الدعاء الصحيح عند الإفطار</h3>
+                <h3 class="lang-hi">5. इफ़्तार के समय की प्रामाणिक दुआ</h3>
                 
                 <p class="lang-ur" style="color: #c62828;">نوٹ: (اللہم انی لک صمت...) والی دعا سندا ضعیف (کمزور) ہے۔ صحیح اور مستند دعا درج ذیل ہے:</p>
                 <p class="lang-en" style="color: #c62828;">Note: The common dua (Allahumma inni laka sumtu...) is considered weak in hadith chain. The authentic dua is:</p>
                 <p class="lang-bn" style="color: #c62828;">বিঃদ্রঃ: প্রচলিত দোয়া (আল্লাহুম্মা ইন্নি লাকা সুমতু...) হাদিসের সনদে দুর্বল। সহিহ দোয়াটি নিচে দেওয়া হলো:</p>
                 <p class="lang-ar" style="color: #c62828;">ملاحظة: حديث (اللهم إني لك صمت...) ضعيف الإسناد، والدعاء الصحيح الثابت هو:</p>
+                <p class="lang-hi" style="color: #c62828;">नोट: प्रचलित दुआ (अल्लाहुम्मा इन्नी लका सुमतु...) हदीस की शृंखला में निर्बल मानी जाती है। सही व प्रमाणित दुआ नीचे दी गई है:</p>
                 
                 <div class="arabic-text">ذَهَبَ الظَّمَأُ، وَابْتَلَّتِ الْعُرُوقُ، وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ</div>
                 
                 <span class="trans lang-ur">پیاس بجھ گئی، رگیں تر ہو گئیں، اور اگر اللہ نے چاہا تو ثواب پکا ہو گیا۔</span>
                 <span class="trans lang-en">The thirst has gone, the veins are moistened, and the reward is confirmed, if Allah wills.</span>
                 <span class="trans lang-bn">পিপাসা মিটেছে, শিরা-উপশিরা সিক্ত হয়েছে এবং আল্লাহ চাইলে সওয়াব নিশ্চিত হয়েছে।</span>
+                <span class="trans lang-hi">प्यास बुझ गई, नसें तर हो गईं और यदि अल्लाह ने चाहा तो प्रतिफल (पुण्य) निश्चित हो गया।</span>
                 
                 <span class="ref">(Abu Dawud: 2357 - Sahih by Albani)</span>
             </div>
@@ -233,17 +259,20 @@
                 <h3 class="lang-en">6. Night Prayers (Taraweeh)</h3>
                 <h3 class="lang-bn">৬. কিয়ামুল লাইল (তারাবিহ)</h3>
                 <h3 class="lang-ar">6. قيام رمضان (التراويح)</h3>
+                <h3 class="lang-hi">6. क़ियाम-ए-रमज़ान (तरावीह)</h3>
                 
                 <p class="lang-ur">امام کے ساتھ آخر تک قیام کرنے والے کو پوری رات کے قیام کا ثواب ملتا ہے۔</p>
                 <p class="lang-en">Whoever prays with the Imam until he finishes, it is recorded for him as praying the whole night.</p>
                 <p class="lang-bn">ইমামের সাথে নামাজ শেষ করা পর্যন্ত যে ব্যক্তি দাঁড়িয়ে থাকে, তাকে সারা রাত ইবাদত করার সওয়াব দেওয়া হয়।</p>
                 <p class="lang-ar">من قام مع الإمام حتى ينصرف كُتب له قيام ليلة.</p>
+                <p class="lang-hi">जो व्यक्ति इमाम के साथ अंत तक नमाज़ में खड़ा रहता है, उसके लिए पूरी रात के इबादत (क़ियाम) का पुण्य लिख दिया जाता है।</p>
 
                 <div class="arabic-text">مَنْ قَامَ رَمَضَانَ إِيمَانًا وَاحْتِسَابًا غُفِرَ لَهُ مَا تَقَدَّمَ مِنْ ذَنْبِهِ</div>
                 
                 <span class="trans lang-ur">جو شخص ایمان اور ثواب کی نیت سے رمضان کا قیام کرے، اس کے پچھلے گناہ معاف کر دیے جاتے ہیں۔</span>
                 <span class="trans lang-en">Whoever establishes prayers during the nights of Ramadan faithfully and seeking reward, his past sins will be forgiven.</span>
                 <span class="trans lang-bn">যে ব্যক্তি ঈমান ও সওয়াবের আশায় রমজানের রাতে নামাজ আদায় করবে, তার পূর্বের সব গুনাহ মাফ করে দেওয়া হবে।</span>
+                <span class="trans lang-hi">जो व्यक्ति ईमान और पुण्य की आशा के साथ रमज़ान की रातों में नमाज़ (क़ियाम) करे, उसके पिछले सारे पाप क्षमा कर दिए जाते हैं।</span>
                 
                 <span class="ref">(Bukhari: 37)</span>
             </div>
@@ -253,11 +282,13 @@
                 <h3 style="color: #f57f17;" class="lang-en">✨ Laylatul Qadr (Night of Decree)</h3>
                 <h3 style="color: #f57f17;" class="lang-bn">✨ লাইলাতুল কদর</h3>
                 <h3 style="color: #f57f17;" class="lang-ar">✨ ليلة القدر</h3>
+                <h3 style="color: #f57f17;" class="lang-hi">✨ लैलतुल क़द्र (शब-ए-क़द्र)</h3>
                 
                 <p class="lang-ur">اسے رمضان کے آخری عشرے کی <b>طاق راتوں</b> (21, 23, 25, 27, 29) میں تلاش کریں۔</p>
                 <p class="lang-en">Seek it in the <b>odd nights</b> of the last ten days of Ramadan.</p>
                 <p class="lang-bn">রমজানের শেষ দশ দিনের <b>বিজোড় রাতগুলোতে</b> (২১, ২৩, ২৫, ২৭, ২৯) একে অন্বেষণ করুন।</p>
                 <p class="lang-ar">تحروها في الأوتار من العشر الأواخر من رمضان.</p>
+                <p class="lang-hi">इसे रमज़ान के अंतिम दस दिनों की <b>विषम रात्रियों</b> (21, 23, 25, 27, 29) में तलाश करें।</p>
 
                 <div class="arabic-text">تَحَرَّوْا لَيْلَةَ الْقَدْرِ فِي الْوِتْرِ مِنَ الْعَشْرِ الْأَوَاخِرِ مِنْ رَمَضَانَ</div>
                 <span class="ref">(Bukhari: 2017)</span>
@@ -268,12 +299,14 @@
                 <p class="lang-en"><b>The Sunnah Supplication for this night:</b></p>
                 <p class="lang-bn"><b>এই রাতের মাসনুন দোয়া:</b></p>
                 <p class="lang-ar"><b>دعاء ليلة القدر:</b></p>
+                <p class="lang-hi"><b>इस रात्रि की सुन्नत दुआ:</b></p>
 
                 <div class="arabic-text">اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي</div>
                 
                 <span class="trans lang-ur">اے اللہ! بیشک تو معاف کرنے والا ہے، معافی کو پسند کرتا ہے، پس مجھے معاف فرما دے۔</span>
                 <span class="trans lang-en">O Allah, You are pardoning and You love to pardon, so pardon me.</span>
                 <span class="trans lang-bn">হে আল্লাহ! নিশ্চয়ই আপনি ক্ষমাশীল, ক্ষমা করতে পছন্দ করেন, সুতরাং আমাকে ক্ষমা করে দিন।</span>
+                <span class="trans lang-hi">हे अल्लाह! निश्चय ही तू अत्यंत क्षमाशील है और क्षमा करना पसंद करता है; अतः मुझे क्षमा कर दे।</span>
                 
                 <span class="ref">(Tirmidhi: 3513 - Sahih by Albani)</span>
             </div>
@@ -283,6 +316,7 @@
                 <h3 style="color: #d32f2f;" class="lang-en">🚫 Things that Invalidate the Fast</h3>
                 <h3 style="color: #d32f2f;" class="lang-bn">🚫 যেসব কারণে রোজা ভেঙে যায়</h3>
                 <h3 style="color: #d32f2f;" class="lang-ar">🚫 مفسدات الصيام</h3>
+                <h3 style="color: #d32f2f;" class="lang-hi">🚫 रोज़ा तोड़ने वाली बातें</h3>
                 
                 <ul class="lang-ur">
                     <li><b>1. جان بوجھ کر کھانا پینا:</b><br>
@@ -340,35 +374,61 @@
                     <li style="margin-top: 15px;"><b>4. الحيض والنفاس:</b> خروج دم الحيض أو النفاس يفسد الصوم، ويجب على المرأة قضاء تلك الأيام.</li>
                 </ul>
 
+
+                <ul class="lang-hi">
+                    <li><b>1. जानबूझकर खाना या पीना:</b><br>
+                        भूल से खा-पी लेने पर रोज़ा नहीं टूटता। नबी ﷺ ने फ़रमाया:
+                        <div class="arabic-text">مَنْ نَسِيَ وَهُوَ صَائِمٌ، فَأَكَلَ أَوْ شَرِبَ، فَلْيُتِمَّ صَوْمَهُ، فَإِنَّمَا أَطْعَمَهُ اللهُ وَسَقَاهُ</div>
+                        <span class="trans">"जो व्यक्ति रोज़े की अवस्था में भूलकर कुछ खा या पी ले, तो वह अपना रोज़ा पूरा करे; क्योंकि उसे अल्लाह ही ने खिलाया और पिलाया है।"</span>
+                    </li>
+                    <li style="margin-top: 15px;"><b>2. जानबूझकर उल्टी करना:</b><br>
+                        "जिसे अनजाने में उल्टी आ जाए उस पर क़ज़ा नहीं, परंतु जो जानबूझकर उल्टी करे उसे उस दिन का रोज़ा क़ज़ा करना होगा।" (तिर्मिज़ी: 720)
+                    </li>
+                    <li style="margin-top: 15px;"><b>3. दिन में दाम्पत्य संबंध:</b> इससे रोज़ा टूट जाता है और क़ज़ा तथा कफ़्फ़ारा (लगातार 60 रोज़े) अनिवार्य हो जाता है।</li>
+                    <li style="margin-top: 15px;"><b>4. मासिक धर्म (हैज़ व निफ़ास):</b> महिलाओं के विशेष दिनों के आरंभ होने पर रोज़ा टूट जाता है; बाद में उनकी क़ज़ा करनी होगी।</li>
+                </ul>
             </div>
 
-            <a href="index.html" class="back-btn" id="btnBack">واپس جائیں</a>
+            <div class="card card-gold">
+                <h3 style="color: #f57f17;" class="lang-ur">🌙 رمضان اور عیدین کے چاند کا اعلان</h3>
+                <h3 style="color: #f57f17;" class="lang-en">🌙 Moon-Sighting & Expected Dates</h3>
+                <h3 style="color: #f57f17;" class="lang-bn">🌙 চাঁদ দেখা ও সম্ভাব্য তারিখ</h3>
+                <h3 style="color: #f57f17;" class="lang-ar">🌙 رؤية الهلال والتواريخ المتوقعة</h3>
+                <h3 style="color: #f57f17;" class="lang-hi">🌙 चाँद दर्शन और अनुमानित तिथियाँ</h3>
+                <p class="lang-ur">ایپ میں دکھائے گئے رمضان اور عید کے ایام حسابی / اُم القریٰ تقویم کے مطابق متوقع تاریخیں ہیں۔ مقامی رویتِ ہلال کے مطابق ±1 دن کا فرق ممکن ہے، جسے آپ سیٹنگز میں ہجری ایڈجسٹمنٹ (-2 تا +2) سے درست کر سکتے ہیں۔</p>
+                <p class="lang-en">Ramadan & Eid dates shown in settings are astronomical/calendar estimates. Actual dates may vary by ±1 day based on local moon sighting; use the Hijri Adjustment (-2 to +2 days) in Settings to match your local committee.</p>
+                <p class="lang-bn">অ্যাপে প্রদর্শিত রমজান ও ঈদের তারিখগুলো ক্যালেন্ডারভিত্তিক সম্ভাব্য তারিখ। স্থানীয় চাঁদ দেখার ওপর ভিত্তি করে ±১ দিন পার্থক্য হতে পারে, যা আপনি সেটিংসের হিজরি সমন্বয় (-২ থেকে +২) দিয়ে ঠিক করতে পারবেন।</p>
+                <p class="lang-ar">تواريخ رمضان والأعياد المعروضة تقريبية وفق الحساب أو تقويم أم القرى، وقد تختلف ±1 يوم حسب رؤية الهلال المحلية؛ ويمكن تعديلها من الإعدادات.</p>
+                <p class="lang-hi">ऐप में दर्शाई गई रमज़ान और ईद की तिथियाँ कैलेंडर आधारित <b>अनुमानित तिथियाँ</b> हैं। स्थानीय चाँद दिखने (रुयत-ए-हिलाल) के अनुसार ±1 दिन का अंतर संभव है, जिसे आप सेटिंग्स में हिजरी समायोजन (-2 से +2 दिन) से ठीक कर सकते हैं।</p>
+            </div>
+
+            <a href="index.html" class="back-btn" id="btnBack" onclick="goBackSafe('index.html'); return false;">واپس جائیں</a>
 
         </div>
     </div>
 
     <script>
-        // 🌟 1. Hardware Back Button Fix 🌟
-        window.addEventListener("popstate", function (event) {
-            window.location.href = 'index.html';
-        });
-        history.pushState(null, document.title, location.href);
+        function goBackSafe(fallbackUrl) {
+            if (window.DailyAzkarPWA) { return DailyAzkarPWA.goBack(fallbackUrl); }
+            window.location.href = fallbackUrl;
+        }
 
         const uiText = {
             ur: { page_title: "احکامِ رمضان (بمطابق شیخ البانیؒ)", back: "واپس جائیں" },
             en: { page_title: "Rules of Ramadan (Albani)", back: "Go Back" },
             bn: { page_title: "রমজানের বিধান (আলবানী)", back: "ফিরে যান" },
-            ar: { page_title: "أحكام رمضان (الألباني)", back: "رجوع" }
+            ar: { page_title: "أحكام رمضان (الألباني)", back: "رجوع" },
+            hi: { page_title: "रमज़ान के नियम (अल-अल्बानी)", back: "वापस जाएँ" }
         };
 
         window.onload = function() {
             let currentLang = localStorage.getItem('selectedLang') || 'ur';
+            if (!uiText[currentLang]) currentLang = 'ur';
             document.documentElement.lang = currentLang;
+            document.documentElement.dir = (currentLang === 'en' || currentLang === 'bn' || currentLang === 'hi') ? 'ltr' : 'rtl';
             
-            if(uiText[currentLang]) {
-                document.getElementById('pageTitle').innerText = uiText[currentLang].page_title;
-                document.getElementById('btnBack').innerText = uiText[currentLang].back;
-            }
+            document.getElementById('pageTitle').innerText = uiText[currentLang].page_title;
+            document.getElementById('btnBack').innerText = uiText[currentLang].back;
         };
     </script>
 

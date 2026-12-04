@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Reminders & Calendar Export - Daily Azkar</title>
+
+    <link rel="manifest" href="manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Daily Azkar">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="stylesheet" href="pwa.css">
+    <script src="pwa.js"></script>
+    <script src="data/bhatkal_shafi.js"></script>
+    <script src="prayer_engine.js"></script>
+
+    <style>
+        * { font-weight: normal !important; box-sizing: border-box; }
+
+        @font-face { font-family: 'MyUrduFont'; src: url('fonts/jameel.ttf'); font-display: swap; }
+        @font-face { font-family: 'Amiri'; src: url('fonts/amiri.ttf'); font-display: swap; }
+        @font-face { font-family: 'TiroHindi'; src: url('fonts/tiro_hindi.ttf'); font-display: swap; }
+        @font-face { font-family: 'TiroBangla'; src: url('fonts/tiro_bangla.ttf'); font-display: swap; }
+
+        :root {
+            --notch-height: calc(max(4px, env(safe-area-inset-top)) + 28px);
+        }
+
+        html, body {
+            height: 100%; width: 100%; margin: 0; padding: 0; overflow: hidden;
+            background-color: #061F18;
+            background-image: linear-gradient(160deg, #092B21 0%, #061F18 55%, #041510 100%);
+            color: #FAF6EA;
+        }
+
+        html[lang="ur"] body, html[lang="en"] body { font-family: 'MyUrduFont', 'Arial', sans-serif; }
+        html[lang="ar"] body { font-family: 'Amiri', serif; }
+        html[lang="bn"] body { font-family: 'TiroBangla', 'Noto Sans Bengali', sans-serif; }
+        html[lang="hi"] body { font-family: 'TiroHindi', 'Noto Serif Devanagari', sans-serif; line-height: 1.5; }
+
+        .global-notch {
+            position: fixed; top: 0; left: 0; width: 100%; height: var(--notch-height);
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 14px; background-color: #061F18;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.28);
+            color: #e0f2f1; font-size: 13px; z-index: 500; direction: ltr;
+        }
+        .global-notch .ar-text { font-family: 'Amiri', serif; font-size: 16px; color: #E6C265; direction: rtl; }
+        .global-notch .en-text { font-family: inherit; color: #E6C265; letter-spacing: 0.5px; }
+
+        .app-container {
+            display: flex; flex-direction: column; height: 100%; width: 100%;
+            max-width: 800px; margin: 0 auto; padding-top: var(--notch-height);
+        }
+
+        .fixed-header { flex: 0 0 auto; width: 100%; padding: 10px 10px 4px 10px; z-index: 10; }
+        .header-box {
+            background: linear-gradient(145deg, #0D362A, #08241B);
+            border: 1px solid rgba(212, 175, 55, 0.55);
+            color: #E6C265; padding: 12px; border-radius: 14px;
+            font-size: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .scrollable-content {
+            flex: 1; overflow-y: auto; padding: 10px 12px 36px 12px;
+            -webkit-overflow-scrolling: touch; scrollbar-width: none;
+        }
+        .scrollable-content::-webkit-scrollbar { display: none; }
+
+        .r-warning {
+            background: rgba(212, 175, 55, 0.14);
+            border: 1px dashed rgba(230, 194, 101, 0.72);
+            border-radius: 12px; padding: 11px 13px; margin-bottom: 12px;
+            color: #F5E6B3; font-size: 13.5px; line-height: 1.55;
+        }
+
+        .r-card {
+            background: linear-gradient(155deg, rgba(14, 52, 40, 0.95), rgba(8, 32, 24, 0.97));
+            border: 1px solid rgba(212, 175, 55, 0.42);
+            border-radius: 14px; padding: 13px; margin-bottom: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.28);
+        }
+
+        .r-card-title {
+            font-size: 17px; color: #E6C265; margin-bottom: 10px;
+            border-bottom: 1px dashed rgba(212, 175, 55, 0.35); padding-bottom: 5px;
+        }
+
+        .r-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            padding: 9px 0; border-bottom: 1px solid rgba(212, 175, 55, 0.14);
+        }
+        .r-row:last-child { border-bottom: none; }
+
+        .r-row-info { flex: 1; min-width: 0; }
+        .r-row-name { font-size: 16px; color: #FAF6EA; display: block; }
+        .r-row-sub { font-size: 12.5px; color: #B9D5CA; display: block; margin-top: 2px; }
+
+        .r-controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+        .r-select, .r-time {
+            background: #072219; color: #F0D57A; border: 1px solid rgba(212, 175, 55, 0.48);
+            border-radius: 8px; padding: 5px 8px; font-family: inherit; font-size: 13.5px;
+            direction: ltr;
+        }
+
+        /* Toggle Switch */
+        .r-switch { position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; }
+        .r-switch input { opacity: 0; width: 0; height: 0; }
+        .r-slider {
+            position: absolute; cursor: pointer; inset: 0;
+            background-color: rgba(255,255,255,0.18); border-radius: 999px;
+            transition: .2s; border: 1px solid rgba(212, 175, 55, 0.4);
+        }
+        .r-slider:before {
+            position: absolute; content: ""; height: 18px; width: 18px;
+            left: 3px; bottom: 3px; background-color: #FAF6EA;
+            border-radius: 50%; transition: .2s;
+        }
+        .r-switch input:checked + .r-slider { background-color: #2E7D32; border-color: #E6C265; }
+        .r-switch input:checked + .r-slider:before { transform: translateX(20px); background-color: #E6C265; }
+
+        .r-btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+        .r-btn-gold {
+            flex: 1; min-width: 150px; padding: 11px 14px; border-radius: 10px; border: none;
+            background: linear-gradient(135deg, #E6C265, #D4AF37); color: #061F18;
+            font-family: inherit; font-size: 15.5px; cursor: pointer;
+        }
+        .r-btn-dark {
+            flex: 1; min-width: 150px; padding: 11px 14px; border-radius: 10px;
+            background: #0D362A; color: #FAF6EA; border: 1px solid rgba(212, 175, 55, 0.55);
+            font-family: inherit; font-size: 15px; cursor: pointer;
+        }
+        .r-btn-gold:active, .r-btn-dark:active { transform: scale(0.97); }
+
+        .r-status-msg { font-size: 13.5px; color: #4CE099; margin-top: 8px; min-height: 18px; }
+    </style>
+</head>
+<body>
+
+    <div id="globalNotchBar" class="global-notch">
+        <span class="en-text">Daily Azkar</span>
+        <span class="ar-text">الأذكار اليومية</span>
+    </div>
+
+    <div class="app-container">
+        <div class="fixed-header">
+            <div class="header-box pwa-header-has-back">
+                <a href="index.html" class="pwa-top-back-btn" onclick="return DailyAzkarPWA.goBack('index.html', event)">
+                    <svg viewBox="0 0 24 24"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+                    <span class="pwa-top-back-label">واپس</span>
+                </a>
+                <span class="pwa-header-title" id="ui_title">نماز و اذکار الرٹس</span>
+                <span class="pwa-header-spacer" aria-hidden="true"></span>
+            </div>
+        </div>
+
+        <div class="scrollable-content" id="notifications">
+            <div class="r-warning" id="iosLimitNote"></div>
+
+            <!-- Master Foreground Alerts -->
+            <div class="r-card">
+                <div class="r-card-title" id="secMasterTitle">Foreground Alerts (While App Is Open)</div>
+                <div class="r-row">
+                    <div class="r-row-info">
+                        <span class="r-row-name" id="lblMaster">Enable In-App Foreground Reminders</span>
+                        <span class="r-row-sub" id="lblMasterSub">Shows a banner reminder while Daily Azkar is open</span>
+                    </div>
+                    <label class="r-switch">
+                        <input type="checkbox" id="swMaster" onchange="saveFromUI()">
+                        <span class="r-slider"></span>
+                    </label>
+                </div>
+                <div class="r-btn-row">
+                    <button type="button" class="r-btn-dark" id="btnNotifPerm" onclick="requestWebNotifPerm()">🔔 Allow Browser Alert (While Open)</button>
+                    <button type="button" class="r-btn-dark" id="btnTestFg" onclick="testForegroundAlert()">🧪 Test Foreground Alert</button>
+                </div>
+                <div class="r-status-msg" id="permStatusMsg"></div>
+            </div>
+
+            <!-- Prayer Reminders + Pre-Prayer Intervals -->
+            <div class="r-card">
+                <div class="r-card-title" id="secPrayersTitle">Prayer Reminders &amp; Pre-Prayer Alerts</div>
+                <div id="prayerRowsContainer"></div>
+            </div>
+
+            <!-- Islamic & Azkar Reminders -->
+            <div class="r-card">
+                <div class="r-card-title" id="secAzkarTitle">Daily Azkar &amp; Islamic Reminders</div>
+
+                <div class="r-row">
+                    <div class="r-row-info">
+                        <span class="r-row-name" id="lblMorning">Morning Azkar</span>
+                    </div>
+                    <div class="r-controls">
+                        <input type="time" class="r-time" id="timeMorning" onchange="saveFromUI()">
+                        <label class="r-switch"><input type="checkbox" id="swMorning" onchange="saveFromUI()"><span class="r-slider"></span></label>
+                    </div>
+                </div>
+
+                <div class="r-row">
+                    <div class="r-row-info">
+                        <span class="r-row-name" id="lblEvening">Evening Azkar</span>
+                    </div>
+                    <div class="r-controls">
+                        <input type="time" class="r-time" id="timeEvening" onchange="saveFromUI()">
+                        <label class="r-switch"><input type="checkbox" id="swEvening" onchange="saveFromUI()"><span class="r-slider"></span></label>
+                    </div>
+                </div>
+
+                <div class="r-row">
+                    <div class="r-row-info">
+                        <span class="r-row-name" id="lblAfterSalah">After Salah Azkar</span>
+                        <span class="r-row-sub" id="lblAfterSalahSub">+15 min after each enabled prayer (foreground)</span>
+                    </div>
+                    <label class="r-switch"><input type="checkbox" id="swAfterSalah" onchange="saveFromUI()"><span class="r-slider"></span></label>
+                </div>
+
+                <div class="r-row">
+                    <div class="r-row-info">
+                        <span class="r-row-name" id="lblSleeping">Sleeping Azkar</span>
+                    </div>
+                    <div class="r-controls">
+                        <input type="time" class="r-time" id="timeSleeping" onchange="saveFromUI()">
+                        <label class="r-switch"><input type="checkbox" id="swSleeping" onchange="saveFromUI()"><span class="r-slider"></span></label>
+                    </div>
+                </div>
+
+                <div class="r-row">
+                    <div class="r-row-info">
+                        <span class="r-row-name" id="lblFriday">Friday (Surah Al-Kahf &amp; Durood)</span>
+                    </div>
+                    <div class="r-controls">
+                        <input type="time" class="r-time" id="timeFriday" onchange="saveFromUI()">
+                        <label class="r-switch"><input type="checkbox" id="swFriday" onchange="saveFromUI()"><span class="r-slider"></span></label>
+                    </div>
+                </div>
+
+                <div class="r-row">
+                    <div class="r-row-info">
+                        <span class="r-row-name" id="lblRamadan">Ramadan Suhoor &amp; Iftar</span>
+                        <span class="r-row-sub" id="lblRamadanSub">Suhoor (-20m before Fajr) &amp; Iftar (Maghrib)</span>
+                    </div>
+                    <label class="r-switch"><input type="checkbox" id="swRamadan" onchange="saveFromUI()"><span class="r-slider"></span></label>
+                </div>
+            </div>
+
+            <!-- .ics Calendar Export -->
+            <div class="r-card">
+                <div class="r-card-title" id="secIcsTitle">Apple Calendar (.ics) Export for iPhone</div>
+                <div style="font-size:13.5px; color:#D5E8E0; line-height:1.5; margin-bottom:10px;" id="icsDesc"></div>
+                <div class="r-btn-row">
+                    <button type="button" class="r-btn-gold" id="btnExportIcs" onclick="exportRemindersIcs()">📅 Download / Add to iPhone Calendar (.ics)</button>
+                </div>
+                <div class="r-status-msg" id="icsStatusMsg"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var STORAGE_KEY = 'dailyAzkarRemindersV1';
+
+        var i18n = {
+            ur: {
+                dir: 'rtl',
+                title: 'نماز و اذکار الرٹس',
+                iosLimit: 'ℹ️ اہم وضاحت (iPhone PWA): iOS سفاری اور ہوم اسکرین PWA ایپ بند ہونے کی صورت میں اینڈرائیڈ جیسے بیک گراؤنڈ الارم کی ضمانت نہیں دے سکتے۔ اسکرین کھلی ہونے پر فورگراؤنڈ یاد دہانی کام کرے گی، جبکہ ایپ بند ہونے پر قابلِ اعتماد الرٹس کے لیے نیچے سے .ics کیلنڈر فائل iPhone Calendar میں شامل کریں۔',
+                secMaster: 'ایپ کھلی ہونے پر الرٹس (Foreground)',
+                masterLbl: 'ان ایپ یاد دہانی چالو کریں',
+                masterSub: 'صرف ایپ کھلی اور فعال ہونے پر اسکرین پر بینر دکھائے گا',
+                btnPerm: '🔔 براؤزر الرٹ کی اجازت',
+                btnTest: '🧪 ٹیسٹ الرٹ چیک کریں',
+                secPrayers: 'نمازوں کے اوقات اور پیشگی یاد دہانی',
+                prayers: { fajr: 'فجر', dhuhr: 'ظہر', asr: 'عصر', maghrib: 'مغرب', isha: 'عشاء' },
+                preOpts: { '0': 'کوئی پیشگی نہیں', '5': '5 منٹ پہلے', '10': '10 منٹ پہلے', '15': '15 منٹ پہلے' },
+                secAzkar: 'روزانہ اذکار اور اسلامی یاد دہانیاں',
+                morning: 'صبح کے اذکار',
+                evening: 'شام کے اذکار',
+                afterSalah: 'نماز کے بعد کے اذکار',
+                afterSalahSub: 'ہر فعال نماز کے 15 منٹ بعد (صرف ایپ کھلی ہونے پر)',
+                sleeping: 'سونے کے اذکار',
+                friday: 'جمعہ (سورۃ الکہف اور درود)',
+                ramadan: 'رمضان سحری و افطار الرٹ',
+                ramadanSub: 'ختمِ سحر (فجر سے 20 منٹ قبل) اور افطار (مغرب)',
+                secIcs: 'آئی فون کیلنڈر (.ics) ایکسپورٹ',
+                icsDesc: 'اپنے منتخب اوقات (بشمول بھٹکل ندوی چارٹ یا محفوظ کردہ اوقاتِ نماز اور اذکار) کو Apple Calendar میں شامل کرنے کے لیے .ics فائل ڈاؤنلوڈ کریں۔',
+                btnIcs: '📅 آئی فون کیلنڈر (.ics) ڈاؤنلوڈ کریں',
+                saved: 'سیٹنگز محفوظ ہو گئیں',
+                permGranted: 'اجازت مل گئی (ایپ کھلی ہونے پر کام کرے گی)',
+                permDenied: 'اجازت نہیں ملی — ان ایپ بینر پھر بھی کام کرے گا',
+                permUnsupported: 'اس براؤزر میں Notification API دستیاب نہیں — ان ایپ بینر استعمال ہوگا',
+                icsDone: '.ics فائل تیار ہے (کل {n} ایونٹس شامل کیے گئے)۔',
+                icsAzkarOnly: 'مقام/اوقاتِ نماز دستیاب نہ ہونے کی وجہ سے صرف اذکار اور جمعہ کے ایونٹس شامل کیے گئے ({n})۔'
+            },
+            ar: {
+                dir: 'rtl',
+                title: 'تنبيهات الصلاة والأذكار',
+                iosLimit: 'ℹ️ تنبيه مهم لآيفون (PWA): لا يدعم سفاري وتطبيقات الشاشة الرئيسية على iOS منبهات الخلفية مثل أندرويد عند إغلاق التطبيق. تعمل التنبيهات أثناء فتح التطبيق فقط، ولتنبيهات موثوقة والتطبيق مغلق قم بتصدير ملف .ics إلى تقويم الآيفون.',
+                secMaster: 'تنبيهات أثناء فتح التطبيق (Foreground)',
+                masterLbl: 'تفعيل التنبيهات داخل التطبيق',
+                masterSub: 'يظهر إشعاراً داخل الشاشة أثناء فتح التطبيق ونشاطه فقط',
+                btnPerm: '🔔 السماح بتنبيهات المتصفح',
+                btnTest: '🧪 تجربة التنبيه الآن',
+                secPrayers: 'تنبيهات الصلوات والتذكير المسبق',
+                prayers: { fajr: 'الفجر', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' },
+                preOpts: { '0': 'بدون تذكير مسبق', '5': 'قبل 5 دقائق', '10': 'قبل 10 دقائق', '15': 'قبل 15 دقيقة' },
+                secAzkar: 'أذكار اليوم والجمعة ورمضان',
+                morning: 'أذكار الصباح',
+                evening: 'أذكار المساء',
+                afterSalah: 'أذكار بعد الصلاة',
+                afterSalahSub: 'بعد 15 دقيقة من كل صلاة مفعّلة (أثناء فتح التطبيق)',
+                sleeping: 'أذكار النوم',
+                friday: 'الجمعة (سورة الكهف والصلاة على النبي)',
+                ramadan: 'تنبيه السحور والإفطار في رمضان',
+                ramadanSub: 'السحور (قبل الفجر بـ 20 دقيقة) والإفطار (المغرب)',
+                secIcs: 'تصدير إلى تقويم الآيفون (.ics)',
+                icsDesc: 'صدّر جدول الصلوات المفعّل (بما في ذلك جدول بهتكل أو أوقات مدينتك المحفوظة) مع الأذكار إلى تطبيق التقويم في الآيفون.',
+                btnIcs: '📅 تحميل ملف التقويم (.ics)',
+                saved: 'تم حفظ الإعدادات',
+                permGranted: 'تم منح الإذن (تعمل أثناء فتح التطبيق)',
+                permDenied: 'تم رفض الإذن — سيظل التنبيه داخل التطبيق يعمل',
+                permUnsupported: 'واجهة الإشعارات غير مدعومة هنا — سيتم استخدام التنبيه داخل التطبيق',
+                icsDone: 'تم إنشاء ملف .ics ({n} أحداث).',
+                icsAzkarOnly: 'لم يتم تحديد الموقع بعد؛ تم تضمين الأذكار والجمعة فقط ({n} أحداث).'
+            },
+            en: {
+                dir: 'ltr',
+                title: 'Reminders & Calendar',
+                iosLimit: 'ℹ️ Important iPhone PWA Note: iOS Safari and Home Screen PWAs cannot guarantee Android-style background alarms while the app is closed. Foreground reminders work while the app is open and active. For reliable offline alerts when closed, export the .ics file to Apple Calendar below.',
+                secMaster: 'Foreground Alerts (While App Is Open)',
+                masterLbl: 'Enable In-App Foreground Reminders',
+                masterSub: 'Displays an in-app banner alert while Daily Azkar is open',
+                btnPerm: '🔔 Allow Browser Notification (While Open)',
+                btnTest: '🧪 Test Foreground Alert',
+                secPrayers: 'Prayer Reminders & Pre-Prayer Intervals',
+                prayers: { fajr: 'Fajr', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' },
+                preOpts: { '0': 'No pre-alert', '5': '5 min before', '10': '10 min before', '15': '15 min before' },
+                secAzkar: 'Daily Azkar & Islamic Reminders',
+                morning: 'Morning Azkar',
+                evening: 'Evening Azkar',
+                afterSalah: 'After Salah Azkar',
+                afterSalahSub: '+15 min after each enabled prayer (foreground)',
+                sleeping: 'Sleeping Azkar',
+                friday: 'Friday (Surah Al-Kahf & Durood)',
+                ramadan: 'Ramadan Suhoor & Iftar',
+                ramadanSub: 'Suhoor (-20m before Fajr) & Iftar (Maghrib)',
+                secIcs: 'iPhone Apple Calendar (.ics) Export',
+                icsDesc: 'Export your enabled prayer reminders (using Bhatkal Nadvi Chart or your saved prayer schedule) and Azkar reminders into iPhone Apple Calendar.',
+                btnIcs: '📅 Export to Calendar (.ics)',
+                saved: 'Settings saved',
+                permGranted: 'Permission granted (active while app is open)',
+                permDenied: 'Permission denied — in-app banner still works while open',
+                permUnsupported: 'Web Notification API unavailable here — in-app banner will be used',
+                icsDone: 'Calendar .ics generated with {n} events.',
+                icsAzkarOnly: 'No prayer location set yet; exported Azkar & Friday events only ({n} events).'
+            },
+            bn: {
+                dir: 'ltr',
+                title: 'রিমাইন্ডার ও ক্যালেন্ডার',
+                iosLimit: 'ℹ️ iPhone PWA নোট: iOS সাফারি বা হোম স্ক্রিন অ্যাপ বন্ধ থাকা অবস্থায় অ্যান্ড্রয়েডের মতো ব্যাকগ্রাউন্ড অ্যালার্ম নিশ্চিত করে না। অ্যাপ খোলা থাকলে ফোরগ্রাউন্ড অ্যালার্ট কাজ করবে। বন্ধ অবস্থায় নির্ভরযোগ্য অ্যালার্টের জন্য নিচের .ics ফাইলটি Apple Calendar-এ যোগ করুন।',
+                secMaster: 'ফোরগ্রাউন্ড অ্যালার্ট (অ্যাপ খোলা থাকলে)',
+                masterLbl: 'ইন-অ্যাপ রিমাইন্ডার চালু করুন',
+                masterSub: 'অ্যাপ খোলা ও সক্রিয় থাকলে স্ক্রিনে ব্যানার দেখাবে',
+                btnPerm: '🔔 ব্রাউজার নোটিফিকেশন অনুমতি',
+                btnTest: '🧪 ফোরগ্রাউন্ড অ্যালার্ট পরীক্ষা',
+                secPrayers: 'নামাজের রিমাইন্ডার ও পূর্ববর্তী সময়',
+                prayers: { fajr: 'ফজর', dhuhr: 'জোহর', asr: 'আছর', maghrib: 'মাগরিব', isha: 'এশা' },
+                preOpts: { '0': 'পূর্ববর্তী নয়', '5': '৫ মিনিট আগে', '10': '১০ মিনিট আগে', '15': '১৫ মিনিট আগে' },
+                secAzkar: 'দৈনিক আজকার ও ইসলামী রিমাইন্ডার',
+                morning: 'সকালের আজকার',
+                evening: 'সন্ধ্যার আজকার',
+                afterSalah: 'নামাজের পরের আজকার',
+                afterSalahSub: 'প্রতিটি সক্রিয় নামাজের ১৫ মিনিট পর (ফোরগ্রাউন্ড)',
+                sleeping: 'ঘুমানোর আজকার',
+                friday: 'জুমুআ (সূরা কাহাফ ও দরূদ)',
+                ramadan: 'রমজান সেহরি ও ইফতার',
+                ramadanSub: 'সেহরি (ফজরের ২০ মিনিট আগে) ও ইফতার (মাগরিব)',
+                secIcs: 'আইফোন ক্যালেন্ডার (.ics) এক্সপোর্ট',
+                icsDesc: 'আপনার নামাজ (ভটকল নদভী চার্ট বা সংরক্ষিত সময়সূচি) ও আজকার রিমাইন্ডারগুলো Apple Calendar-এ যোগ করতে .ics ডাউনলোড করুন।',
+                btnIcs: '📅 ক্যালেন্ডার (.ics) এক্সপোর্ট করুন',
+                saved: 'সেটিংস সংরক্ষিত হয়েছে',
+                permGranted: 'অনুমতি মিলেছে (অ্যাপ খোলা থাকলে কাজ করবে)',
+                permDenied: 'অনুমতি বাতিল হয়েছে — ইন-অ্যাপ ব্যানার কাজ করবে',
+                permUnsupported: 'Notification API উপলব্ধ নয় — ইন-অ্যাপ ব্যানার ব্যবহৃত হবে',
+                icsDone: '{n}টি ইভেন্টসহ .ics ফাইল তৈরি হয়েছে।',
+                icsAzkarOnly: 'লোকেশন সেট না থাকায় শুধুমাত্র আজকার ও জুমুআর ইভেন্ট এক্সপোর্ট হয়েছে ({n}টি)।'
+            },
+            hi: {
+                dir: 'ltr',
+                title: 'रिमाइंडर और कैलेंडर',
+                iosLimit: 'ℹ️ iPhone PWA सूचना: iOS Safari और होम स्क्रीन PWA ऐप बंद होने पर Android जैसे बैकग्राउंड अलार्म की गारंटी नहीं दे सकते। ऐप खुला रहने पर फ़ोरग्राउंड रिमाइंडर काम करेंगे। बंद रहने पर विश्वसनीय अलर्ट के लिए नीचे से .ics फ़ाइल Apple Calendar में जोड़ें।',
+                secMaster: 'फ़ोरग्राउंड अलर्ट (ऐप खुला रहने पर)',
+                masterLbl: 'इन-ऐप फ़ोरग्राउंड रिमाइंडर चालू करें',
+                masterSub: 'Daily Azkar खुले होने पर स्क्रीन पर बैनर अलर्ट दिखाता है',
+                btnPerm: '🔔 ब्राउज़र नोटिफ़िकेशन अनुमति',
+                btnTest: '🧪 फ़ोरग्राउंड अलर्ट जाँचें',
+                secPrayers: 'नमाज़ रिमाइंडर और पूर्व-सूचना अंतराल',
+                prayers: { fajr: 'फ़ज्र', dhuhr: 'ज़ुहर', asr: 'अस्र', maghrib: 'मग़रिब', isha: 'इशा' },
+                preOpts: { '0': 'पूर्व अलर्ट नहीं', '5': '5 मिनट पहले', '10': '10 मिनट पहले', '15': '15 मिनट पहले' },
+                secAzkar: 'दैनिक अज़कार व इस्लामी रिमाइंडर',
+                morning: 'सुबह के अज़कार',
+                evening: 'शाम के अज़कार',
+                afterSalah: 'नमाज़ के बाद अज़कार',
+                afterSalahSub: 'प्रत्येक सक्रिय नमाज़ के 15 मिनट बाद (फ़ोरग्राउंड)',
+                sleeping: 'सोने के अज़कार',
+                friday: 'जुमुआ (सूरह कहफ़ और दुरूद)',
+                ramadan: 'रमज़ान सहरी व इफ़्तार',
+                ramadanSub: 'सहरी (फ़ज्र से 20 मिनट पहले) व इफ़्तार (मग़रिब)',
+                secIcs: 'iPhone Apple Calendar (.ics) एक्सपोर्ट',
+                icsDesc: 'भटकल नदवी चार्ट या अपने शहर के नमाज़ समय और अज़कार रिमाइंडर्स को Apple Calendar में जोड़ने के लिए .ics डाउनलोड करें।',
+                btnIcs: '📅 कैलेंडर (.ics) एक्सपोर्ट करें',
+                saved: 'सेटिंग्स सेव हो गईं',
+                permGranted: 'अनुमति मिल गई (ऐप खुले रहने पर सक्रिय)',
+                permDenied: 'अनुमति अस्वीकृत — इन-ऐप बैनर फिर भी काम करेगा',
+                permUnsupported: 'Notification API उपलब्ध नहीं — इन-ऐप बैनर उपयोग होगा',
+                icsDone: '{n} इवेंट्स के साथ .ics फ़ाइल तैयार है।',
+                icsAzkarOnly: 'लोकेशन सेट न होने के कारण केवल अज़कार और जुमुआ इवेंट्स बनाए गए ({n})।'
+            }
+        };
+
+        var DEFAULT_STATE = {
+            foregroundEnabled: true,
+            prayers: {
+                fajr:    { enabled: true, pre: 0 },
+                dhuhr:   { enabled: true, pre: 0 },
+                asr:     { enabled: true, pre: 0 },
+                maghrib: { enabled: true, pre: 0 },
+                isha:    { enabled: true, pre: 0 }
+            },
+            morning:    { enabled: true, time: '06:00' },
+            evening:    { enabled: true, time: '16:30' },
+            afterSalah: { enabled: false },
+            sleeping:   { enabled: true, time: '22:00' },
+            friday:     { enabled: true, time: '09:00' },
+            ramadan:    { enabled: false }
+        };
+
+        var currentLang = localStorage.getItem('selectedLang') || 'ur';
+        if (!i18n[currentLang]) currentLang = 'ur';
+
+        function t() { return i18n[currentLang] || i18n.en; }
+
+        function loadSettings() {
+            try {
+                var raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    var parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object') {
+                        return {
+                            foregroundEnabled: parsed.foregroundEnabled !== false,
+                            prayers: Object.assign({}, DEFAULT_STATE.prayers, parsed.prayers || {}),
+                            morning: Object.assign({}, DEFAULT_STATE.morning, parsed.morning || {}),
+                            evening: Object.assign({}, DEFAULT_STATE.evening, parsed.evening || {}),
+                            afterSalah: Object.assign({}, DEFAULT_STATE.afterSalah, parsed.afterSalah || {}),
+                            sleeping: Object.assign({}, DEFAULT_STATE.sleeping, parsed.sleeping || {}),
+                            friday: Object.assign({}, DEFAULT_STATE.friday, parsed.friday || {}),
+                            ramadan: Object.assign({}, DEFAULT_STATE.ramadan, parsed.ramadan || {})
+                        };
+                    }
+                }
+            } catch (e) {}
+            return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+
+        function renderPrayerRows(state) {
+            var d = t();
+            var keys = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+            var html = '';
+            for (var i = 0; i < keys.length; i++) {
+                var k = keys[i];
+                var p = state.prayers[k] || { enabled: true, pre: 0 };
+                html += '<div class="r-row">' +
+                    '<div class="r-row-info"><span class="r-row-name">' + d.prayers[k] + '</span></div>' +
+                    '<div class="r-controls">' +
+                        '<select class="r-select" id="pre_' + k + '" onchange="saveFromUI()">' +
+                            '<option value="0"' + (p.pre === 0 ? ' selected' : '') + '>' + d.preOpts['0'] + '</option>' +
+                            '<option value="5"' + (p.pre === 5 ? ' selected' : '') + '>' + d.preOpts['5'] + '</option>' +
+                            '<option value="10"' + (p.pre === 10 ? ' selected' : '') + '>' + d.preOpts['10'] + '</option>' +
+                            '<option value="15"' + (p.pre === 15 ? ' selected' : '') + '>' + d.preOpts['15'] + '</option>' +
+                        '</select>' +
+                        '<label class="r-switch"><input type="checkbox" id="sw_' + k + '"' + (p.enabled ? ' checked' : '') + ' onchange="saveFromUI()"><span class="r-slider"></span></label>' +
+                    '</div>' +
+                '</div>';
+            }
+            document.getElementById('prayerRowsContainer').innerHTML = html;
+        }
+
+        function applyUI() {
+            var d = t();
+            var st = loadSettings();
+            document.documentElement.lang = currentLang;
+            document.documentElement.setAttribute('dir', d.dir);
+
+            document.getElementById('ui_title').textContent = d.title;
+            document.getElementById('iosLimitNote').textContent = d.iosLimit;
+            document.getElementById('secMasterTitle').textContent = d.secMaster;
+            document.getElementById('lblMaster').textContent = d.masterLbl;
+            document.getElementById('lblMasterSub').textContent = d.masterSub;
+            document.getElementById('btnNotifPerm').textContent = d.btnPerm;
+            document.getElementById('btnTestFg').textContent = d.btnTest;
+            document.getElementById('secPrayersTitle').textContent = d.secPrayers;
+            document.getElementById('secAzkarTitle').textContent = d.secAzkar;
+            document.getElementById('lblMorning').textContent = d.morning;
+            document.getElementById('lblEvening').textContent = d.evening;
+            document.getElementById('lblAfterSalah').textContent = d.afterSalah;
+            document.getElementById('lblAfterSalahSub').textContent = d.afterSalahSub;
+            document.getElementById('lblSleeping').textContent = d.sleeping;
+            document.getElementById('lblFriday').textContent = d.friday;
+            document.getElementById('lblRamadan').textContent = d.ramadan;
+            document.getElementById('lblRamadanSub').textContent = d.ramadanSub;
+            document.getElementById('secIcsTitle').textContent = d.secIcs;
+            document.getElementById('icsDesc').textContent = d.icsDesc;
+            document.getElementById('btnExportIcs').textContent = d.btnIcs;
+
+            document.getElementById('swMaster').checked = Boolean(st.foregroundEnabled);
+            document.getElementById('swMorning').checked = Boolean(st.morning.enabled);
+            document.getElementById('timeMorning').value = st.morning.time || '06:00';
+            document.getElementById('swEvening').checked = Boolean(st.evening.enabled);
+            document.getElementById('timeEvening').value = st.evening.time || '16:30';
+            document.getElementById('swAfterSalah').checked = Boolean(st.afterSalah.enabled);
+            document.getElementById('swSleeping').checked = Boolean(st.sleeping.enabled);
+            document.getElementById('timeSleeping').value = st.sleeping.time || '22:00';
+            document.getElementById('swFriday').checked = Boolean(st.friday.enabled);
+            document.getElementById('timeFriday').value = st.friday.time || '09:00';
+            document.getElementById('swRamadan').checked = Boolean(st.ramadan.enabled);
+
+            renderPrayerRows(st);
+            if (window.DailyAzkarPWA) DailyAzkarPWA.updateLanguage(currentLang);
+        }
+
+        function saveFromUI() {
+            var keys = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+            var prayers = {};
+            for (var i = 0; i < keys.length; i++) {
+                var k = keys[i];
+                var swEl = document.getElementById('sw_' + k);
+                var preEl = document.getElementById('pre_' + k);
+                prayers[k] = {
+                    enabled: swEl ? swEl.checked : true,
+                    pre: preEl ? (parseInt(preEl.value, 10) || 0) : 0
+                };
+            }
+            var next = {
+                foregroundEnabled: document.getElementById('swMaster').checked,
+                prayers: prayers,
+                morning: { enabled: document.getElementById('swMorning').checked, time: document.getElementById('timeMorning').value || '06:00' },
+                evening: { enabled: document.getElementById('swEvening').checked, time: document.getElementById('timeEvening').value || '16:30' },
+                afterSalah: { enabled: document.getElementById('swAfterSalah').checked },
+                sleeping: { enabled: document.getElementById('swSleeping').checked, time: document.getElementById('timeSleeping').value || '22:00' },
+                friday: { enabled: document.getElementById('swFriday').checked, time: document.getElementById('timeFriday').value || '09:00' },
+                ramadan: { enabled: document.getElementById('swRamadan').checked }
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+            document.getElementById('permStatusMsg').textContent = t().saved;
+        }
+
+        function requestWebNotifPerm() {
+            var msgEl = document.getElementById('permStatusMsg');
+            var d = t();
+            if (typeof Notification === 'undefined') {
+                msgEl.textContent = d.permUnsupported;
+                return;
+            }
+            Notification.requestPermission().then(function (perm) {
+                msgEl.textContent = (perm === 'granted') ? d.permGranted : d.permDenied;
+            }).catch(function () {
+                msgEl.textContent = d.permDenied;
+            });
+        }
+
+        function testForegroundAlert() {
+            var d = t();
+            if (window.DailyAzkarPWA && typeof DailyAzkarPWA.showForegroundToast === 'function') {
+                DailyAzkarPWA.showForegroundToast(d.title, d.masterSub, 'index.html');
+            }
+            if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+                try { new Notification('Daily Azkar', { body: d.masterSub, icon: 'icon-192.png' }); } catch (e) {}
+            }
+        }
+
+        function pad2(n) { return n < 10 ? '0' + n : String(n); }
+        function formatIcsDateTime(dateObj, minsOfDay) {
+            var m = ((minsOfDay % 1440) + 1440) % 1440;
+            var hh = Math.floor(m / 60);
+            var mm = m % 60;
+            return dateObj.getFullYear() + pad2(dateObj.getMonth() + 1) + pad2(dateObj.getDate()) + 'T' + pad2(hh) + pad2(mm) + '00';
+        }
+        function parseHhMmToMins(str) {
+            if (!str || typeof str !== 'string') return null;
+            var parts = str.split(':');
+            if (parts.length < 2) return null;
+            var h = parseInt(parts[0], 10);
+            var m = parseInt(parts[1], 10);
+            if (isNaN(h) || isNaN(m)) return null;
+            return h * 60 + m;
+        }
+        function icsEscape(str) {
+            return String(str || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+        }
+
+        function resolveDayScheduleForIcs(dateObj) {
+            var methodId = parseInt(localStorage.getItem('prayerMethodId'), 10);
+            if (isNaN(methodId)) methodId = 1;
+            var asrSchool = parseInt(localStorage.getItem('asrSchool'), 10);
+            if (isNaN(asrSchool)) asrSchool = 1;
+            var pOffsets = {};
+            try { pOffsets = JSON.parse(localStorage.getItem('prayerOffsets') || '{}') || {}; } catch (e) {}
+
+            // Priority 1: Bhatkal Shafi Nadvi Chart (-101)
+            if (methodId === -101 && window.BHATKAL_SHAFI_DATA && window.BHATKAL_SHAFI_DATA.months) {
+                var mKey = String(dateObj.getMonth() + 1);
+                var dKey = String(dateObj.getDate());
+                var mObj = window.BHATKAL_SHAFI_DATA.months[mKey];
+                var arr = mObj && (mObj[dKey] || ((mKey === '2' && dKey === '29') ? mObj['28'] : null));
+                if (arr && arr.length >= 6) {
+                    return {
+                        fajr:    (parseHhMmToMins(arr[0]) + (pOffsets.fajr || 0) + 1440) % 1440,
+                        dhuhr:   (parseHhMmToMins(arr[2]) + (pOffsets.dhuhr || 0) + 1440) % 1440,
+                        asr:     (parseHhMmToMins(arr[3]) + (pOffsets.asr || 0) + 1440) % 1440,
+                        maghrib: (parseHhMmToMins(arr[4]) + (pOffsets.maghrib || 0) + 1440) % 1440,
+                        isha:    (parseHhMmToMins(arr[5]) + (pOffsets.isha || 0) + 1440) % 1440
+                    };
+                }
+            }
+
+            // Priority 2: Offline astronomical engine if location & timezone are reliable
+            var lat = parseFloat(localStorage.getItem('savedLat'));
+            var lon = parseFloat(localStorage.getItem('savedLon'));
+            if (!isNaN(lat) && !isNaN(lon) && window.DailyAzkarEngine) {
+                var tz = DailyAzkarEngine.resolveTzHours(lon, dateObj, localStorage.getItem('savedTimeZone') || '');
+                if (tz !== null) {
+                    var cf = parseFloat(localStorage.getItem('customFajrAngle')) || 18.0;
+                    var cm = localStorage.getItem('customMaghribParam') || '0 min';
+                    var ci = localStorage.getItem('customIshaParam') || '18.0';
+                    var calc = DailyAzkarEngine.calculateMethodTimes(
+                        dateObj.getFullYear(), dateObj.getMonth() + 1, dateObj.getDate(),
+                        lat, lon, tz, methodId, asrSchool, cf, cm, ci
+                    );
+                    return {
+                        fajr:    (calc.fajrMin + (pOffsets.fajr || 0) + 1440) % 1440,
+                        dhuhr:   (calc.dhuhrMin + (pOffsets.dhuhr || 0) + 1440) % 1440,
+                        asr:     (calc.asrMin + (pOffsets.asr || 0) + 1440) % 1440,
+                        maghrib: (calc.maghribMin + (pOffsets.maghrib || 0) + 1440) % 1440,
+                        isha:    (calc.ishaMin + (pOffsets.isha || 0) + 1440) % 1440
+                    };
+                }
+            }
+
+            // Priority 3: Cached AlAdhan timings for today only
+            var now = new Date();
+            if (dateObj.toDateString() === now.toDateString()) {
+                try {
+                    var cS = JSON.parse(localStorage.getItem('cachedShafi') || 'null');
+                    var cH = JSON.parse(localStorage.getItem('cachedHanafi') || 'null');
+                    if (cS && cH) {
+                        var asrStr = (asrSchool === 0) ? cS.Asr : cH.Asr;
+                        return {
+                            fajr:    (parseHhMmToMins(cS.Fajr) + (pOffsets.fajr || 0) + 1440) % 1440,
+                            dhuhr:   (parseHhMmToMins(cS.Dhuhr) + (pOffsets.dhuhr || 0) + 1440) % 1440,
+                            asr:     (parseHhMmToMins(asrStr) + (pOffsets.asr || 0) + 1440) % 1440,
+                            maghrib: (parseHhMmToMins(cS.Maghrib) + (pOffsets.maghrib || 0) + 1440) % 1440,
+                            isha:    (parseHhMmToMins(cS.Isha) + (pOffsets.isha || 0) + 1440) % 1440
+                        };
+                    }
+                } catch (e) {}
+            }
+            return null;
+        }
+
+        function buildIcsContent() {
+            var st = loadSettings();
+            var d = t();
+            var now = new Date();
+            var stamp = now.getUTCFullYear() + pad2(now.getUTCMonth() + 1) + pad2(now.getUTCDate()) + 'T' +
+                        pad2(now.getUTCHours()) + pad2(now.getUTCMinutes()) + pad2(now.getUTCSeconds()) + 'Z';
+            var lines = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//Daily Azkar//iPhone PWA//EN',
+                'CALSCALE:GREGORIAN',
+                'X-WR-CALNAME:Daily Azkar Reminders'
+            ];
+            var eventCount = 0;
+            var hasPrayerEvents = false;
+
+            function pushEvent(uid, dtStart, dtEnd, summary, desc, rrule, preMins) {
+                lines.push('BEGIN:VEVENT');
+                lines.push('UID:' + uid + '@dailyazkar.abuumair.in');
+                lines.push('DTSTAMP:' + stamp);
+                lines.push('DTSTART:' + dtStart);
+                lines.push('DTEND:' + dtEnd);
+                if (rrule) lines.push('RRULE:' + rrule);
+                lines.push('SUMMARY:' + icsEscape(summary));
+                lines.push('DESCRIPTION:' + icsEscape(desc));
+                lines.push('BEGIN:VALARM');
+                lines.push('ACTION:DISPLAY');
+                lines.push('DESCRIPTION:' + icsEscape(summary));
+                lines.push('TRIGGER:-PT0M');
+                lines.push('END:VALARM');
+                if (preMins && preMins > 0) {
+                    lines.push('BEGIN:VALARM');
+                    lines.push('ACTION:DISPLAY');
+                    lines.push('DESCRIPTION:' + icsEscape(summary + ' (-' + preMins + 'm)'));
+                    lines.push('TRIGGER:-PT' + preMins + 'M');
+                    lines.push('END:VALARM');
+                }
+                lines.push('END:VEVENT');
+                eventCount++;
+            }
+
+            // Export 7 days of prayer reminders (handles daily shifting sun/Nadvi times accurately)
+            var pKeys = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+            for (var dayOffset = 0; dayOffset < 7; dayOffset++) {
+                var targetDt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + dayOffset);
+                var sched = resolveDayScheduleForIcs(targetDt);
+                if (!sched) continue;
+                hasPrayerEvents = true;
+                var ymd = targetDt.getFullYear() + pad2(targetDt.getMonth() + 1) + pad2(targetDt.getDate());
+                for (var pIdx = 0; pIdx < pKeys.length; pIdx++) {
+                    var pk = pKeys[pIdx];
+                    var pCfg = st.prayers[pk];
+                    if (pCfg && pCfg.enabled && typeof sched[pk] === 'number') {
+                        var startStr = formatIcsDateTime(targetDt, sched[pk]);
+                        var endStr = formatIcsDateTime(targetDt, sched[pk] + 5);
+                        pushEvent('prayer-' + pk + '-' + ymd, startStr, endStr, 'Daily Azkar - ' + d.prayers[pk], d.prayers[pk], null, pCfg.pre);
+                    }
+                }
+                if (st.ramadan && st.ramadan.enabled) {
+                    pushEvent('ramadan-suhoor-' + ymd, formatIcsDateTime(targetDt, sched.fajr - 20), formatIcsDateTime(targetDt, sched.fajr - 15), 'Daily Azkar - Suhoor', d.ramadanSub, null, 0);
+                    pushEvent('ramadan-iftar-' + ymd, formatIcsDateTime(targetDt, sched.maghrib), formatIcsDateTime(targetDt, sched.maghrib + 5), 'Daily Azkar - Iftar', d.ramadanSub, null, 0);
+                }
+            }
+
+            // Recurring daily Azkar & Friday events
+            if (st.morning && st.morning.enabled) {
+                var mm = parseHhMmToMins(st.morning.time) || 360;
+                pushEvent('azkar-morning', formatIcsDateTime(now, mm), formatIcsDateTime(now, mm + 10), d.morning, d.morning, 'FREQ=DAILY', 0);
+            }
+            if (st.evening && st.evening.enabled) {
+                var em = parseHhMmToMins(st.evening.time) || 990;
+                pushEvent('azkar-evening', formatIcsDateTime(now, em), formatIcsDateTime(now, em + 10), d.evening, d.evening, 'FREQ=DAILY', 0);
+            }
+            if (st.sleeping && st.sleeping.enabled) {
+                var sm = parseHhMmToMins(st.sleeping.time) || 1320;
+                pushEvent('azkar-sleeping', formatIcsDateTime(now, sm), formatIcsDateTime(now, sm + 10), d.sleeping, d.sleeping, 'FREQ=DAILY', 0);
+            }
+            if (st.friday && st.friday.enabled) {
+                var fm = parseHhMmToMins(st.friday.time) || 540;
+                var daysUntilFri = (5 - now.getDay() + 7) % 7;
+                var friDt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysUntilFri);
+                pushEvent('azkar-friday', formatIcsDateTime(friDt, fm), formatIcsDateTime(friDt, fm + 15), d.friday, d.friday, 'FREQ=WEEKLY;BYDAY=FR', 0);
+            }
+
+            lines.push('END:VCALENDAR');
+            return { content: lines.join('\r\n') + '\r\n', count: eventCount, hasPrayerEvents: hasPrayerEvents };
+        }
+
+        function exportRemindersIcs() {
+            saveFromUI();
+            var res = buildIcsContent();
+            var d = t();
+            var blob = new Blob([res.content], { type: 'text/calendar;charset=utf-8' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'daily-azkar-reminders.ics';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+
+            var msg = (res.hasPrayerEvents ? d.icsDone : d.icsAzkarOnly).replace('{n}', String(res.count));
+            document.getElementById('icsStatusMsg').textContent = msg;
+        }
+
+        window.addEventListener('DOMContentLoaded', applyUI);
+    </script>
+</body>
+</html>

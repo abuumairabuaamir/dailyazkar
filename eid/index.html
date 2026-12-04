@@ -1,8 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-        <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <link rel="manifest" href="../manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Daily Azkar">
+    <link rel="apple-touch-icon" href="../icon-192.png">
+    <link rel="stylesheet" href="../pwa.css">
+    <script src="../pwa.js"></script>
     
     <title>Eid Greetings - Daily Azkar</title>
     <meta name="description" content="Create a beautiful Eid Mubarak greeting with your name and share it with your friends and family.">
@@ -40,7 +47,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 15px 25px;
+            padding: max(15px, env(safe-area-inset-top)) max(25px, env(safe-area-inset-right)) 15px max(25px, env(safe-area-inset-left));
             box-shadow: 0 4px 8px rgba(0,0,0,0.3);
         }
 
@@ -67,6 +74,10 @@
 <body>
 
     <header class="app-header">
+        <a href="../index.html" class="pwa-top-back-btn" onclick="return DailyAzkarPWA.goBack('../index.html', event)">
+            <svg viewBox="0 0 24 24"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+            <span class="pwa-top-back-label">Back</span>
+        </a>
         <div class="header-en">Daily Azkar</div>
         <div class="header-ar">الأذكار اليومية</div>
     </header>
@@ -105,11 +116,11 @@
             Share with Friends
         </button>
 
-        <div class="app-promo-banner">
+        <div class="app-promo-banner pwa-browser-only">
             <div class="app-promo-text">
                 Get more Masnoon Azkar and Duas in our official app.
             </div>
-            <a href="https://play.google.com/store/apps/details?id=com.abuumair.dailyazkar" class="playstore-button" target="_blank">
+            <a href="https://play.google.com/store/apps/details?id=com.abuumair.dailyazkar" class="playstore-button" target="_blank" rel="noopener noreferrer">
                 Download Daily Azkar App
             </a>
         </div>

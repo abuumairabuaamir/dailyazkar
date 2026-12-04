@@ -4,21 +4,25 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Method of Salah</title>
-    
     <link rel="manifest" href="manifest.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Daily Azkar">
     <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="stylesheet" href="pwa.css">
+    <script src="pwa.js"></script>
     <style>
+        * { font-weight: normal !important; }
+
         /* --- 1. FONTS --- */
-        @font-face { font-family: 'MyUrduFont'; src: url('fonts/jameel.ttf'); }
-        @font-face { font-family: 'Amiri'; src: url('fonts/amiri.ttf'); }
-        @font-face { font-family: 'TiroBangla'; src: url('fonts/tiro.ttf'); }
+        @font-face { font-family: 'MyUrduFont'; src: url('fonts/jameel.ttf'); font-display: swap; }
+        @font-face { font-family: 'Amiri'; src: url('fonts/amiri.ttf'); font-display: swap; }
+        @font-face { font-family: 'TiroHindi'; src: url('fonts/tiro_hindi.ttf'); font-display: swap; }
+        @font-face { font-family: 'TiroBangla'; src: url('fonts/tiro_bangla.ttf'); font-display: swap; }
         
         :root {
             /* 🌟 Notch bar ki height fix ki gayi hai 🌟 */
-            --notch-height: calc(max(5px, env(safe-area-inset-top)) + 30px);
+            --notch-height: calc(max(4px, env(safe-area-inset-top)) + 28px);
         }
 
         /* --- 2. MAIN LAYOUT SETTINGS --- */
@@ -32,26 +36,27 @@
         html[lang="ur"] body { font-family: 'MyUrduFont', sans-serif; direction: rtl; }
         html[lang="ar"] body { font-family: 'Amiri', serif; direction: rtl; }
         html[lang="en"] body { font-family: 'MyUrduFont', sans-serif; direction: ltr; } 
-        html[lang="bn"] body { font-family: 'TiroBangla', serif; direction: ltr; }
+        html[lang="bn"] body { font-family: 'TiroBangla', 'Noto Sans Bengali', 'Noto Serif Bengali', 'Roboto', sans-serif; direction: ltr; }
+        html[lang="hi"] body { font-family: 'TiroHindi', 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif; direction: ltr; }
 
         /* --- 3. SHOW/HIDE LOGIC --- */
-        .lang-ur, .lang-en, .lang-bn, .lang-ar { display: none !important; }
+        .lang-ur, .lang-en, .lang-bn, .lang-ar, .lang-hi { display: none !important; }
         html[lang="ur"] .lang-ur { display: block !important; }
         html[lang="en"] .lang-en { display: block !important; }
         html[lang="bn"] .lang-bn { display: block !important; }
         html[lang="ar"] .lang-ar { display: block !important; }
+        html[lang="hi"] .lang-hi { display: block !important; }
 
         /* 🌟 GLOBAL FIXED NOTCH BAR (Always Visible) 🌟 */
         .global-notch {
             position: fixed; top: 0; left: 0; width: 100%; height: var(--notch-height);
-            display: flex; justify-content: space-between; align-items: flex-end;
-            padding: 0 15px 8px 15px; box-sizing: border-box;
-            background-color: #004d40; /* Dark Sea Green Theme */
+            display: flex; justify-content: space-between; align-items: center; padding: 0 14px; box-sizing: border-box;
+            background-color: #061F18; border-bottom: 1px solid rgba(212, 175, 55, 0.28); /* Dark Sea Green Theme */
             color: #e0f2f1; font-size: 13px; z-index: 500;
             direction: ltr; box-shadow: 0 1px 3px rgba(0,0,0,0.3);
         }
-        .global-notch .ar-text { font-family: 'Amiri', serif; font-size: 16px; color: #ffeb3b; direction: rtl;}
-        .global-notch .en-text { font-family: sans-serif; letter-spacing: 1px; }
+        .global-notch .ar-text { font-family: 'Amiri', serif; font-size: 16px; color: #E6C265; direction: rtl;}
+        .global-notch .en-text { font-family: inherit; color: #E6C265; letter-spacing: 1px; }
 
         /* --- APP CONTAINER --- */
         .app-container {
@@ -72,7 +77,7 @@
         .header-box { 
             background: #006064; color: white; padding: 15px; 
             border-radius: 10px; text-align: center; 
-            font-size: 22px; font-weight: bold; 
+            font-size: 22px; font-weight: normal; 
             box-shadow: 0 4px 6px rgba(0,0,0,0.2); 
             border: 1px solid #004d40;
             width: 100%; box-sizing: border-box; margin: 0; margin-bottom: 10px;
@@ -82,7 +87,7 @@
         .scrollable-content {
             flex: 1; overflow-y: auto; width: 100%;
             padding: 15px; box-sizing: border-box;
-            padding-bottom: max(80px, env(safe-area-inset-bottom));
+            padding-bottom: 16px;
             -webkit-overflow-scrolling: touch; 
             scrollbar-width: none; -ms-overflow-style: none;
         }
@@ -94,16 +99,16 @@
             box-shadow: 0 4px 8px rgba(0,0,0,0.1); margin-bottom: 25px; 
             border-right: 6px solid #006064; transition: background 0.5s;
         }
-        html[lang="en"] .card, html[lang="bn"] .card { border-right: none; border-left: 6px solid #006064; }
+        html[lang="en"] .card, html[lang="bn"] .card, html[lang="hi"] .card { border-right: none; border-left: 6px solid #006064; }
         
-        .section-title { color: #006064; font-size: 20px; margin-bottom: 10px; border-bottom: 1px dashed #b2dfdb; padding-bottom: 5px; font-weight: bold; }
+        .section-title { color: #006064; font-size: 20px; margin-bottom: 10px; border-bottom: 1px dashed #b2dfdb; padding-bottom: 5px; font-weight: normal; }
         
         .instruction { background: #e0f2f1; color: #004d40; padding: 10px; border-radius: 5px; font-size: 16px; margin-bottom: 10px; line-height: 1.6; }
         .instruction ul { padding-inline-start: 25px; margin: 5px 0; }
         
         .note { font-size: 15px; color: #d32f2f; background: #ffebee; padding: 8px; border-radius: 5px; margin-top: 5px; margin-bottom: 10px; border: 1px solid #ffcdd2; font-weight: normal; }
 
-        .arabic { font-family: 'Amiri', serif; font-size: 22px; color: #006064; line-height: 1.8; margin-bottom: 12px; font-weight: normal; text-align: center; background: #f0f4c3; padding: 12px; border-radius: 8px; direction: rtl; }
+        .arabic { font-family: 'Amiri', serif; font-size: 21px; color: #006064; line-height: 1.8; margin-bottom: 12px; font-weight: normal; text-align: center; background: #f0f4c3; padding: 12px; border-radius: 8px; direction: rtl; }
         
         .translation { font-size: 17px; color: #333; margin-bottom: 15px; line-height: 1.6; }
         
@@ -114,7 +119,7 @@
             display: flex; align-items: center; justify-content: center; gap: 10px;
             background: linear-gradient(135deg, #00838F, #006064); color: white;
             padding: 15px; border-radius: 12px; text-decoration: none;
-            font-size: 20px; font-family: inherit; font-weight: bold;
+            font-size: 20px; font-family: inherit; font-weight: normal;
             box-shadow: 0 4px 6px rgba(0,0,0,0.2); margin-bottom: 25px;
             transition: transform 0.1s; border: 2px solid #004D40;
         }
@@ -135,7 +140,14 @@
     <div class="app-container">
 
         <div class="fixed-header">
-            <div class="header-box" id="pageTitle">نمازِ نبوی ﷺ (البانیؒ)</div>
+            <div class="header-box pwa-header-has-back">
+                <a href="index.html" class="pwa-top-back-btn" onclick="return DailyAzkarPWA.goBack('index.html', event)">
+                    <svg viewBox="0 0 24 24"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+                    <span class="pwa-top-back-label">واپس</span>
+                </a>
+                <span class="pwa-header-title" id="pageTitle">نمازِ نبوی ﷺ (البانیؒ)</span>
+                <span class="pwa-header-spacer" aria-hidden="true"></span>
+            </div>
         </div>
 
         <div class="scrollable-content">
@@ -146,6 +158,7 @@
                     <span class="lang-en">1. Intention (Niyyah) & Takbeer</span>
                     <span class="lang-bn">১. নিয়ত ও তাকবিরে তাহরিما</span>
                     <span class="lang-ar">1. النية وتكبيرة الإحرام</span>
+                    <span class="lang-hi">1. नीयत (संकल्प) और तकबीर-ए-तहरीमा</span>
                 </div>
                 
                 <div class="instruction lang-ur">
@@ -177,10 +190,18 @@
                     </ul>
                 </div>
 
+                <div class="instruction lang-hi">
+                    <ul>
+                        <li><b>नीयत:</b> नीयत हृदय के दृढ़ संकल्प का नाम है। ज़बान से शब्द दोहराना बिदअत है।</li>
+                        <li><b>रफ़-उल-यदैन:</b> दोनों हाथों को कंधों या कानों तक उठाएँ और <b>अल्लाहु अकबर</b> कहें।</li>
+                        <li><b>दृष्टि:</b> अपनी निगाह सजदे के स्थान पर रखें।</li>
+                    </ul>
+                </div>
                 <div class="note lang-ur">شیخ البانیؒ کے مطابق ہاتھ اٹھاتے وقت انگلیاں نارمل کھلی ہوں (نہ بہت ملی ہوئی، نہ بہت پھیلی ہوئی)۔</div>
                 <div class="note lang-en">Note (Albani): When raising hands, fingers should be normally spaced (not too tightly closed, nor too spread apart).</div>
                 <div class="note lang-bn">বিঃদ্রঃ (আলবানী): হাত তোলার সময় আঙুলগুলো স্বাভাবিক ফাঁকা থাকবে (খুব শক্ত করে মেলানো নয়, আবার খুব ছড়ানোও নয়)।</div>
                 <div class="note lang-ar">ملاحظة (الألباني): عند رفع اليدين تكون الأصابع ممدودة ومستقبلة القبلة (غير مضمومة ولا مفرجة).</div>
+                <div class="note lang-hi">नोट (अल-अल्बानी): हाथ उठाते समय उँगलियाँ स्वाभाविक रूप से सीधी व क़िबला की ओर हों (न अत्यधिक सटी हुई और न अत्यधिक फैली हुई)।</div>
             </div>
 
             <div class="card">
@@ -189,17 +210,20 @@
                     <span class="lang-en">2. Standing & Folding Hands</span>
                     <span class="lang-bn">২. কিয়াম ও হাত বাঁধা</span>
                     <span class="lang-ar">2. القيام ووضع اليدين</span>
+                    <span class="lang-hi">2. क़ियाम (खड़े होना) और हाथ बाँधना</span>
                 </div>
                 
                 <div class="instruction lang-ur">دائیں ہاتھ کو بائیں ہاتھ کی ہتھیلی، کلائی اور بازو پر رکھیں اور انہیں <b>"سینے پر"</b> باندھیں۔</div>
                 <div class="instruction lang-en">Place the right hand over the back of the left hand, wrist, and forearm, and fold them <b>"on the chest"</b>.</div>
                 <div class="instruction lang-bn">ডান হাতটি বাম হাতের তালুর পিঠ, কব্জি এবং বাহুর ওপর রাখুন এবং সেগুলো <b>"বুকের ওপর"</b> বাঁধুন।</div>
                 <div class="instruction lang-ar">يضع يده اليمنى على ظهر كفه اليسرى والرسغ والساعد، ويضعهما <b>"على صدره"</b>.</div>
+                <div class="instruction lang-hi">दाएँ हाथ को बाएँ हाथ की हथेली के पृष्ठ भाग, कलाई और बाज़ू पर रखकर <b>"सीने पर"</b> बाँधें।</div>
 
                 <div class="note lang-ur">اہم: شیخ البانیؒ نے ثابت کیا ہے کہ ہاتھ "سینے پر" باندھنا ہی صحیح حدیث سے ثابت ہے۔ (صحیح ابن خزیمہ)</div>
                 <div class="note lang-en">Important: Shaykh Albani proved that folding hands "on the chest" is what is established from authentic Hadith. (Sahih Ibn Khuzaymah)</div>
                 <div class="note lang-bn">গুরুত্বপূর্ণ: শায়েখ আলবানী প্রমাণ করেছেন যে হাত "বুকের ওপর" বাঁধাই সহিহ হাদিস দ্বারা প্রমাণিত। (সহিহ ইবনে খুজায়মা)</div>
                 <div class="note lang-ar">هام: أثبت الشيخ الألباني أن وضع اليدين "على الصدر" هو الثابت في السنة الصحيحة. (صحيح ابن خزيمة)</div>
+                <div class="note lang-hi">महत्वपूर्ण: शैख़ अल-अल्बानी रह. ने प्रामाणिक हदीस से सिद्ध किया है कि हाथ "सीने पर" बाँधना ही सुन्नत से प्रमाणित है। (सहीह इब्न ख़ुज़ैमा)</div>
             </div>
 
             <div class="card">
@@ -208,12 +232,14 @@
                     <span class="lang-en">3. Opening Supplication (Sana)</span>
                     <span class="lang-bn">৩. সানা (প্রারম্ভিক দোয়া)</span>
                     <span class="lang-ar">3. دعاء الاستفتاح</span>
+                    <span class="lang-hi">3. दुआ-ए-इस्तिफ़्ताह (प्रारंभिक दुआ / सना)</span>
                 </div>
                 
                 <div class="instruction lang-ur">نبی ﷺ فرض نمازوں میں اکثر یہ دعا پڑھتے تھے:</div>
                 <div class="instruction lang-en">The Prophet ﷺ mostly recited this supplication in obligatory prayers:</div>
                 <div class="instruction lang-bn">নবী ﷺ ফরজ নামাজে বেশিরভাগ সময় এই দোয়া পড়তেন:</div>
                 <div class="instruction lang-ar">كان النبي ﷺ يقرأ هذا الدعاء غالباً في الصلوات المفروضة:</div>
+                <div class="instruction lang-hi">नबी ﷺ फ़र्ज़ नमाज़ों में प्रायः यह दुआ पढ़ा करते थे:</div>
                 
                 <div class="arabic">اللَّهُمَّ بَاعِدْ بَيْنِي وَبَيْنَ خَطَايَايَ كَمَا بَاعَدْتَ بَيْنَ الْمَشْرِقِ وَالْمَغْرِبِ، اللَّهُمَّ نَقِّنِي مِنْ خَطَايَايَ كَمَا يُنَقَّى الثَّوْبُ الْأَبْيَضُ مِنَ الدَّنَسِ، اللَّهُمَّ اغْسِلْنِي مِنْ خَطَايَايَ بِالثَّلْجِ وَالْمَاءِ وَالْبَرَدِ</div>
                 
@@ -221,6 +247,7 @@
                 <div class="translation lang-en">O Allah, set me apart from my sins (faults) as You have set apart the East from the West. O Allah, clean me from sins as a white garment is cleaned of dirt. O Allah, wash off my sins with water, snow, and hail.</div>
                 <div class="translation lang-bn">হে আল্লাহ! আমার এবং আমার গুনাহসমূহের মাঝে এমন দূরত্ব সৃষ্টি করে দিন, যেমন দূরত্ব আপনি পূর্ব ও পশ্চিমের মাঝে সৃষ্টি করেছেন। হে আল্লাহ! আপনি আমাকে গুনাহ থেকে এমনভাবে পরিষ্কার করুন, যেমন সাদা কাপড় ময়লা থেকে পরিষ্কার করা হয়। হে আল্লাহ! আপনি আমাকে আমার গুনাহ থেকে বরফ, পানি ও শিলাবৃষ্টি দিয়ে ধুয়ে দিন।</div>
                 <div class="translation lang-ar">اللهم باعد بيني وبين خطاياي كما باعدت بين المشرق والمغرب، اللهم نقني من خطاياي كما ينقى الثوب الأبيض من الدنس، اللهم اغسلني من خطاياي بالثلج والماء والبرد.</div>
+                <div class="translation lang-hi">हे अल्लाह! मेरे और मेरे पापों के बीच उतनी दूरी कर दे जितनी तूने पूर्व और पश्चिम के बीच की है। हे अल्लाह! मुझे पापों से इस प्रकार स्वच्छ कर दे जैसे श्वेत वस्त्र को मैल से स्वच्छ किया जाता है। हे अल्लाह! मुझे मेरे पापों से हिम, जल और ओलों से धो दे।</div>
                 
                 <span class="ref">(Bukhari: 744, Muslim: 598)</span>
             </div>
@@ -231,12 +258,14 @@
                     <span class="lang-en">4. Surah Al-Fatiha & Recitation</span>
                     <span class="lang-bn">৪. সূরা ফাতিহা ও কিরাত</span>
                     <span class="lang-ar">4. الفاتحة والقراءة</span>
+                    <span class="lang-hi">4. सूरह अल-फ़ातिहा व क़ुरआन पाठ</span>
                 </div>
                 
                 <div class="instruction lang-ur">تعوذ (شیطان سے پناہ):</div>
                 <div class="instruction lang-en">Ta'awwudh (Seeking Refuge):</div>
                 <div class="instruction lang-bn">তা'আওউজ (শয়তান থেকে আশ্রয়):</div>
                 <div class="instruction lang-ar">الاستعاذة:</div>
+                <div class="instruction lang-hi">तअव्वुज़ (शैतान से शरण):</div>
                 <div class="arabic">أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ</div>
                 
                 <hr>
@@ -245,6 +274,7 @@
                 <div class="instruction lang-en">Tasmiyah (Bismillah):</div>
                 <div class="instruction lang-bn">তাসমিয়াহ (বিসমিল্লাহ):</div>
                 <div class="instruction lang-ar">البسملة:</div>
+                <div class="instruction lang-hi">तस्मियाह (बिस्मिल्लाह):</div>
                 <div class="arabic">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
 
                 <hr>
@@ -253,6 +283,7 @@
                 <div class="instruction lang-en">Surah Al-Fatiha (Obligatory):</div>
                 <div class="instruction lang-bn">সূরা ফাতিহা (বাধ্যতামূলক):</div>
                 <div class="instruction lang-ar">سورة الفاتحة (ركن):</div>
+                <div class="instruction lang-hi">सूरह अल-फ़ातिहा (अनिवार्य स्तंभ):</div>
                 <div class="arabic">الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ۝ الرَّحْمَٰنِ الرَّحِيمِ ۝ مَالِكِ يَوْمِ الدِّينِ ۝ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ۝ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ۝ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ۝</div>
                 
                 <hr>
@@ -261,6 +292,7 @@
                 <div class="instruction lang-en">After that, recite any Surah or verses from the Quran.</div>
                 <div class="instruction lang-bn">এরপর কোরআন থেকে কোনো সূরা বা কয়েকটি আয়াত পড়ুন।</div>
                 <div class="instruction lang-ar">بعد ذلك، يقرأ سورة أو آيات من القرآن الكريم.</div>
+                <div class="instruction lang-hi">इसके बाद क़ुरआन मजीद से कोई सूरह या कुछ आयतें पढ़ें।</div>
             </div>
 
             <div class="card">
@@ -269,6 +301,7 @@
                     <span class="lang-en">5. Bowing (Ruku)</span>
                     <span class="lang-bn">৫. রুকু</span>
                     <span class="lang-ar">5. الركوع</span>
+                    <span class="lang-hi">5. रुकू (झुकना)</span>
                 </div>
                 
                 <div class="instruction lang-ur">
@@ -300,12 +333,20 @@
                     </ul>
                 </div>
 
+                <div class="instruction lang-hi">
+                    <ul>
+                        <li><b>रफ़-उल-यदैन:</b> रुकू में जाते समय पुनः हाथों को कंधों तक उठाएँ।</li>
+                        <li>पीठ को बिल्कुल सीधा रखें और हाथों से घुटनों को मज़बूती से पकड़ें।</li>
+                        <li>कम से कम 3 बार यह तस्बीह पढ़ें:</li>
+                    </ul>
+                </div>
                 <div class="arabic">سُبْحَانَ رَبِّيَ الْعَظِيمِ</div>
                 
                 <div class="translation lang-ur">پاک ہے میرا رب جو بہت عظمت والا ہے۔</div>
                 <div class="translation lang-en">Glory to my Lord the Exalted.</div>
                 <div class="translation lang-bn">পবিত্র আমার রব, যিনি মহান।</div>
                 <div class="translation lang-ar">سبحان ربي العظيم.</div>
+                <div class="translation lang-hi">पवित्र है मेरा महान पालनहार।</div>
             </div>
 
             <div class="card">
@@ -314,12 +355,14 @@
                     <span class="lang-en">6. Rising from Ruku (Qawmah)</span>
                     <span class="lang-bn">৬. কওমা (রুকু থেকে ওঠা)</span>
                     <span class="lang-ar">6. الرفع من الركوع (القومَة)</span>
+                    <span class="lang-hi">6. क़ौमा (रुकू से उठना)</span>
                 </div>
                 
                 <div class="instruction lang-ur">رکوع سے سر اٹھاتے وقت بھی رفع الیدین کریں اور کہیں:</div>
                 <div class="instruction lang-en">Raise your hands (Raf' al-Yadayn) while rising from Ruku and say:</div>
                 <div class="instruction lang-bn">রুকু থেকে মাথা তোলার সময়ও রফে ইয়াদাইন করুন এবং বলুন:</div>
                 <div class="instruction lang-ar">يرفع يديه عند الرفع من الركوع ويقول:</div>
+                <div class="instruction lang-hi">रुकू से सिर उठाते समय भी रफ़-उल-यदैन करें और कहें:</div>
                 
                 <div class="arabic">سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ</div>
                 
@@ -327,17 +370,20 @@
                 <div class="translation lang-en">Allah hears those who praise Him.</div>
                 <div class="translation lang-bn">আল্লাহ তার কথা শুনেছেন, যে তার প্রশংসা করেছে।</div>
                 <div class="translation lang-ar">سمع الله لمن حمده.</div>
+                <div class="translation lang-hi">अल्लाह ने उसकी सुन ली जिसने उसकी प्रशंसा की।</div>
 
                 <div class="instruction lang-ur">جب سیدھے کھڑے ہو جائیں تو کہیں:</div>
                 <div class="instruction lang-en">When standing fully upright, say:</div>
                 <div class="instruction lang-bn">যখন সোজা হয়ে দাঁড়াবেন তখন বলুন:</div>
                 <div class="instruction lang-ar">فإذا استوى قائماً قال:</div>
+                <div class="instruction lang-hi">जब सीधे खड़े हो जाएँ तो कहें:</div>
                 
                 <div class="arabic">رَبَّنَا وَلَكَ الْحَمْدُ</div>
                 <div class="translation lang-ur">اے ہمارے رب! اور تیرے ہی لیے تمام تعریف ہے۔</div>
                 <div class="translation lang-en">Our Lord, and to You belongs all praise.</div>
                 <div class="translation lang-bn">হে আমাদের রব! আপনার জন্যই সমস্ত প্রশংসা।</div>
                 <div class="translation lang-ar">ربنا ولك الحمد.</div>
+                <div class="translation lang-hi">हे हमारे पालनहार! तेरे ही लिए समस्त प्रशंसा है।</div>
             </div>
 
             <div class="card">
@@ -346,6 +392,7 @@
                     <span class="lang-en">7. Prostration (Sujud)</span>
                     <span class="lang-bn">৭. সিজদা</span>
                     <span class="lang-ar">7. السجود</span>
+                    <span class="lang-hi">7. सजदा (साष्टांग)</span>
                 </div>
                 
                 <div class="instruction lang-ur">
@@ -377,16 +424,25 @@
                     </ul>
                 </div>
 
+                <div class="instruction lang-hi">
+                    'अल्लाहु अकबर' कहकर सजदे में जाएँ (यहाँ रफ़-उल-यदैन नहीं होगा):
+                    <ul>
+                        <li><b>7 अंगों पर सजदा करें:</b> माथा (नाक सहित), दोनों हथेलियाँ, दोनों घुटने और दोनों पैरों की उँगलियाँ।</li>
+                        <li>बाज़ुओं को बगलों से अलग रखें और धरती पर न बिछाएँ।</li>
+                    </ul>
+                </div>
                 <div class="note lang-ur">شیخ البانیؒ کی تحقیق: سجدے میں <b>"دونوں ایڑیوں کو ملا کر"</b> رکھنا چاہیے۔ (صحیح ابن خزیمہ)</div>
                 <div class="note lang-en">Note (Albani): In Sujud, the <b>"two heels should be joined together"</b>. (Sahih Ibn Khuzaymah)</div>
                 <div class="note lang-bn">বিঃদ্রঃ (আলবানী): সিজদার সময় <b>"দুই পায়ের গোড়ালি একসাথে মিলিয়ে"</b> রাখতে হবে। (সহিহ ইবনে খুজায়মা)</div>
                 <div class="note lang-ar">ملاحظة (الألباني): السنة في السجود <b>"رص العقبين (الكعبين) معاً"</b>. (صحيح ابن خزيمة)</div>
+                <div class="note lang-hi">नोट (अल-अल्बानी): सजदे में <b>"दोनों एड़ियों को आपस में मिलाकर"</b> रखना सुन्नत है। (सहीह इब्न ख़ुज़ैमा)</div>
                 
                 <div class="arabic">سُبْحَانَ رَبِّيَ الْأَعْلَى</div>
                 <div class="translation lang-ur">پاک ہے میرا رب جو سب سے بلند ہے۔ (3 بار)</div>
                 <div class="translation lang-en">Glory to my Lord the Most High. (3 times)</div>
                 <div class="translation lang-bn">পবিত্র আমার রব, যিনি সর্বোচ্চ। (৩ বার)</div>
                 <div class="translation lang-ar">سبحان ربي الأعلى. (3 مرات)</div>
+                <div class="translation lang-hi">पवित्र है मेरा पालनहार जो सर्वोच्च है। (3 बार)</div>
             </div>
 
             <div class="card">
@@ -395,12 +451,14 @@
                     <span class="lang-en">8. Sitting between two Sujud (Jalsah)</span>
                     <span class="lang-bn">৮. জলসা (দুই সিজদার মাঝখানে বসা)</span>
                     <span class="lang-ar">8. الجلسة بين السجدتين</span>
+                    <span class="lang-hi">8. जलसा (दो सजदों के बीच बैठना)</span>
                 </div>
                 
                 <div class="instruction lang-ur">بایاں پاؤں بچھا کر اس پر بیٹھیں اور دایاں پاؤں کھڑا رکھیں۔ یہ دعا پڑھیں:</div>
                 <div class="instruction lang-en">Sit on your left foot while keeping the right foot upright. Recite:</div>
                 <div class="instruction lang-bn">বাম পা বিছিয়ে তার ওপর বসুন এবং ডান পা খাড়া রাখুন। এই দোয়াটি পড়ুন:</div>
                 <div class="instruction lang-ar">يفرش رجله اليسرى ويجلس عليها وينصب رجله اليمنى. ويقول:</div>
+                <div class="instruction lang-hi">बायाँ पैर बिछाकर उस पर बैठें और दायाँ पैर खड़ा रखें। यह दुआ पढ़ें:</div>
                 
                 <div class="arabic">اللَّهُمَّ اغْفِرْ لِي، وَارْحَمْنِي، وَاهْدِنِي، وَاجْبُرْنِي، وَعَافِنِي، وَارْزُقْنِي، وَارْفَعْنِي</div>
                 
@@ -408,6 +466,7 @@
                 <div class="translation lang-en">O Allah, forgive me, have mercy on me, guide me, support me, protect me, provide for me and elevate me.</div>
                 <div class="translation lang-bn">হে আল্লাহ! আমাকে ক্ষমা করুন, আমার প্রতি রহম করুন, আমাকে হেদায়াত দিন, আমার ক্ষতি পূরণ করুন, আমাকে নিরাপত্তা দিন, আমাকে রিজিক দিন এবং আমার মর্যাদা বৃদ্ধি করুন।</div>
                 <div class="translation lang-ar">اللهم اغفر لي وارحمني واهدني واجبرني وعافني وارزقني وارفعني.</div>
+                <div class="translation lang-hi">हे अल्लाह! मुझे क्षमा कर दे, मुझ पर दया कर, मुझे सन्मार्ग दिखा, मेरी कमी को पूरा कर दे, मुझे शांति व स्वास्थ्य दे, मुझे आजीविका प्रदान कर और मेरा सम्मान ऊँचा कर।</div>
                 <span class="ref">(Abu Dawud: 850, Ibn Majah: 898)</span>
             </div>
 
@@ -417,17 +476,20 @@
                     <span class="lang-en">9. Tashahhud & Pointing the Finger</span>
                     <span class="lang-bn">৯. তাশাহহুদ ও আঙুল দিয়ে ইশারা</span>
                     <span class="lang-ar">9. التشهد والإشارة بالإصبع</span>
+                    <span class="lang-hi">9. तशह्हुद और उँगली का संकेत</span>
                 </div>
                 
                 <div class="instruction lang-ur">بایاں ہاتھ بائیں گھٹنے پر اور دایاں ہاتھ دائیں گھٹنے پر رکھیں۔</div>
                 <div class="instruction lang-en">Place the left hand on the left knee and the right hand on the right knee.</div>
                 <div class="instruction lang-bn">বাম হাত বাম হাঁটুর ওপর এবং ডান হাত ডান হাঁটুর ওপর রাখুন।</div>
                 <div class="instruction lang-ar">يضع يده اليسرى على ركبته اليسرى، ويده اليمنى على ركبته اليمنى.</div>
+                <div class="instruction lang-hi">बायाँ हाथ बाएँ घुटने पर और दायाँ हाथ दाएँ घुटने पर रखें।</div>
                 
                 <div class="note lang-ur">شیخ البانیؒ کی تحقیق: تشہد میں شہادت کی انگلی سے اشارہ کریں اور اسے <b>"مسلسل حرکت"</b> دیتے رہیں اور دعا مانگتے رہیں۔ نظر انگلی پر رکھیں۔</div>
                 <div class="note lang-en">Note (Albani): In Tashahhud, point the index finger and move it <b>"continuously"</b> while supplicating. Keep your eyes on the finger.</div>
                 <div class="note lang-bn">বিঃদ্রঃ (আলবানী): তাশাহহুদে শাহাদাত আঙুল দিয়ে ইশারা করুন এবং দোয়া পড়ার সময় আঙুলটি <b>"ক্রমাগত নাড়তে থাকুন"</b>। দৃষ্টি আঙুলের দিকে রাখুন।</div>
                 <div class="note lang-ar">ملاحظة (الألباني): يشير بسبابته و<b>"يحركها باستمرار"</b> يدعو بها من أول التشهد إلى آخره، ويرمي ببصره إليها.</div>
+                <div class="note lang-hi">नोट (अल-अल्बानी): तशह्हुद में तर्जनी उँगली से संकेत करें और दुआ करते समय उसे <b>"निरंतर हिलाते रहें"</b>, तथा अपनी दृष्टि उँगली पर रखें।</div>
                 
                 <div class="arabic">التَّحِيَّاتُ لِلَّهِ وَالصَّلَوَاتُ وَالطَّيِّبَاتُ، السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ، السَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللَّهِ الصَّالِحِينَ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ</div>
                 
@@ -435,6 +497,7 @@
                 <div class="translation lang-en">All greetings of humility are for Allah, and all prayers and goodness. Peace be upon you, O Prophet, and the mercy of Allah and His blessings. Peace be upon us and upon the righteous slaves of Allah. I bear witness that there is none worthy of worship but Allah, and I bear witness that Muhammad is His slave and His Messenger.</div>
                 <div class="translation lang-bn">যাবতীয় সম্মান, উপাসনা ও পবিত্রতা আল্লাহর জন্যই। হে নবী! আপনার ওপর শান্তি, আল্লাহর রহমত ও বরকত বর্ষিত হোক। আমাদের ওপর এবং আল্লাহর নেক বান্দাদের ওপর শান্তি বর্ষিত হোক। আমি সাক্ষ্য দিচ্ছি যে, আল্লাহ ছাড়া কোনো মাবুদ নেই এবং আমি আরও সাক্ষ্য দিচ্ছি যে, মুহাম্মদ ﷺ তাঁর বান্দা ও রাসূল।</div>
                 <div class="translation lang-ar">التحيات لله والصلوات والطيبات، السلام عليك أيها النبي ورحمة الله وبركاته، السلام علينا وعلى عباد الله الصالحين، أشهد أن لا إله إلا الله وأشهد أن محمداً عبده ورسوله.</div>
+                <div class="translation lang-hi">समस्त वाणी, शारीरिक और आर्थिक उपासनाएँ अल्लाह ही के लिए हैं। हे नबी ﷺ! आप पर शांति हो, तथा अल्लाह की दया और उसकी बरकतें हों। हम पर और अल्लाह के नेक सेवकों पर शांति हो। मैं साक्षी देता हूँ कि अल्लाह के अतिरिक्त कोई पूज्य नहीं, और मैं साक्षी देता हूँ कि मुहम्मद ﷺ उसके सेवक और संदेशवाहक हैं।</div>
             </div>
 
             <div class="card">
@@ -443,6 +506,7 @@
                     <span class="lang-en">10. Durood-e-Ibrahimi</span>
                     <span class="lang-bn">১০. দরুদে ইব্রাহিমী</span>
                     <span class="lang-ar">10. الصلاة الإبراهيمية</span>
+                    <span class="lang-hi">10. दुरूद-ए-इब्राहीमी</span>
                 </div>
                 
                 <div class="arabic">اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ، وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ<br>اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ، وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ</div>
@@ -451,6 +515,7 @@
                 <div class="translation lang-en">O Allah, send prayers upon Muhammad and upon the family of Muhammad, as You sent prayers upon Ibrahim and upon the family of Ibrahim; You are indeed Worthy of Praise, Full of Glory. O Allah, send blessings upon Muhammad and upon the family of Muhammad, as You sent blessings upon Ibrahim and upon the family of Ibrahim; You are indeed Worthy of Praise, Full of Glory.</div>
                 <div class="translation lang-bn">হে আল্লাহ! আপনি মুহাম্মদ ﷺ এবং তাঁর পরিবারের ওপর রহমত বর্ষণ করুন, যেমন আপনি ইব্রাহিম (আ.) এবং তাঁর পরিবারের ওপর রহমত বর্ষণ করেছিলেন। নিশ্চয়ই আপনি প্রশংসিত ও সম্মানিত। হে আল্লাহ! আপনি মুহাম্মদ ﷺ এবং তাঁর পরিবারের ওপর বরকত নাযিল করুন, যেমন আপনি ইব্রাহিম (আ.) এবং তাঁর পরিবারের ওপর বরকত নাযিল করেছিলেন। নিশ্চয়ই আপনি প্রশংসিত ও সম্মানিত।</div>
                 <div class="translation lang-ar">اللهم صل على محمد وعلى آل محمد كما صليت على إبراهيم وعلى آل إبراهيم إنك حميد مجيد، اللهم بارك على محمد وعلى آل محمد كما باركت على إبراهيم وعلى آل إبراهيم إنك حميد مجيد.</div>
+                <div class="translation lang-hi">हे अल्लाह! मुहम्मद ﷺ और मुहम्मद ﷺ के परिजनों पर अपनी दया अवतरित कर, जैसे तूने इब्राहीम (अलै.) और इब्राहीम (अलै.) के परिजनों पर दया अवतरित की; निश्चय ही तू प्रशंसनीय और महानतम है। हे अल्लाह! मुहम्मद ﷺ और मुहम्मद ﷺ के परिजनों पर बरकत प्रदान कर, जैसे तूने इब्राहीम (अलै.) और उनके परिजनों पर बरकत प्रदान की; निश्चय ही तू प्रशंसनीय और महानतम है।</div>
             </div>
 
             <div class="card">
@@ -459,6 +524,7 @@
                     <span class="lang-en">11. Supplication before Salam</span>
                     <span class="lang-bn">১১. সালাম ফেরানোর আগের দোয়া</span>
                     <span class="lang-ar">11. الدعاء قبل السلام</span>
+                    <span class="lang-hi">11. सलाम से पहले की दुआ</span>
                 </div>
                 
                 <div class="arabic">اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عَذَابِ جَهَنَّمَ، وَمِنْ عَذَابِ الْقَبْرِ، وَمِنْ فِتْنَةِ الْمَحْيَا وَالْمَمَاتِ، وَمِنْ شَرِّ فِتْنَةِ الْمَسِيحِ الدَّجَّالِ</div>
@@ -467,6 +533,7 @@
                 <div class="translation lang-en">O Allah, I seek refuge in You from the punishment of Hellfire, from the punishment of the grave, from the trials of life and death, and from the evil of the trial of the False Messiah (Dajjal).</div>
                 <div class="translation lang-bn">হে আল্লাহ! আমি আপনার কাছে আশ্রয় চাই জাহান্নামের আযাব থেকে, কবরের আযাব থেকে, জীবন ও মৃত্যুর ফিতনা থেকে এবং দাজ্জালের ফিতনার অনিষ্ট থেকে।</div>
                 <div class="translation lang-ar">اللهم إني أعوذ بك من عذاب جهنم، ومن عذاب القبر، ومن فتنة المحيا والممات، ومن شر فتنة المسيح الدجال.</div>
+                <div class="translation lang-hi">हे अल्लाह! मैं नरक की यातना से, क़ब्र की यातना से, जीवन और मृत्यु के उपद्रव (परीक्षा) से तथा मसीह दज्जाल के उपद्रव की बुराई से तेरी शरण माँगता हूँ।</div>
                 
                 <span class="ref">(Muslim: 588)</span>
             </div>
@@ -477,12 +544,14 @@
                     <span class="lang-en">12. Salam (Concluding the Prayer)</span>
                     <span class="lang-bn">১২. সালাম (নামাজ শেষ করা)</span>
                     <span class="lang-ar">12. التسليم</span>
+                    <span class="lang-hi">12. सलाम (नमाज़ का समापन)</span>
                 </div>
                 
                 <div class="instruction lang-ur">پہلے دائیں طرف چہرہ پھیریں، پھر بائیں طرف اور کہیں:</div>
                 <div class="instruction lang-en">Turn your face to the right, then to the left, saying:</div>
                 <div class="instruction lang-bn">প্রথমে ডান দিকে, এরপর বাম দিকে চেহারা ঘুরিয়ে বলুন:</div>
                 <div class="instruction lang-ar">يلتفت عن يمينه ثم عن يساره قائلاً:</div>
+                <div class="instruction lang-hi">पहले दाईं ओर मुख फेरें, फिर बाईं ओर मुख फेरते हुए कहें:</div>
                 
                 <div class="arabic">السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ</div>
                 
@@ -490,6 +559,7 @@
                 <div class="translation lang-en">Peace be upon you and the mercy of Allah.</div>
                 <div class="translation lang-bn">আপনাদের ওপর শান্তি ও আল্লাহর রহমত বর্ষিত হোক।</div>
                 <div class="translation lang-ar">السلام عليكم ورحمة الله.</div>
+                <div class="translation lang-hi">तुम पर शांति और अल्लाह की दया हो।</div>
             </div>
 
             <a href="salah.html" class="azkar-link-btn" id="btn_goto_azkar">
@@ -497,6 +567,7 @@
                 <span class="lang-en">Read Azkar after Salah</span>
                 <span class="lang-bn">নামাজের পরের আজকার পড়ুন</span>
                 <span class="lang-ar">اقرأ الأذكار بعد الصلاة</span>
+                <span class="lang-hi">नमाज़ के बाद के अज़कार पढ़ें</span>
             </a>
 
             <div class="card">
@@ -505,6 +576,7 @@
                     <span class="lang-en">13. Sunnah Method of Witr</span>
                     <span class="lang-bn">১৩. বিতর নামাজের সুন্নত পদ্ধতি</span>
                     <span class="lang-ar">13. صفة صلاة الوتر</span>
+                    <span class="lang-hi">13. वित्र की नमाज़ की सुन्नत विधि</span>
                 </div>
                 
                 <div class="instruction lang-ur">
@@ -535,6 +607,13 @@
                         <li>أو يصلي ركعتين ويسلم، ثم يصلي ركعة واحدة ويسلم.</li>
                     </ul>
                 </div>
+                <div class="instruction lang-hi">
+                    शैख़ अल-अल्बानी रह. के अनुसार वित्र पढ़ने की उत्तम विधि यह है कि वह मग़रिब के समान न दिखे:
+                    <ul>
+                        <li>3 रकअत एक साथ पढ़ें, किंतु <b>बीच में तशह्हुद के लिए न बैठें</b>; केवल अंतिम रकअत में बैठें।</li>
+                        <li>अथवा 2 रकअत पढ़कर सलाम फेर दें, और फिर 1 रकअत अलग पढ़ें।</li>
+                    </ul>
+                </div>
             </div>
 
             <div class="card">
@@ -543,23 +622,28 @@
                     <span class="lang-en">14. Dua Qunut (Witr)</span>
                     <span class="lang-bn">১৪. দোয়া কুনুত (বিতর)</span>
                     <span class="lang-ar">14. دعاء القنوت (في الوتر)</span>
+                    <span class="lang-hi">14. दुआ-ए-क़ुनूत (वित्र)</span>
                 </div>
                 
                 <div class="instruction lang-ur">
                     وتر کی آخری رکعت میں قرات مکمل کرنے کے بعد <b>رکوع سے پہلے</b> یہ دعا پڑھیں۔<br>
-                    <span style="color: #d32f2f; font-weight: bold;">(نوٹ: دعا کے دوران ہاتھ نہ اٹھائیں، بلکہ بدستور سینے پر بندھے رکھیں)۔</span>
+                    <span style="color: #d32f2f; font-weight: normal;">(نوٹ: دعا کے دوران ہاتھ نہ اٹھائیں، بلکہ بدستور سینے پر بندھے رکھیں)۔</span>
                 </div>
                 <div class="instruction lang-en">
                     In the last rak'ah of Witr, after finishing recitation and <b>before bowing (Ruku)</b>, recite this dua.<br>
-                    <span style="color: #d32f2f; font-weight: bold;">(Note: Do not raise hands; keep them folded on the chest).</span>
+                    <span style="color: #d32f2f; font-weight: normal;">(Note: Do not raise hands; keep them folded on the chest).</span>
                 </div>
                 <div class="instruction lang-bn">
                     বিতরের শেষ রাকাতে কিরাত পড়ার পর <b>রুকুতে যাওয়ার আগে</b> এই দোয়া পড়ুন।<br>
-                    <span style="color: #d32f2f; font-weight: bold;">(বিঃদ্রঃ: হাত তুলবেন না; হাত বুকের ওপরই বাঁধা থাকবে)।</span>
+                    <span style="color: #d32f2f; font-weight: normal;">(বিঃদ্রঃ: হাত তুলবেন না; হাত বুকের ওপরই বাঁধা থাকবে)।</span>
                 </div>
                 <div class="instruction lang-ar">
                     يُقرأ هذا الدعاء في الركعة الأخيرة من الوتر <b>قبل الركوع</b>.<br>
-                    <span style="color: #d32f2f; font-weight: bold;">(ملاحظة: لا ترفع اليدين في الدعاء، بل تبقى مقبوضة على الصدر).</span>
+                    <span style="color: #d32f2f; font-weight: normal;">(ملاحظة: لا ترفع اليدين في الدعاء، بل تبقى مقبوضة على الصدر).</span>
+                </div>
+                <div class="instruction lang-hi">
+                    वित्र की अंतिम रकअत में क़ुरआन पाठ पूरा करने के बाद <b>रुकू से पहले</b> यह दुआ पढ़ें।<br>
+                    <span style="color: #d32f2f; font-weight: normal;">(नोट: दुआ के समय हाथ न उठाएँ, बल्कि सीने पर ही बँधे रखें।)</span>
                 </div>
                 
                 <div class="arabic">اللَّهُمَّ اهْدِنِي فِيمَنْ هَدَيْتَ، وَعَافِنِي فِيمَنْ عَافَيْتَ، وَتَوَلَّنِي فِيمَنْ تَوَلَّيْتَ، وَبَارِكْ لِي فِيمَا أَعْطَيْتَ، وَقِنِي شَرَّ مَا قَضَيْتَ، فَإِنَّكَ تَقْضِي وَلَا يُقْضَى عَلَيْكَ، إِنَّهُ لَا يَذِلُّ مَنْ وَالَيْتَ، [وَلَا يَعِزُّ مَنْ عَادَيْتَ]، تَبَارَكْتَ رَبَّنَا وَتَعَالَيْتَ</div>
@@ -568,6 +652,7 @@
                 <div class="translation lang-en">O Allah, guide me with those whom You have guided, and grant me well-being with those whom You have granted well-being, and take me to Your care with those whom You have taken to Your care, and bless me in what You have given, and protect me from the evil of what You have decreed. Verily, You command and are not commanded, and none whom You have committed to Your care shall be humiliated [and none whom You have taken as an enemy shall taste glory]. You are Blessed, our Lord, and Exalted.</div>
                 <div class="translation lang-bn">হে আল্লাহ! যাদের আপনি হেদায়েত দিয়েছেন, আমাকে তাদের অন্তর্ভুক্ত করে হেদায়েত দিন। যাদের আপনি নিরাপত্তা দিয়েছেন, আমাকে তাদের অন্তর্ভুক্ত করে নিরাপত্তা দিন। যাদের দায়িত্ব আপনি নিয়েছেন, আমাকে তাদের অন্তর্ভুক্ত করে আমার দায়িত্ব নিন। আপনি আমাকে যা দিয়েছেন, তাতে বরকত দিন। এবং আপনি যা ফয়সালা করেছেন তার অনিষ্ট থেকে আমাকে রক্ষা করুন। নিশ্চয়ই আপনিই ফয়সালাকারী, আপনার বিরুদ্ধে কোনো ফয়সালা করা যায় না। আপনি যার অভিভাবক হয়েছেন, সে কখনো লাঞ্ছিত হতে পারে না। [এবং আপনি যার শত্রু হয়েছেন, সে কখনো সম্মানিত হতে পারে না]। হে আমাদের রব! আপনি বরকতময় এবং সুমহান।</div>
                 <div class="translation lang-ar">اللهم اهدني فيمن هديت، وعافني فيمن عافيت، وتولني فيمن توليت، وبارك لي فيما أعطيت، وقني شر ما قضيت، فإنك تقضي ولا يقضى عليك، إنه لا يذل من واليت، [ولا يعز من عاديت]، تباركت ربنا وتعاليت.</div>
+                <div class="translation lang-hi">हे अल्लाह! मुझे उन लोगों में मार्गदर्शन दे जिन्हें तूने सन्मार्ग दिया, मुझे उन लोगों में शांति व कल्याण दे जिन्हें तूने कल्याण दिया, मुझे अपने संरक्षण में ले ले, और जो तूने मुझे प्रदान किया है उसमें बरकत दे; तथा जो निर्णय तूने किया है उसकी बुराई से मुझे बचा। निश्चय ही निर्णय तू ही करता है, तेरे विरुद्ध निर्णय नहीं किया जा सकता; जिसे तू मित्र बनाए वह कभी अपमानित नहीं होता, और जिसे तू शत्रु बनाए वह कभी सम्मानित नहीं हो सकता। हे हमारे पालनहार! तू अत्यंत बरकत वाला और सर्वोच्च है।</div>
                 
                 <span class="ref">(Sunan Abi Dawud: 1425)</span>
             </div>
@@ -578,6 +663,7 @@
                     <span class="lang-en">15. Difference b/w Qunut Witr & Nazilah</span>
                     <span class="lang-bn">১৫. কুনুতে বিতর ও কুনুতে নাযেলার পার্থক্য</span>
                     <span class="lang-ar">15. الفرق بين قنوت الوتر وقنوت النوازل</span>
+                    <span class="lang-hi">15. क़ुनूत-ए-वित्र और क़ुनूत-ए-नाज़िला में अंतर</span>
                 </div>
                 
                 <div class="lang-ur">
@@ -623,6 +709,16 @@
                         <li><b>5. الصيغة:</b> دعاء الوتر مخصوص ومحفوظ، ودعاء النوازل بحسب النازلة.</li>
                     </ul>
                 </div>
+                <div class="lang-hi">
+                    <div class="instruction">इन दोनों में 5 मुख्य अंतर हैं:</div>
+                    <ul style="font-size: 15px; line-height: 1.8; color: #333;">
+                        <li><b>1. समय:</b> क़ुनूत-ए-वित्र नियमित सुन्नत है, जबकि क़ुनूत-ए-नाज़िला केवल समुदाय पर कठिन आपदा या संकट के समय पढ़ी जाती है।</li><hr>
+                        <li><b>2. स्थान:</b> क़ुनूत-ए-वित्र रुकू से पहले, जबकि क़ुनूत-ए-नाज़िला रुकू के बाद पढ़ी जाती है।</li><hr>
+                        <li><b>3. हाथ उठाना:</b> क़ुनूत-ए-वित्र में हाथ सीने पर बँधे रहते हैं; क़ुनूत-ए-नाज़िला में हाथ उठाकर दुआ की जाती है।</li><hr>
+                        <li><b>4. नमाज़:</b> क़ुनूत-ए-वित्र केवल वित्र में होती है, जबकि क़ुनूत-ए-नाज़िला पाँचों फ़र्ज़ नमाज़ों में पढ़ी जा सकती है।</li><hr>
+                        <li><b>5. शब्द:</b> क़ुनूत-ए-वित्र के शब्द निश्चित हैं, जबकि नाज़िला में परिस्थिति के अनुसार दुआ की जाती है।</li>
+                    </ul>
+                </div>
             </div>
 
             <div class="card">
@@ -631,12 +727,14 @@
                     <span class="lang-en">16. Azkar after Witr</span>
                     <span class="lang-bn">১৬. বিতরের পরের আজকার</span>
                     <span class="lang-ar">16. الذكر بعد الوتر</span>
+                    <span class="lang-hi">16. वित्र की नमाज़ के बाद का ज़िक्र</span>
                 </div>
                 
                 <div class="instruction lang-ur">سلام پھیرنے کے بعد 3 مرتبہ کہیں:</div>
                 <div class="instruction lang-en">After finishing the prayer, say 3 times:</div>
                 <div class="instruction lang-bn">সালাম ফেরানোর পর ৩ বার বলুন:</div>
                 <div class="instruction lang-ar">يقول بعد السلام من الوتر 3 مرات:</div>
+                <div class="instruction lang-hi">वित्र में सलाम फेरने के बाद 3 बार कहें:</div>
                 
                 <div class="arabic">سُبْحَانَ الْمَلِكِ الْقُدُّوسِ</div>
                 
@@ -644,42 +742,44 @@
                 <div class="translation lang-en">Glory be to the Sovereign, the Most Holy.</div>
                 <div class="translation lang-bn">পবিত্র সেই অধিপতি, যিনি অতি পবিত্র।</div>
                 <div class="translation lang-ar">سبحان الملك القدوس.</div>
+                <div class="translation lang-hi">पवित्र है वह सम्राट जो परम पावन है।</div>
                 
                 <div class="instruction lang-ur">تیسری مرتبہ آواز کو تھوڑا کھینچیں اور بلند کریں۔</div>
                 <div class="instruction lang-en">Prolong and raise your voice on the third time.</div>
                 <div class="instruction lang-bn">তৃতীয় বার আওয়াজ একটু দীর্ঘ ও উঁচু করুন।</div>
                 <div class="instruction lang-ar">يمد صوته بها في الثالثة ويرفعه.</div>
+                <div class="instruction lang-hi">तीसरी बार इसे कुछ लंबा खींचकर और ऊँची आवाज़ में कहें।</div>
                 
                 <span class="ref">(Nasai: 1699)</span>
             </div>
 
-            <a href="index.html" class="back-btn" id="btnBack">واپس جائیں</a>
+            <a href="index.html" class="back-btn" id="btnBack" onclick="goBackSafe('index.html'); return false;">واپس جائیں</a>
 
         </div>
     </div>
 
     <script>
-        // 🌟 1. Hardware Back Button Fix 🌟
-        window.addEventListener("popstate", function (event) {
-            window.location.href = 'index.html';
-        });
-        history.pushState(null, document.title, location.href);
+        function goBackSafe(fallbackUrl) {
+            if (window.DailyAzkarPWA) { return DailyAzkarPWA.goBack(fallbackUrl); }
+            window.location.href = fallbackUrl;
+        }
 
         const uiText = {
             ur: { page_title: "نمازِ نبوی ﷺ (البانیؒ)", back: "واپس جائیں" },
             en: { page_title: "Prophet's Prayer ﷺ (Albani)", back: "Go Back" },
             bn: { page_title: "নবীর সালাত ﷺ (আলবানী)", back: "ফিরে যান" },
-            ar: { page_title: "صفة صلاة النبي ﷺ (الألباني)", back: "رجوع" }
+            ar: { page_title: "صفة صلاة النبي ﷺ (الألباني)", back: "رجوع" },
+            hi: { page_title: "नमाज़-ए-नबवी ﷺ (अल-अल्बानी)", back: "वापस जाएँ" }
         };
 
         window.onload = function() {
             let currentLang = localStorage.getItem('selectedLang') || 'ur';
+            if (!uiText[currentLang]) currentLang = 'ur';
             document.documentElement.lang = currentLang;
+            document.documentElement.dir = (currentLang === 'en' || currentLang === 'bn' || currentLang === 'hi') ? 'ltr' : 'rtl';
             
-            if(uiText[currentLang]) {
-                document.getElementById('pageTitle').innerText = uiText[currentLang].page_title;
-                document.getElementById('btnBack').innerText = uiText[currentLang].back;
-            }
+            document.getElementById('pageTitle').innerText = uiText[currentLang].page_title;
+            document.getElementById('btnBack').innerText = uiText[currentLang].back;
         };
     </script>
 

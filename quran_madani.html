@@ -5,21 +5,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#00251a">
     <title>قرآن مجید (مصحفِ مدینہ)</title>
-
     <link rel="manifest" href="manifest.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Daily Azkar">
     <link rel="apple-touch-icon" href="icon-192.png">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css" />
+    <link rel="stylesheet" href="pwa.css">
+    <script src="pwa.js"></script>
+    
+    <link rel="stylesheet" href="vendor/swiper-bundle.min.css" />
 
     <style>
-        @font-face { font-family: 'MyUrduFont'; src: url('fonts/jameel.ttf'); }
-        @font-face { font-family: 'Amiri'; src: url('fonts/amiri.ttf'); }
-        @font-face { font-family: 'TiroBangla'; src: url('fonts/tiro.ttf'); }
+        * { font-weight: normal !important; }
+
+        @font-face { font-family: 'MyUrduFont'; src: url('fonts/jameel.ttf'); font-display: swap; }
+        @font-face { font-family: 'Amiri'; src: url('fonts/amiri.ttf'); font-display: swap; }
+        @font-face { font-family: 'TiroHindi'; src: url('fonts/tiro_hindi.ttf'); font-display: swap; }
+        @font-face { font-family: 'TiroBangla'; src: url('fonts/tiro_bangla.ttf'); font-display: swap; }
 
         :root {
-            --notch-height: calc(max(5px, env(safe-area-inset-top)) + 30px);
+            --notch-height: calc(max(4px, env(safe-area-inset-top)) + 28px);
             
             /* 🟢 FIXED GOLDEN THEME (No Shadows) 🟢 */
             --theme-bg: linear-gradient(180deg, #f2dd9b 0%, #d4af37 100%);
@@ -31,45 +36,48 @@
         }
 
         html, body { height: 100%; width: 100%; margin: 0; padding: 0; background-color: var(--page-bg); overflow: hidden; }
-        html[lang="ur"] body, html[lang="en"] body { font-family: 'MyUrduFont', 'Arial', sans-serif; }
+        html[lang="ur"] body { font-family: 'MyUrduFont', 'Arial', sans-serif; }
+        html[lang="en"] body { font-family: 'MyUrduFont', sans-serif; }
         html[lang="ar"] body { font-family: 'Amiri', serif; }
-        html[lang="bn"] body { font-family: 'TiroBangla', serif; }
+        html[lang="bn"] body { font-family: 'TiroBangla', 'Noto Sans Bengali', 'Noto Serif Bengali', 'Roboto', sans-serif; }
+        html[lang="hi"] body { font-family: 'TiroHindi', 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif; }
 
-        .global-notch { position: fixed; top: 0; left: 0; width: 100%; height: var(--notch-height); display: flex; justify-content: space-between; align-items: flex-end; padding: 0 15px 8px 15px; box-sizing: border-box; background-color: #00251a; color: #ffffff; font-size: 13px; z-index: 500; direction: ltr; box-shadow: 0 2px 4px rgba(0,0,0,0.3); }
-        .global-notch .ar-text { font-family: 'Amiri', serif; font-size: 16px; color: #ffca28; direction: rtl; font-weight: bold;}
-        .global-notch .en-text { font-family: sans-serif; letter-spacing: 0.5px; }
+        .global-notch { position: fixed; top: 0; left: 0; width: 100%; height: var(--notch-height); display: flex; justify-content: space-between; align-items: center; padding: 0 14px; box-sizing: border-box; background-color: #061F18; border-bottom: 1px solid rgba(212, 175, 55, 0.28); color: #ffffff; font-size: 13px; z-index: 500; direction: ltr; box-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+        .global-notch .ar-text { font-family: 'Amiri', serif; font-size: 16px; color: #E6C265; direction: rtl; font-weight: normal;}
+        .global-notch .en-text { font-family: inherit; color: #E6C265; letter-spacing: 0.5px; }
 
         .app-container { display: flex; flex-direction: column; height: 100%; width: 100%; max-width: 800px; margin: 0 auto; background-color: var(--page-bg); padding-top: var(--notch-height); box-sizing: border-box; }
-        .home-header { background: var(--theme-bg); color: var(--theme-text); padding: 15px; text-align: center; font-size: 26px; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,0.2); flex: 0 0 auto; border-bottom: 2px solid var(--theme-border); }
-        .scrollable-body { flex: 1; display: flex; flex-direction: column; padding: 15px; overflow: hidden; box-sizing: border-box; }
+        .home-header { background: var(--theme-bg); color: var(--theme-text); padding: 15px; text-align: center; font-size: 22px; font-weight: normal; box-shadow: 0 4px 6px rgba(0,0,0,0.2); flex: 0 0 auto; border-bottom: 2px solid var(--theme-border); }
+        .scrollable-body { flex: 1; display: flex; flex-direction: column; padding: 15px 15px max(15px, env(safe-area-inset-bottom)) 15px; overflow: hidden; box-sizing: border-box; }
         
-        .resume-btn { background: linear-gradient(135deg, #FBC02D, #F57F17); color: #3e2723; border: 2px solid #f9a825; padding: 15px; width: 100%; border-radius: 12px; flex: 0 0 auto; font-family: inherit; font-size: 22px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 8px rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 15px; transition: transform 0.1s; }
+        .resume-btn { background: linear-gradient(135deg, #FBC02D, #F57F17); color: #3e2723; border: 2px solid #f9a825; padding: 15px; width: 100%; border-radius: 12px; flex: 0 0 auto; font-family: inherit; font-size: 22px; font-weight: normal; cursor: pointer; box-shadow: 0 4px 8px rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 15px; transition: transform 0.1s; }
         .resume-btn:active { transform: scale(0.98); }
         
         .card { background: rgba(255,255,255,0.8); border: 2px solid var(--theme-border); border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); overflow: hidden; display: flex; flex-direction: column; flex: 1; min-height: 200px; }
         .tab-buttons { display: flex; justify-content: space-around; background: var(--btn-bg); border-bottom: 2px solid var(--theme-border); flex: 0 0 auto;}
-        .tab-btn { background: none; border: none; font-size: 18px; font-family: inherit; padding: 12px 5px; cursor: pointer; flex: 1; color: #757575; font-weight: bold; }
+        .tab-btn { background: none; border: none; font-size: 18px; font-family: inherit; padding: 12px 5px; cursor: pointer; flex: 1; color: #757575; font-weight: normal; }
         .tab-btn.active { color: var(--theme-text); border-bottom: 4px solid var(--theme-border); }
         
         .list-container { flex: 1; overflow-y: auto; padding: 0; }
         html[dir="rtl"] .list-container { text-align: right; } html[dir="ltr"] .list-container { text-align: left; }
         .list-item { display: flex; justify-content: space-between; align-items: center; padding: 15px 15px; border-bottom: 1px solid #ddd; cursor: pointer; font-size: 20px; color: var(--theme-text); }
         .list-item:hover { opacity: 0.8; }
-        .item-name { font-family: 'Amiri', serif; font-weight: bold; color: var(--theme-text); display: flex; align-items: center; gap: 10px; }
-        .item-page { font-size: 16px; background: var(--theme-bg); padding: 3px 10px; border-radius: 10px; color: var(--theme-text); font-family: sans-serif; direction: ltr; font-weight: bold;}
-        .back-btn-home { display: block; background: var(--theme-bg); color: var(--theme-text); text-align: center; padding: 12px; border-radius: 8px; text-decoration: none; margin-top: 15px; font-size: 20px; font-family: inherit; flex: 0 0 auto; border: 1px solid var(--theme-border); font-weight: bold;}
+        .item-name { font-family: inherit; font-weight: normal; color: var(--theme-text); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .ar-surah { font-family: 'Amiri', serif; font-weight: normal; direction: rtl; unicode-bidi: isolate; }
+        .item-page { font-size: 16px; background: var(--theme-bg); padding: 3px 10px; border-radius: 10px; color: var(--theme-text); font-family: sans-serif; direction: ltr; font-weight: normal;}
+        .back-btn-home { display: block; background: var(--theme-bg); color: var(--theme-text); text-align: center; padding: 12px; border-radius: 8px; text-decoration: none; margin-top: 15px; font-size: 20px; font-family: inherit; flex: 0 0 auto; border: 1px solid var(--theme-border); font-weight: normal;}
 
         /* 🟢 READER SCREEN STYLES 🟢 */
         .reader-top-bar { position: fixed; top: var(--notch-height); left: 0; width: 100%; background: var(--theme-bg); z-index: 100; transition: transform 0.3s ease; box-shadow: 0 2px 5px rgba(0,0,0,0.3); border-bottom: 1px solid var(--theme-border); }
         .header-hidden { transform: translateY(-200%); }
         .reader-header { height: 55px; color: var(--theme-text); display: flex; justify-content: space-between; align-items: center; padding: 0 10px; box-sizing: border-box; }
-        .header-btn { background: var(--btn-bg); border: 1px solid var(--btn-border); color: var(--theme-text); padding: 5px 10px; border-radius: 5px; font-size: 15px; font-weight:bold; cursor: pointer; font-family: inherit; display: flex; align-items: center; gap: 4px; }
-        .page-info { font-size: 18px; font-weight: bold; text-align: center; direction: ltr; color: var(--theme-text); }
+        .header-btn { background: var(--btn-bg); border: 1px solid var(--btn-border); color: var(--theme-text); padding: 5px 10px; border-radius: 5px; font-size: 15px; font-weight: normal; cursor: pointer; font-family: inherit; display: flex; align-items: center; gap: 4px; }
+        .page-info { font-size: 18px; font-weight: normal; text-align: center; direction: ltr; color: var(--theme-text); }
         .icon-btn { font-size: 20px; background: none; border: none; padding: 0 5px; cursor: pointer; color: var(--theme-text); }
 
         .reader-bottom-bar { position: fixed; bottom: 0; left: 0; width: 100%; background: var(--theme-bg); z-index: 100; display: flex; justify-content: space-between; align-items: center; padding: 10px 15px max(10px, env(safe-area-inset-bottom)) 15px; box-sizing: border-box; box-shadow: 0 -2px 5px rgba(0,0,0,0.3); transition: transform 0.3s ease; border-top: 2px solid var(--theme-border); }
         .bottom-hidden { transform: translateY(100%); }
-        .nav-btn { background: var(--btn-bg); border: 1px solid var(--btn-border); color: var(--theme-text); padding: 8px 15px; border-radius: 20px; font-size: 16px; cursor: pointer; font-family: inherit; font-weight: bold; transition: 0.2s; }
+        .nav-btn { background: var(--btn-bg); border: 1px solid var(--btn-border); color: var(--theme-text); padding: 8px 15px; border-radius: 20px; font-size: 16px; cursor: pointer; font-family: inherit; font-weight: normal; transition: 0.2s; }
         .nav-btn:active { transform: scale(0.95); }
 
         .swiper { width: 100%; height: 100%; box-sizing: border-box; transition: padding-top 0.3s ease, padding-bottom 0.3s ease; }
@@ -87,11 +95,11 @@
 
         .modal { display: none; position: fixed; z-index: 600; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.8); justify-content: center; align-items: center; }
         .modal-content { background: var(--page-bg); padding: 20px; border-radius: 12px; text-align: center; width: 90%; max-width: 400px; border: 2px solid var(--theme-border);}
-        .close-btn { background: #d32f2f; color: white; padding: 12px; border: none; border-radius: 5px; margin-top: 10px; font-size: 18px; font-family: inherit; cursor: pointer; width: 100%; font-weight: bold;}
-        .jump-input { width: 60%; padding: 10px; font-size: 18px; text-align: center; margin: 15px 0; border: 2px solid var(--theme-border); border-radius: 5px; font-weight: bold; background: #fff; color: #333;}
-        .jump-btn { background: var(--theme-bg); color: var(--theme-text); border: 1px solid var(--theme-border); padding: 10px 20px; border-radius: 5px; font-size: 18px; font-weight: bold; cursor: pointer; font-family: inherit; }
-        #no-internet { display: none; text-align: center; padding: 100px 20px; color: #d32f2f; font-size: 24px; font-weight: bold; }
-        .btn-delete-bm { background: #ffebee; color: #d32f2f; border: 1px solid #ffcdd2; border-radius: 5px; padding: 5px 12px; font-size: 14px; cursor: pointer; font-weight: bold;}
+        .close-btn { background: #d32f2f; color: white; padding: 12px; border: none; border-radius: 5px; margin-top: 10px; font-size: 18px; font-family: inherit; cursor: pointer; width: 100%; font-weight: normal;}
+        .jump-input { width: 60%; padding: 10px; font-size: 18px; text-align: center; margin: 15px 0; border: 2px solid var(--theme-border); border-radius: 5px; font-weight: normal; background: #fff; color: #333;}
+        .jump-btn { background: var(--theme-bg); color: var(--theme-text); border: 1px solid var(--theme-border); padding: 10px 20px; border-radius: 5px; font-size: 18px; font-weight: normal; cursor: pointer; font-family: inherit; }
+        #no-internet { display: none; position: fixed; inset: 0; z-index: 800; background: var(--page-bg); flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px; color: #d32f2f; font-size: 24px; font-weight: normal; }
+        .btn-delete-bm { background: #ffebee; color: #d32f2f; border: 1px solid #ffcdd2; border-radius: 5px; padding: 5px 12px; font-size: 14px; cursor: pointer; font-weight: normal;}
         
         @media screen and (orientation: landscape) and (max-height: 600px) {
             #quranHome { display: block; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(0, 0, 0, 0.4) rgba(0,0,0,0.1); }
@@ -113,8 +121,13 @@
     </div>
 
     <div class="app-container" id="quranHome">
-        <div class="home-header">
-            <span id="ui_home_title">مصحفِ مدینہ</span>
+        <div class="home-header pwa-header-has-back">
+            <a href="index.html" class="pwa-top-back-btn" onclick="return DailyAzkarPWA.goBack('index.html', event)">
+                <svg viewBox="0 0 24 24"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+                <span class="pwa-top-back-label">واپس</span>
+            </a>
+            <span class="pwa-header-title" id="ui_home_title">مصحفِ مدینہ</span>
+            <span class="pwa-header-spacer" aria-hidden="true"></span>
         </div>
         <div class="scrollable-body">
             <button class="resume-btn" onclick="resumeReading()" id="btn_resume">📖 آخری صفحہ کھولیں</button>
@@ -140,7 +153,7 @@
                 </button>
                 <div class="page-info"><span id="currentPageNum">-</span></div>
                 <div style="display: flex; gap: 5px; align-items: center;">
-                    <button id="btn_download" class="icon-btn" onclick="startDownloadProcess(false)" title="آف لائن ڈاؤنلوڈ">
+                    <button id="btn_download" class="icon-btn" onclick="openDownloadModal()" title="آف لائن ڈاؤنلوڈ">
                         <span id="dl_icon">⬇️</span>
                     </button>
                     <button id="btn_bookmark_icon" class="icon-btn" onclick="toggleBookmark()" style="opacity: 0.5;" title="بک مارک">🔖</button>
@@ -185,7 +198,21 @@
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
+    <div id="downloadModal" class="modal" style="z-index: 700;">
+        <div class="modal-content">
+            <h3 id="ui_dl_modal_title" style="color: var(--theme-text); margin-top:0;">آف لائن ڈاؤنلوڈ</h3>
+            <p id="dl_status_text" style="color: #333; font-size:16px; line-height:1.5; margin: 10px 0;"></p>
+            <div id="dl_report_box" style="display:none; background:#fff3e0; border:1px solid #ffb74d; color:#5d4037; border-radius:8px; padding:10px; margin:10px 0; font-size:14px; max-height:140px; overflow-y:auto; text-align:start;"></div>
+            <div style="display:flex; flex-direction:column; gap:10px; margin-top: 15px;">
+                <button class="jump-btn" id="btn_dl_missing" onclick="startDownloadProcess()" style="width:100%;">مفقود صفحات ڈاؤنلوڈ کریں</button>
+                <button class="jump-btn" id="btn_dl_retry_failed" onclick="retryFailedDownloadPages()" style="width:100%; display:none; background:linear-gradient(135deg, #ffe082, #ffb300);">ناکام صفحات دوبارہ ڈاؤنلوڈ کریں</button>
+                <button class="close-btn" id="btn_dl_modal_close" onclick="closeModal('downloadModal')" style="margin-top:0;">بند کریں</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="vendor/swiper-bundle.min.js"></script>
+    <script src="vendor/quran_names.js"></script>
 
     <script>
         // 🟢 MADANI CONFIGURATION 🟢
@@ -204,25 +231,35 @@
                 dir: "rtl", back_home: "واپس جائیں", back_list: "واپس فہرست", home_title: "مصحفِ مدینہ", btn_resume: "📖 آخری صفحہ کھولیں", search: "تلاش", page: "صفحہ", cover: "سرورق", jump_title: "مطلوبہ صفحہ درج کریں (1-604)", jump_ph: "مثال: 5", btn_go: "جائیں", btn_close: "بند کریں", tab_surah: "سورتیں", tab_para: "پارے", tab_bm: "بک مارک", surah_pref: "سورة", para_pref: "پارہ", not_found: "صفحہ موجود نہیں ہے۔", no_bm: "کوئی بک مارک نہیں ہے", btn_del: "حذف", btn_next: "اگلا ◀", btn_prev: "▶ پچھلا", jump_btn: "صفحہ پر جائیں",
                 dl_tooltip: "آف لائن ڈاؤنلوڈ", bm_tooltip: "بک مارک", no_net: "⚠️ انٹرنیٹ آن کریں!", no_net_sub: "صفحات کے لیے انٹرنیٹ ضروری ہے",
                 dl_confirm: "کیا آپ آف لائن پڑھنے کے لیے تمام صفحات ڈاؤنلوڈ کرنا چاہتے ہیں؟ (اس میں کچھ وقت لگ سکتا ہے)", dl_success: "تمام صفحات ہمیشہ کے لیے محفوظ ہو چکے ہیں۔",
-                dl_prompt_title: "آف لائن تلاوت", dl_prompt_msg: "کیا آپ بغیر انٹرنیٹ پڑھنے کے لیے تمام صفحات ابھی ڈاؤنلوڈ کرنا چاہتے ہیں؟", dl_yes: "ڈاؤنلوڈ کریں", dl_no: "بعد میں"
+                dl_prompt_title: "آف لائن تلاوت", dl_prompt_msg: "کیا آپ بغیر انٹرنیٹ پڑھنے کے لیے تمام صفحات ابھی ڈاؤنلوڈ کرنا چاہتے ہیں؟", dl_yes: "ڈاؤنلوڈ کریں", dl_no: "بعد میں",
+                dl_modal_title: "آف لائن ڈاؤنلوڈ", dl_saved_label: "محفوظ صفحات", dl_missing_label: "مفقود صفحات", dl_btn_missing: "مفقود صفحات ڈاؤنلوڈ کریں", dl_btn_retry_failed: "ناکام صفحات دوبارہ ڈاؤنلوڈ کریں", dl_report_title: "ناکام صفحات کی رپورٹ", dl_downloading: "ڈاؤنلوڈ جاری ہے...", dl_all_saved: "تمام صفحات آف لائن پڑھنے کے لیے محفوظ ہیں۔", dl_net_err: "انٹرنیٹ کنکشن کا مسئلہ۔ کچھ صفحات ڈاؤنلوڈ نہیں ہو سکے۔"
             },
             ar: { 
                 dir: "rtl", back_home: "رجوع", back_list: "الفهرس", home_title: "مصحف المدينة", btn_resume: "📖 فتح آخر صفحة", search: "بحث", page: "صفحة", cover: "الغلاف", jump_title: "أدخل رقم الصفحة (1-604)", jump_ph: "مثال: 5", btn_go: "اذهب", btn_close: "إغلاق", tab_surah: "السور", tab_para: "الأجزاء", tab_bm: "العلامات", surah_pref: "سورة", para_pref: "الجزء", not_found: "الصفحة غير موجودة.", no_bm: "لا توجد علامات مرجعية", btn_del: "حذف", btn_next: "التالي ◀", btn_prev: "▶ السابق", jump_btn: "اذهب للصفحة",
                 dl_tooltip: "تحميل للقراءة بدون إنترنت", bm_tooltip: "علامة مرجعية", no_net: "⚠️ يرجى تشغيل الإنترنت!", no_net_sub: "الإنترنت مطلوب للتحميل",
                 dl_confirm: "هل تريد تحميل جميع الصفحات للقراءة بدون إنترنت؟", dl_success: "تم الحفظ بنجاح دائم.",
-                dl_prompt_title: "قراءة بدون إنترنت", dl_prompt_msg: "هل تريد تحميل جميع الصفحات الآن للقراءة بدون إنترنت؟", dl_yes: "تحميل الآن", dl_no: "لاحقاً"
+                dl_prompt_title: "قراءة بدون إنترنت", dl_prompt_msg: "هل تريد تحميل جميع الصفحات الآن للقراءة بدون إنترنت؟", dl_yes: "تحميل الآن", dl_no: "لاحقاً",
+                dl_modal_title: "التحميل بدون إنترنت", dl_saved_label: "الصفحات المحفوظة", dl_missing_label: "الصفحات المفقودة", dl_btn_missing: "تحميل الصفحات المفقودة", dl_btn_retry_failed: "إعادة تحميل الصفحات الفاشلة", dl_report_title: "تقرير الصفحات الفاشلة", dl_downloading: "جارٍ التحميل...", dl_all_saved: "جميع الصفحات محفوظة للقراءة بدون إنترنت.", dl_net_err: "مشكلة في الاتصال بالإنترنت. تعذر تحميل بعض الصفحات."
             },
             en: { 
                 dir: "ltr", back_home: "Go Back", back_list: "Index", home_title: "Madani Mushaf", btn_resume: "📖 Resume Reading", search: "Search", page: "Page", cover: "Cover", jump_title: "Enter Page Number (1-604)", jump_ph: "e.g., 5", btn_go: "Go", btn_close: "Close", tab_surah: "Surahs", tab_para: "Juz", tab_bm: "Bookmarks", surah_pref: "Surah", para_pref: "Juz", not_found: "Page not found.", no_bm: "No Bookmarks Saved", btn_del: "Del", btn_next: "Next ▶", btn_prev: "◀ Prev", jump_btn: "Go to Page",
                 dl_tooltip: "Download for Offline", bm_tooltip: "Bookmark", no_net: "⚠️ Turn on internet!", no_net_sub: "Internet required to load pages",
                 dl_confirm: "Download all pages for offline reading?", dl_success: "All pages saved permanently.",
-                dl_prompt_title: "Offline Reading", dl_prompt_msg: "Do you want to download all pages now for offline reading?", dl_yes: "Download", dl_no: "Later"
+                dl_prompt_title: "Offline Reading", dl_prompt_msg: "Do you want to download all pages now for offline reading?", dl_yes: "Download", dl_no: "Later",
+                dl_modal_title: "Offline Download", dl_saved_label: "Saved Pages", dl_missing_label: "Missing Pages", dl_btn_missing: "Download Missing Pages", dl_btn_retry_failed: "Retry Failed Pages", dl_report_title: "Failed Pages Report", dl_downloading: "Downloading...", dl_all_saved: "All pages are saved for offline reading.", dl_net_err: "Network error. Some pages could not be downloaded."
             },
             bn: { 
                 dir: "ltr", back_home: "ফিরে যান", back_list: "সূচিপত্র", home_title: "মাদানী মুসহাফ", btn_resume: "📖 শেষ পঠিত পৃষ্ঠা", search: "অনুসন্ধান", page: "পৃষ্ঠা", cover: "প্রচ্ছদ", jump_title: "পৃষ্ঠা নম্বর লিখুন (1-604)", jump_ph: "যেমন: ৫", btn_go: "যান", btn_close: "বন্ধ করুন", tab_surah: "সূরা", tab_para: "পারা", tab_bm: "বুকমার্ক", surah_pref: "সূরা", para_pref: "পারা", not_found: "পৃষ্ঠা পাওয়া যায়নি।", no_bm: "কোনো বুকমার্ক নেই", btn_del: "মুছুন", btn_next: "পরবর্তী ▶", btn_prev: "◀ পূর্ববর্তী", jump_btn: "পৃষ্ঠায় যান",
                 dl_tooltip: "অফলাইন ডাউনলোড", bm_tooltip: "বুকমার্ক", no_net: "⚠️ ইন্টারনেট চালু করুন!", no_net_sub: "পৃষ্ঠা লোড করতে ইন্টারনেট প্রয়োজন",
                 dl_confirm: "আপনি কি অফলাইনে পড়ার জন্য সমস্ত পৃষ্ঠা ডাউনলোড করতে চান?", dl_success: "সব পৃষ্ঠা স্থায়ীভাবে সংরক্ষিত হয়েছে।",
-                dl_prompt_title: "অফলাইন তেলাওয়াত", dl_prompt_msg: "আপনি কি ইন্টারনেট ছাড়া পড়ার জন্য সব পৃষ্ঠা এখন ডাউনলোড করতে চান?", dl_yes: "ডাউনলোড", dl_no: "পরে"
+                dl_prompt_title: "অফলাইন তেলাওয়াত", dl_prompt_msg: "আপনি কি ইন্টারনেট ছাড়া পড়ার জন্য সব পৃষ্ঠা এখন ডাউনলোড করতে চান?", dl_yes: "ডাউনলোড", dl_no: "পরে",
+                dl_modal_title: "অফলাইন ডাউনলোড", dl_saved_label: "সংরক্ষিত পৃষ্ঠা", dl_missing_label: "অনুপস্থিত পৃষ্ঠা", dl_btn_missing: "অনুপস্থিত পৃষ্ঠা ডাউনলোড করুন", dl_btn_retry_failed: "ব্যর্থ পৃষ্ঠা পুনরায় ডাউনলোড করুন", dl_report_title: "ব্যর্থ পৃষ্ঠার রিপোর্ট", dl_downloading: "ডাউনলোড হচ্ছে...", dl_all_saved: "সব পৃষ্ঠা অফলাইনে পড়ার জন্য সংরক্ষিত আছে।", dl_net_err: "নেটওয়ার্ক ত্রুটি। কিছু পৃষ্ঠা ডাউনলোড করা যায়নি।" },
+            hi: {
+                dir: "ltr", back_home: "वापस जाएँ", back_list: "सूची", home_title: "मदनी मुसहफ़", btn_resume: "📖 अंतिम पृष्ठ खोलें", search: "खोजें", page: "पृष्ठ", cover: "मुखपृष्ठ", jump_title: "पृष्ठ संख्या दर्ज करें (1-604)", jump_ph: "जैसे: 5", btn_go: "जाएँ", btn_close: "बंद करें", tab_surah: "सूरह", tab_para: "पारा (जुज़)", tab_bm: "बुकमार्क", surah_pref: "सूरह", para_pref: "पारा", not_found: "पृष्ठ उपलब्ध नहीं है।", no_bm: "कोई बुकमार्क सहेजा नहीं गया", btn_del: "हटाएँ", btn_next: "अगला ▶", btn_prev: "◀ पिछला", jump_btn: "पृष्ठ पर जाएँ",
+                dl_tooltip: "ऑफ़लाइन डाउनलोड", bm_tooltip: "बुकमार्क", no_net: "⚠️ इंटरनेट चालू करें!", no_net_sub: "पृष्ठ लोड करने के लिए इंटरनेट आवश्यक है",
+                dl_confirm: "क्या आप ऑफ़लाइन पठन के लिए सभी पृष्ठ डाउनलोड करना चाहते हैं?", dl_success: "सभी पृष्ठ स्थायी रूप से सहेज लिए गए हैं।",
+                dl_prompt_title: "ऑफ़लाइन तिलावत", dl_prompt_msg: "क्या आप बिना इंटरनेट पढ़ने के लिए सभी पृष्ठ अभी डाउनलोड करना चाहते हैं?", dl_yes: "डाउनलोड करें", dl_no: "बाद में",
+                dl_modal_title: "ऑफ़लाइन डाउनलोड", dl_saved_label: "सहेजे गए पृष्ठ", dl_missing_label: "शेष पृष्ठ", dl_btn_missing: "शेष पृष्ठ डाउनलोड करें", dl_btn_retry_failed: "विफल पृष्ठ पुनः डाउनलोड करें", dl_report_title: "विफल पृष्ठों का विवरण", dl_downloading: "डाउनलोड हो रहा है...", dl_all_saved: "सभी पृष्ठ ऑफ़लाइन पठन के लिए सुरक्षित हैं।", dl_net_err: "नेटवर्क त्रुटि। कुछ पृष्ठ डाउनलोड नहीं हो सके।"
             }
         };
 
@@ -257,6 +294,10 @@
             document.getElementById("ui_dl_prompt_msg").innerText = langData.dl_prompt_msg;
             document.getElementById("btn_dl_yes").innerText = langData.dl_yes;
             document.getElementById("btn_dl_no").innerText = langData.dl_no;
+            document.getElementById("ui_dl_modal_title").innerText = langData.dl_modal_title;
+            document.getElementById("btn_dl_missing").innerText = langData.dl_btn_missing;
+            document.getElementById("btn_dl_retry_failed").innerText = langData.dl_btn_retry_failed;
+            document.getElementById("btn_dl_modal_close").innerText = langData.btn_close;
         }
 
         const paraData = [ { id: 1, name: "الم", page: 1 }, { id: 2, name: "سيقول", page: 22 }, { id: 3, name: "تلك الرسل", page: 42 }, { id: 4, name: "لن تنالوا", page: 62 }, { id: 5, name: "والمحصنات", page: 82 }, { id: 6, name: "لا يحب الله", page: 102 }, { id: 7, name: "واذا سمعوا", page: 122 }, { id: 8, name: "ولو اننا", page: 142 }, { id: 9, name: "قال الملا", page: 162 }, { id: 10, name: "واعلموا", page: 182 }, { id: 11, name: "يعتذرون", page: 202 }, { id: 12, name: "وما من دابة", page: 222 }, { id: 13, name: "وما ابرئ", page: 242 }, { id: 14, name: "ربما", page: 262 }, { id: 15, name: "سبحان الذي", page: 282 }, { id: 16, name: "قال الم", page: 302 }, { id: 17, name: "اقترب", page: 322 }, { id: 18, name: "قد افلح", page: 342 }, { id: 19, name: "وقال الذين", page: 362 }, { id: 20, name: "امن خلق", page: 382 }, { id: 21, name: "اتل ما اوحي", page: 402 }, { id: 22, name: "ومن يقنت", page: 422 }, { id: 23, name: "وما لي", page: 442 }, { id: 24, name: "فمن اظلم", page: 462 }, { id: 25, name: "اليه يرد", page: 482 }, { id: 26, name: "حم", page: 502 }, { id: 27, name: "قال فما خطبكم", page: 522 }, { id: 28, name: "قد سمع الله", page: 542 }, { id: 29, name: "تبارك الذي", page: 562 }, { id: 30, name: "عم يتساءلون", page: 582 } ];
@@ -281,7 +322,12 @@
             request.onerror = function(e) { reject(e); };
         });
 
+        function isValidImageBlob(blob) {
+            return Boolean(blob && blob.size > 0 && (!blob.type || blob.type.startsWith('image/')));
+        }
+
         async function saveImageToDB(page, blob) {
+            if (!isValidImageBlob(blob)) return;
             const db = await dbPromise;
             return new Promise((resolve, reject) => {
                 let tx = db.transaction(storeName, "readwrite");
@@ -294,7 +340,7 @@
 
         async function getImageFromDB(page) {
             const db = await dbPromise;
-            return new Promise((resolve, reject) => {
+            return new Promise((resolve) => {
                 let tx = db.transaction(storeName, "readonly");
                 let store = tx.objectStore(storeName);
                 let req = store.get(page);
@@ -303,44 +349,148 @@
             });
         }
 
-        // 🟢 SUPER FAST LAZY LOAD WITH DB 🟢
-        const quranObserver = new IntersectionObserver(async (entries, observer) => {
+        async function getCachedImageKeysSet() {
+            try {
+                const db = await dbPromise;
+                return await new Promise((resolve) => {
+                    let tx = db.transaction(storeName, "readonly");
+                    let store = tx.objectStore(storeName);
+                    let req = store.getAllKeys();
+                    req.onsuccess = () => resolve(new Set((req.result || []).map(Number)));
+                    req.onerror = () => resolve(new Set());
+                });
+            } catch (e) {
+                return new Set();
+            }
+        }
+
+        const inFlightFetches = new Map();
+        const blobUrlCache = new Map();
+
+        function getOrCreateBlobUrl(pageNum, blob) {
+            if (!blobUrlCache.has(pageNum)) {
+                blobUrlCache.set(pageNum, URL.createObjectURL(blob));
+            }
+            return blobUrlCache.get(pageNum);
+        }
+
+        function delayMs(ms) {
+            return new Promise((resolve) => setTimeout(resolve, ms));
+        }
+
+        async function fetchImageBlobWithRetry(imgNum, maxRetries = 3) {
+            if (inFlightFetches.has(imgNum)) {
+                return inFlightFetches.get(imgNum);
+            }
+
+            const task = (async () => {
+                const url = getImgUrl(imgNum);
+                for (let attempt = 1; attempt <= maxRetries; attempt++) {
+                    try {
+                        let response = await fetch(url, { mode: 'cors' });
+                        if (response.ok) {
+                            let blob = await response.blob();
+                            if (isValidImageBlob(blob)) {
+                                return blob;
+                            }
+                        }
+                    } catch (e) {
+                        // Retry transient fetch errors below
+                    }
+                    if (attempt < maxRetries) {
+                        await delayMs(400 * attempt);
+                    }
+                }
+                return null;
+            })();
+
+            inFlightFetches.set(imgNum, task);
+            try {
+                return await task;
+            } finally {
+                inFlightFetches.delete(imgNum);
+            }
+        }
+
+        async function loadQuranPageImage(img, attempt = 0) {
+            let pageNum = parseInt(img.getAttribute('data-page'));
+            if (!pageNum || img.dataset.loaded === 'true' || img.dataset.loading === 'true') return;
+
+            img.dataset.loading = 'true';
+            try {
+                let blob = null;
+                try {
+                    let cachedBlob = await getImageFromDB(pageNum);
+                    if (isValidImageBlob(cachedBlob)) {
+                        blob = cachedBlob;
+                    }
+                } catch (dbReadErr) {}
+
+                if (!blob) {
+                    blob = await fetchImageBlobWithRetry(pageNum, 3);
+                    if (isValidImageBlob(blob)) {
+                        try {
+                            await saveImageToDB(pageNum, blob);
+                        } catch (dbWriteErr) {}
+                    }
+                }
+
+                if (isValidImageBlob(blob)) {
+                    img.src = getOrCreateBlobUrl(pageNum, blob);
+                    img.dataset.loaded = 'true';
+                    delete img.dataset.failed;
+                    quranObserver.unobserve(img);
+                    return;
+                }
+            } finally {
+                delete img.dataset.loading;
+            }
+
+            img.dataset.failed = 'true';
+            if (attempt < 2 && navigator.onLine !== false) {
+                setTimeout(() => {
+                    if (img.isConnected && img.dataset.loaded !== 'true') {
+                        loadQuranPageImage(img, attempt + 1);
+                    }
+                }, 1500 * (attempt + 1));
+            }
+        }
+
+        function reobserveImages(onlyFailed) {
+            document.querySelectorAll('.quran-page-img').forEach(img => {
+                if (img.dataset.loaded === 'true' || img.dataset.loading === 'true') return;
+                if (onlyFailed && img.dataset.failed !== 'true') return;
+                delete img.dataset.failed;
+                quranObserver.unobserve(img);
+                quranObserver.observe(img);
+            });
+        }
+
+        function retryFailedQuranImages() {
+            reobserveImages(false);
+        }
+
+        // 🟢 SUPER FAST LAZY LOAD WITH DB + RETRY + AUTO-CACHE 🟢
+        const quranObserver = new IntersectionObserver((entries) => {
             for (let entry of entries) {
                 if (entry.isIntersecting) {
-                    let img = entry.target;
-                    let pageNum = parseInt(img.getAttribute('data-page'));
-                    
-                    if (pageNum && !img.getAttribute('data-loaded')) {
-                        img.setAttribute('data-loaded', 'true');
-                        try {
-                            let blob = await getImageFromDB(pageNum);
-                            if (blob) {
-                                img.src = URL.createObjectURL(blob); 
-                                observer.unobserve(img);
-                                continue;
-                            }
-                        } catch(e) {}
-                        
-                        img.src = getImgUrl(pageNum); 
-                        observer.unobserve(img);
-                    }
+                    loadQuranPageImage(entry.target);
                 }
             }
         }, { rootMargin: "200% 0px" });
 
         function initApp() {
-            if (typeof Swiper === 'undefined') { document.getElementById('no-internet').style.display = 'block'; return; }
             applyLanguage();
+            if (typeof Swiper === 'undefined') { document.getElementById('no-internet').style.display = 'flex'; return; }
             populateLists();
             
             isLandscape = window.innerWidth > window.innerHeight;
-            window.addEventListener("popstate", function (event) {
-                if (document.getElementById('readerScreen').style.display === 'block') { closeReader(); } 
-                else { window.location.href = 'index.html'; }
-            });
-            history.pushState(null, document.title, location.href);
             
             checkFirstDownload();
+            window.addEventListener('online', retryFailedQuranImages);
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) retryFailedQuranImages();
+            });
             
             const mutationObserver = new MutationObserver(() => {
                 document.querySelectorAll('.quran-page-img').forEach(img => {
@@ -353,6 +503,37 @@
             mutationObserver.observe(document.body, { childList: true, subtree: true });
         }
 
+        let readerJumpStack = [];
+
+        window.__handleAndroidBack = function() {
+            const dlModal = document.getElementById('downloadModal');
+            if (dlModal && dlModal.style.display === 'flex') {
+                closeModal('downloadModal');
+                return true;
+            }
+            const jumpModal = document.getElementById('jumpModal');
+            if (jumpModal && jumpModal.style.display === 'flex') {
+                closeModal('jumpModal');
+                return true;
+            }
+            const firstModal = document.getElementById('firstDownloadModal');
+            if (firstModal && firstModal.style.display === 'flex') {
+                closeDownloadPrompt();
+                return true;
+            }
+            const reader = document.getElementById('readerScreen');
+            if (reader && reader.style.display === 'block') {
+                if (readerJumpStack.length > 0 && swiper) {
+                    const prevSlide = readerJumpStack.pop();
+                    swiper.slideTo(prevSlide, 250);
+                    return true;
+                }
+                closeReader();
+                return true;
+            }
+            return false;
+        };
+
         function checkFirstDownload() {
             let promptShown = localStorage.getItem(storagePrefix + '_dl_prompt_shown');
             if (!promptShown) { document.getElementById('firstDownloadModal').style.display = 'flex'; }
@@ -363,19 +544,25 @@
             document.getElementById('firstDownloadModal').style.display = 'none';
         }
 
-        function startInitialDownload() { closeDownloadPrompt(); startDownloadProcess(true); }
+        function startInitialDownload() { closeDownloadPrompt(); openModal('downloadModal'); startDownloadProcess(); }
 
         function populateLists() {
             let sContainer = document.getElementById("surahList"); let pContainer = document.getElementById("paraList");
             sContainer.innerHTML = ""; pContainer.innerHTML = "";
             surahData.forEach(item => {
                 let div = document.createElement("div"); div.className = "list-item";
-                div.innerHTML = `<span class="item-name">${langData.surah_pref} ${item.name}</span> <span class="item-page">${item.page}</span>`;
+                let labelHtml = (typeof window.formatSurahTitle === 'function')
+                    ? window.formatSurahTitle(currentLang, langData.surah_pref, item.id, item.name)
+                    : `${langData.surah_pref} ${item.name}`;
+                div.innerHTML = `<span class="item-name">${labelHtml}</span> <span class="item-page">${item.page}</span>`;
                 div.onclick = () => openReader(item.page); sContainer.appendChild(div);
             });
             paraData.forEach(item => {
                 let div = document.createElement("div"); div.className = "list-item";
-                div.innerHTML = `<span class="item-name">${langData.para_pref} ${item.id} - ${item.name}</span> <span class="item-page">${item.page}</span>`;
+                let labelHtml = (typeof window.formatParaTitle === 'function')
+                    ? window.formatParaTitle(currentLang, langData.para_pref, item.id, item.name)
+                    : `${langData.para_pref} ${item.id} - ${item.name}`;
+                div.innerHTML = `<span class="item-name">${labelHtml}</span> <span class="item-page">${item.page}</span>`;
                 div.onclick = () => openReader(item.page); pContainer.appendChild(div);
             });
             renderBookmarks();
@@ -397,14 +584,26 @@
         }
 
         function openReader(printedPage) {
-            history.pushState(null, document.title, location.href); 
+            readerJumpStack = [];
             document.getElementById('quranHome').style.display = 'none'; document.getElementById('readerScreen').style.display = 'block';
+            isLandscape = window.innerWidth > window.innerHeight;
             let targetImage = printedPage + PAGE_OFFSET; 
-            if (!swiper) { initSwiper(targetImage); } else { let newIndex = isLandscape ? getLandscapeIndexFromImgNum(targetImage) : targetImage - 1; swiper.slideTo(newIndex, 0); }
+            if (!swiper) {
+                initSwiper(targetImage);
+            } else {
+                swiper.virtual.cache = {};
+                swiper.virtual.slides = buildVirtualSlides(isLandscape);
+                swiper.virtual.update(true);
+                let newIndex = isLandscape ? getLandscapeIndexFromImgNum(targetImage) : targetImage - 1;
+                swiper.update();
+                swiper.slideTo(newIndex, 0);
+                updatePageIndicator();
+            }
             updateSwiperPadding();
+            updateDownloadIconFromCache();
         }
 
-        function closeReader() { document.getElementById('readerScreen').style.display = 'none'; document.getElementById('quranHome').style.display = 'flex'; }
+        function closeReader() { readerJumpStack = []; document.getElementById('readerScreen').style.display = 'none'; document.getElementById('quranHome').style.display = 'flex'; }
 
         // 🟢 MADANI IMAGE URL (000 Format) 🟢
         function getImgUrl(imgNum) { return baseUrl + filePrefix + String(imgNum).padStart(3, '0') + fileExtension; }
@@ -439,6 +638,7 @@
                         updatePageIndicator();
                         let currentImgNum = isLandscape ? getImgNumFromLandscapeIndex(this.activeIndex) : this.activeIndex + 1;
                         localStorage.setItem(storagePrefix + '_LastImgNum', currentImgNum);
+                        reobserveImages(true);
                     },
                     tap: function () { toggleHeader(); }
                 },
@@ -448,10 +648,11 @@
                 let newIsLandscape = window.innerWidth > window.innerHeight;
                 if (newIsLandscape !== isLandscape) {
                     let currentImgNum = isLandscape ? getImgNumFromLandscapeIndex(swiper.activeIndex) : swiper.activeIndex + 1;
-                    isLandscape = newIsLandscape; swiper.virtual.slides = buildVirtualSlides(isLandscape); swiper.virtual.update(true);
+                    isLandscape = newIsLandscape; swiper.virtual.cache = {}; swiper.virtual.slides = buildVirtualSlides(isLandscape); swiper.virtual.update(true);
                     let newIndex = isLandscape ? getLandscapeIndexFromImgNum(currentImgNum) : currentImgNum - 1;
                     swiper.slideTo(newIndex, 0); updatePageIndicator();
                 }
+                swiper.update();
                 updateSwiperPadding();
             });
             updatePageIndicator();
@@ -475,38 +676,181 @@
             updateSwiperPadding(); 
         }
         
-        // 🟢 PERMANENT DOWNLOAD (IndexedDB) 🟢
+        // 🟢 PERMANENT DOWNLOAD (IndexedDB) + MISSING/FAILED REPORT 🟢
         let isDownloading = false;
-        async function startDownloadProcess(skipConfirm = false) {
+        let lastFailedImages = [];
+
+        function formatPageLabel(imgNum) {
+            let printedPage = imgNum - PAGE_OFFSET;
+            return printedPage > 0 ? String(printedPage) : langData.cover;
+        }
+
+        async function getMissingImageNumbers() {
+            let cachedKeys = await getCachedImageKeysSet();
+            let missing = [];
+            for (let i = 1; i <= totalImages; i++) {
+                if (!cachedKeys.has(i)) {
+                    missing.push(i);
+                }
+            }
+            return missing;
+        }
+
+        async function updateDownloadIconFromCache() {
             if (isDownloading) return;
-            if(!skipConfirm) { let confirmMsg = confirm(langData.dl_confirm); if (!confirmMsg) return; }
-            
-            isDownloading = true; 
-            let btnIcon = document.getElementById("dl_icon"); 
-            btnIcon.style.color = "#ffca28"; 
-            
+            let btnIcon = document.getElementById("dl_icon");
+            let missing = await getMissingImageNumbers();
+            if (missing.length === 0 && lastFailedImages.length === 0) {
+                btnIcon.innerText = "✔️";
+            } else if (lastFailedImages.length > 0) {
+                btnIcon.innerText = "⚠️";
+            } else {
+                btnIcon.innerText = "⬇️";
+            }
+            btnIcon.style.color = "#fff";
+        }
+
+        async function refreshDownloadModalStatus(networkInterrupted = false) {
+            let missing = await getMissingImageNumbers();
+            let savedCount = totalImages - missing.length;
+            let statusEl = document.getElementById("dl_status_text");
+            let reportEl = document.getElementById("dl_report_box");
+            let btnMissing = document.getElementById("btn_dl_missing");
+            let btnRetryFailed = document.getElementById("btn_dl_retry_failed");
+
+            if (isDownloading) {
+                btnMissing.style.display = "none";
+                btnRetryFailed.style.display = "none";
+                return;
+            }
+
+            if (missing.length === 0 && lastFailedImages.length === 0) {
+                statusEl.innerText = `${langData.dl_all_saved} (${savedCount}/${totalImages})`;
+                btnMissing.style.display = "none";
+                btnRetryFailed.style.display = "none";
+            } else {
+                statusEl.innerText = `${langData.dl_saved_label}: ${savedCount}/${totalImages} | ${langData.dl_missing_label}: ${missing.length}`;
+                btnMissing.style.display = missing.length > 0 ? "block" : "none";
+                btnRetryFailed.style.display = lastFailedImages.length > 0 ? "block" : "none";
+            }
+
+            if (lastFailedImages.length > 0 || networkInterrupted) {
+                let labels = lastFailedImages.map(formatPageLabel);
+                let reportLines = [];
+                if (networkInterrupted) reportLines.push(langData.dl_net_err);
+                if (labels.length > 0) {
+                    reportLines.push(`${langData.dl_report_title} (${labels.length}): ${labels.join(", ")}`);
+                }
+                reportEl.innerText = reportLines.join("\n");
+                reportEl.style.display = "block";
+            } else {
+                reportEl.style.display = "none";
+                reportEl.innerText = "";
+            }
+        }
+
+        async function openDownloadModal() {
+            openModal('downloadModal');
+            await refreshDownloadModalStatus();
+        }
+
+        function retryFailedDownloadPages() {
+            if (lastFailedImages.length > 0) {
+                startDownloadProcess([...lastFailedImages]);
+            } else {
+                startDownloadProcess();
+            }
+        }
+
+        async function startDownloadProcess(targetImageNums = null) {
+            if (isDownloading) {
+                openDownloadModal();
+                return;
+            }
+
+            isDownloading = true;
+            lastFailedImages = [];
+            let networkInterrupted = false;
+            let btnIcon = document.getElementById("dl_icon");
+            let statusEl = document.getElementById("dl_status_text");
+            let reportEl = document.getElementById("dl_report_box");
+            let btnMissing = document.getElementById("btn_dl_missing");
+            let btnRetryFailed = document.getElementById("btn_dl_retry_failed");
+
+            btnIcon.style.color = "#ffca28";
+            btnMissing.style.display = "none";
+            btnRetryFailed.style.display = "none";
+            reportEl.style.display = "none";
+
             try {
-                for (let i = 1; i <= totalImages; i++) {
-                    let exists = await getImageFromDB(i);
-                    if (!exists) {
-                        let response = await fetch(getImgUrl(i), { mode: 'cors' });
-                        if (response.ok) {
-                            let blob = await response.blob();
-                            await saveImageToDB(i, blob);
+                let queue = Array.isArray(targetImageNums) && targetImageNums.length > 0
+                    ? targetImageNums
+                    : await getMissingImageNumbers();
+
+                if (queue.length === 0) {
+                    btnIcon.innerText = "✔️";
+                    btnIcon.style.color = "#fff";
+                    isDownloading = false;
+                    await refreshDownloadModalStatus();
+                    return;
+                }
+
+                let consecutiveFailures = 0;
+                for (let idx = 0; idx < queue.length; idx++) {
+                    let imgNum = queue[idx];
+                    let existing = null;
+                    try {
+                        existing = await getImageFromDB(imgNum);
+                    } catch (e) {}
+
+                    if (!isValidImageBlob(existing)) {
+                        let blob = await fetchImageBlobWithRetry(imgNum, 3);
+                        if (isValidImageBlob(blob)) {
+                            await saveImageToDB(imgNum, blob);
+                            consecutiveFailures = 0;
+                        } else {
+                            lastFailedImages.push(imgNum);
+                            consecutiveFailures++;
                         }
+                    } else {
+                        consecutiveFailures = 0;
                     }
-                    if (i % 5 === 0 || i === totalImages) {
-                        btnIcon.innerText = Math.round((i / totalImages) * 100) + "%";
+
+                    let pct = Math.round(((idx + 1) / queue.length) * 100);
+                    btnIcon.innerText = pct + "%";
+                    statusEl.innerText = `${langData.dl_downloading} ${idx + 1}/${queue.length} (${pct}%)`;
+
+                    if (consecutiveFailures >= 8) {
+                        networkInterrupted = true;
+                        break;
                     }
                 }
-                btnIcon.innerText = "✔️"; btnIcon.style.color = "#fff";
-                alert(langData.dl_success);
-            } catch(e) {
+
+                retryFailedQuranImages();
+
+                let remainingMissing = await getMissingImageNumbers();
+                let allDone = lastFailedImages.length === 0 && remainingMissing.length === 0;
+                btnIcon.innerText = allDone ? "✔️" : "⚠️";
+                btnIcon.style.color = "#fff";
+                isDownloading = false;
+                await refreshDownloadModalStatus(networkInterrupted);
+                if (allDone) {
+                    if (document.getElementById('downloadModal').style.display !== 'flex') {
+                        alert(langData.dl_success);
+                    }
+                } else {
+                    openModal('downloadModal');
+                }
+            } catch (e) {
                 console.error(e);
-                alert("Network error. Could not finish download.");
-                btnIcon.innerText = "⬇️"; btnIcon.style.color = "#fff";
+                btnIcon.innerText = "⚠️";
+                btnIcon.style.color = "#fff";
+                isDownloading = false;
+                await refreshDownloadModalStatus(true);
+                openModal('downloadModal');
+            } finally {
+                isDownloading = false;
             }
-            isDownloading = false; 
         }
 
         function updatePageIndicator() {
@@ -564,7 +908,22 @@
 
         function openModal(id) { document.getElementById(id).style.display = 'flex'; }
         function closeModal(id) { document.getElementById(id).style.display = 'none'; }
-        function jumpFromInput() { let pNum = parseInt(document.getElementById("pageInput").value); if(pNum > 0) { let targetImage = pNum + PAGE_OFFSET; if (targetImage >= 1 && targetImage <= totalImages) { let newIndex = isLandscape ? getLandscapeIndexFromImgNum(targetImage) : targetImage - 1; swiper.slideTo(newIndex, 300); closeModal('jumpModal'); } else { alert(langData.not_found); } } }
+        function jumpFromInput() {
+            let pNum = parseInt(document.getElementById("pageInput").value);
+            if (!isNaN(pNum) && pNum > 0) {
+                let targetImage = pNum + PAGE_OFFSET;
+                if (targetImage >= 1 && targetImage <= totalImages) {
+                    let newIndex = isLandscape ? getLandscapeIndexFromImgNum(targetImage) : targetImage - 1;
+                    if (swiper && swiper.activeIndex !== newIndex) {
+                        readerJumpStack.push(swiper.activeIndex);
+                    }
+                    swiper.slideTo(newIndex, 300);
+                    closeModal('jumpModal');
+                    return;
+                }
+            }
+            alert(langData.not_found);
+        }
 
         window.onload = initApp;
 
