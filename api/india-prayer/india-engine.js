@@ -1,7 +1,7 @@
 const IndiaPrayerAPI = (() => {
   const CONFIG_URL = "./india-config.json";
-  const CONFIG_CACHE_KEY = "india_prayer_api_config_v24";
-  const CHART_CACHE_KEY = "india_prayer_api_bhatkal_chart_v24";
+  const CONFIG_CACHE_KEY = "india_prayer_api_config_v25";
+  const CHART_CACHE_KEY = "india_prayer_api_bhatkal_chart_v25";
 
   let config = null;
   let bhatkalChart = null;
@@ -91,8 +91,11 @@ const IndiaPrayerAPI = (() => {
     const declination = toDeg(
       Math.asin(Math.sin(toRad(e)) * Math.sin(toRad(L)))
     );
-    const equationOfTime = q / 15 - fixHour(RA);
-    return { declination, equationOfTime };
+    // Apparent solar time minus mean solar time (in hours)
+    let diff = q / 15 - fixHour(RA);
+    if (diff > 12) diff -= 24;
+    if (diff < -12) diff += 24;
+    return { declination, equationOfTime: diff };
   }
 
   // Depression angle below horizon (e.g., 18 for Fajr/Isha, 0.833 for Sunrise/Sunset)
@@ -254,12 +257,15 @@ const IndiaPrayerAPI = (() => {
     asrFactor = 2,
     offsets = {}
   }) {
-    const jd =
-      julianDate(date.getFullYear(), date.getMonth() + 1, date.getDate()) -
+    // Evaluate sun position near local solar noon (0.5 day) for accurate daily declination & EoT
+    const jdNoon =
+      julianDate(date.getFullYear(), date.getMonth() + 1, date.getDate()) +
+      0.5 -
       lng / 360;
-    const { declination, equationOfTime } = sunPosition(jd);
+    const { declination, equationOfTime } = sunPosition(jdNoon);
 
-    const dhuhr = 12 + utcOffset - equationOfTime - lng / 15;
+    // Transit (Dhuhr) = 12:00 + timezone - longitude/15 - EoT (where EoT = Apparent - Mean)
+    const dhuhr = 12 + utcOffset - lng / 15 - equationOfTime;
     const horizon = 0.833;
 
     const fajrHA = hourAngle(lat, declination, fajrAngle);
