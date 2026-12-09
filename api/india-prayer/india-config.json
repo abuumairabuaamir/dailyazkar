@@ -2,7 +2,7 @@
   "api": {
     "name": "India Prayer Times API",
     "id": "india-prayer-api",
-    "version": "2.2.0",
+    "version": "2.3.0",
     "country": "India",
     "countryCode": "IN",
     "timezone": "Asia/Kolkata",
@@ -16,9 +16,16 @@
   },
   "bhatkalFixedChart": {
     "enabled": true,
+    "zoneCenter": {
+      "label": "Bhatkal, Karnataka",
+      "lat": 13.9714,
+      "lng": 74.5634
+    },
+    "zoneRadiusKm": 65,
+    "keywords": ["bhatkal", "shiroor", "byndoor", "kundapura", "murdeshwar", "honnavar", "baindur"],
     "jsonPath": "../../data/bhatkal_shafi.json",
     "jsPath": "../../data/bhatkal_shafi.js",
-    "cacheKey": "india_api_bhatkal_shafi_v22"
+    "cacheKey": "india_api_bhatkal_shafi_v23"
   },
   "methods": [
     {
