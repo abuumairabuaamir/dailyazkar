@@ -49,6 +49,13 @@
       width: auto;
       padding: 9px 14px;
     }
+    button.small-btn {
+      width: auto;
+      padding: 6px 11px;
+      font-size: 12px;
+      border-radius: 7px;
+      white-space: nowrap;
+    }
     .search-wrap { position: relative; margin-bottom: 12px; }
     .search-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
     .dropdown {
@@ -77,7 +84,30 @@
       margin-bottom: 12px;
       display: flex;
       justify-content: space-between;
+      align-items: center;
       gap: 10px;
+    }
+    .zone-box {
+      display: none;
+      background: #eef7f1;
+      border: 1px solid #b8d8c6;
+      border-radius: 10px;
+      padding: 11px 13px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: #123b29;
+    }
+    .zone-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .zone-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
     }
     .times {
       border-top: 1px solid #e4ece7;
@@ -132,6 +162,16 @@
       <span id="modeSummary">formula</span>
     </div>
 
+    <div class="zone-box" id="bhatkalZoneBox">
+      <div class="zone-top">
+        <span id="bhatkalZoneText">This location is in the Bhatkal fixed-chart zone.</span>
+      </div>
+      <div class="zone-actions">
+        <button type="button" class="small-btn" id="applyBhatkalBtn">Use Bhatkal Fixed Chart</button>
+        <button type="button" class="small-btn ghost" id="useFormulaBtn">Use Formula Timing</button>
+      </div>
+    </div>
+
     <div class="grid-2">
       <div>
         <label for="methodSelect">Calculation Method (India)</label>
@@ -177,9 +217,15 @@
   <script src="./india-engine.js"></script>
   <script>
     const FALLBACK = {
-      api: { name: "India Prayer Times API", id: "india-prayer-api", version: "2.2.0", utcOffset: 5.5 },
+      api: { name: "India Prayer Times API", id: "india-prayer-api", version: "2.3.0", utcOffset: 5.5 },
       defaultMethodId: "india_hanafi_18",
       defaultLocation: { label: "Shiroor, Karnataka", lat: 13.8617, lng: 74.6361 },
+      bhatkalFixedChart: {
+        enabled: true,
+        zoneCenter: { label: "Bhatkal, Karnataka", lat: 13.9714, lng: 74.5634 },
+        zoneRadiusKm: 65,
+        keywords: ["bhatkal", "shiroor", "byndoor", "kundapura", "murdeshwar", "honnavar", "baindur"]
+      },
       methods: [
         { id: "india_hanafi_18", label: "India Hanafi (18°)", mode: "formula", fajrAngle: 18, ishaAngle: 18, ishaMinutesAfterMaghrib: null, asrFactor: 2, offsets: {} },
         { id: "india_standard_18", label: "India Standard (18°)", mode: "formula", fajrAngle: 18, ishaAngle: 18, ishaMinutesAfterMaghrib: null, asrFactor: 1, offsets: {} },
@@ -192,6 +238,7 @@
 
     let apiConfig = FALLBACK;
     let currentLabel = FALLBACK.defaultLocation.label;
+    let userDismissedZonePrompt = false;
 
     const apiMeta = document.getElementById("apiMeta");
     const placeInput = document.getElementById("placeInput");
@@ -201,6 +248,10 @@
     const lngInput = document.getElementById("lngInput");
     const locSummary = document.getElementById("locSummary");
     const modeSummary = document.getElementById("modeSummary");
+    const bhatkalZoneBox = document.getElementById("bhatkalZoneBox");
+    const bhatkalZoneText = document.getElementById("bhatkalZoneText");
+    const applyBhatkalBtn = document.getElementById("applyBhatkalBtn");
+    const useFormulaBtn = document.getElementById("useFormulaBtn");
     const methodSelect = document.getElementById("methodSelect");
     const dateInput = document.getElementById("dateInput");
     const asrSelect = document.getElementById("asrSelect");
@@ -223,6 +274,18 @@
         : FALLBACK.methods;
     }
 
+    function syncBhatkalZoneUI(lat, lng, label) {
+      const info = IndiaPrayerAPI.checkBhatkalZone({ lat, lng, label });
+      if (info.inZone && !userDismissedZonePrompt) {
+        const distPart = info.distanceKm !== null ? ` (${info.distanceKm} km from Bhatkal)` : "";
+        bhatkalZoneText.textContent = `Bhatkal fixed-chart zone detected${distPart}. You can apply Bhatkal local timetable here.`;
+        bhatkalZoneBox.style.display = "block";
+      } else {
+        bhatkalZoneBox.style.display = "none";
+      }
+      return info;
+    }
+
     function render() {
       const method = getMethods().find((m) => m.id === methodSelect.value) || getMethods()[0];
       const [y, m, d] = (dateInput.value || "").split("-").map(Number);
@@ -230,6 +293,10 @@
 
       const lat = Number(latInput.value);
       const lng = Number(lngInput.value);
+      const safeLat = Number.isNaN(lat) ? FALLBACK.defaultLocation.lat : lat;
+      const safeLng = Number.isNaN(lng) ? FALLBACK.defaultLocation.lng : lng;
+
+      syncBhatkalZoneUI(safeLat, safeLng, currentLabel);
 
       const isMaghribPlus =
         method.ishaMinutesAfterMaghrib !== null &&
@@ -248,8 +315,8 @@
       const res = IndiaPrayerAPI.getTimes({
         mode: method.mode || "formula",
         date: dateObj,
-        lat: Number.isNaN(lat) ? FALLBACK.defaultLocation.lat : lat,
-        lng: Number.isNaN(lng) ? FALLBACK.defaultLocation.lng : lng,
+        lat: safeLat,
+        lng: safeLng,
         utcOffset: apiConfig?.api?.utcOffset || 5.5,
         fajrAngle: Number(fajrAngleInput.value) || 18,
         ishaAngle: isMaghribPlus ? null : Number(ishaRuleInput.value) || 18,
@@ -258,7 +325,7 @@
         offsets
       });
 
-      locSummary.textContent = currentLabel;
+      locSummary.textContent = `${currentLabel} (${safeLat.toFixed(4)}, ${safeLng.toFixed(4)})`;
       modeSummary.textContent = res.mode;
 
       const list = [
@@ -290,6 +357,20 @@
       render();
     }
 
+    applyBhatkalBtn.addEventListener("click", () => {
+      userDismissedZonePrompt = false;
+      methodSelect.value = "india_bhatkal_fixed_chart";
+      applyMethod();
+    });
+
+    useFormulaBtn.addEventListener("click", () => {
+      userDismissedZonePrompt = true;
+      if (methodSelect.value === "india_bhatkal_fixed_chart") {
+        methodSelect.value = apiConfig.defaultMethodId || "india_hanafi_18";
+      }
+      applyMethod();
+    });
+
     let timer = null;
     placeInput.addEventListener("input", () => {
       clearTimeout(timer);
@@ -315,12 +396,24 @@
             el.addEventListener("click", () => {
               const pick = results[i];
               if (!pick) return;
+              userDismissedZonePrompt = false;
               currentLabel = pick.label;
               placeInput.value = pick.label;
-              latInput.value = pick.lat.toFixed(4);
-              lngInput.value = pick.lng.toFixed(4);
+              latInput.value = Number(pick.lat).toFixed(4);
+              lngInput.value = Number(pick.lng).toFixed(4);
               placeDropdown.style.display = "none";
-              render();
+
+              const zoneInfo = IndiaPrayerAPI.checkBhatkalZone({
+                lat: pick.lat,
+                lng: pick.lng,
+                label: pick.label
+              });
+              if (!zoneInfo.inZone && methodSelect.value === "india_bhatkal_fixed_chart") {
+                methodSelect.value = apiConfig.defaultMethodId || "india_hanafi_18";
+                applyMethod();
+              } else {
+                render();
+              }
             });
           });
         } catch (_) {
@@ -339,7 +432,8 @@
       gpsButton.textContent = "Locating...";
       try {
         const loc = await IndiaPrayerAPI.getDeviceLocation();
-        currentLabel = "Current Device Location";
+        userDismissedZonePrompt = false;
+        currentLabel = "My Location (GPS)";
         latInput.value = loc.lat;
         lngInput.value = loc.lng;
         render();
@@ -349,6 +443,24 @@
         gpsButton.textContent = "Use GPS";
       }
     });
+
+    function onCoordChange() {
+      userDismissedZonePrompt = false;
+      currentLabel = "Custom Coordinates";
+      if (methodSelect.value === "india_bhatkal_fixed_chart") {
+        const info = IndiaPrayerAPI.checkBhatkalZone({
+          lat: Number(latInput.value),
+          lng: Number(lngInput.value),
+          label: currentLabel
+        });
+        if (!info.inZone) {
+          methodSelect.value = apiConfig.defaultMethodId || "india_hanafi_18";
+          applyMethod();
+          return;
+        }
+      }
+      render();
+    }
 
     async function start() {
       dateInput.value = new Date().toISOString().slice(0, 10);
@@ -376,11 +488,15 @@
       apiMeta.textContent = `${info.name} v${info.version} | Source: ${source} | IST (+5:30)`;
 
       methodSelect.addEventListener("change", applyMethod);
-      [latInput, lngInput, dateInput, asrSelect, fajrAngleInput, ishaRuleInput, ...Object.values(offsetFields)]
-        .forEach((el) => el.addEventListener("input", () => {
-          if (el === latInput || el === lngInput) currentLabel = "Custom Coordinates";
-          render();
-        }));
+      [latInput, lngInput].forEach((el) => {
+        el.addEventListener("input", onCoordChange);
+        el.addEventListener("change", onCoordChange);
+      });
+      [dateInput, asrSelect, fajrAngleInput, ishaRuleInput, ...Object.values(offsetFields)]
+        .forEach((el) => {
+          el.addEventListener("input", render);
+          el.addEventListener("change", render);
+        });
     }
 
     start();
