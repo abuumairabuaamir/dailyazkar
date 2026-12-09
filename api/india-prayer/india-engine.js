@@ -1,7 +1,7 @@
 const IndiaPrayerAPI = (() => {
   const CONFIG_URL = "./india-config.json";
-  const CONFIG_CACHE_KEY = "india_prayer_api_config_v32";
-  const CHART_CACHE_KEY = "india_prayer_api_bhatkal_chart_v32";
+  const CONFIG_CACHE_KEY = "india_prayer_api_config_v33";
+  const CHART_CACHE_KEY = "india_prayer_api_bhatkal_chart_v33";
 
   let config = null;
   let bhatkalChart = null;
@@ -53,7 +53,7 @@ const IndiaPrayerAPI = (() => {
       distanceKm: dist !== null ? Number(dist.toFixed(1)) : null,
       radiusKm,
       matchedKeyword,
-      chartAvailable: Boolean(bhatkalChart)
+      chartAvailable: Boolean(window.BHATKAL_SHAFI_DATA || bhatkalChart)
     };
   }
 
@@ -167,24 +167,34 @@ const IndiaPrayerAPI = (() => {
     return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")} ${period}`;
   }
 
-  function normalizeTime(val) {
+  function normalizeTime(val, offsetMins = 0) {
     if (!val || typeof val !== "string") return "--:--";
     const s = val.trim();
-    if (/AM|PM/i.test(s)) return s.toUpperCase();
-    const parts = s.split(":");
+    const parts = s.replace(/\s*(AM|PM)\s*/i, "").split(":");
     if (parts.length >= 2) {
       let h = Number(parts[0]);
       const m = Number(parts[1]);
       if (!Number.isNaN(h) && !Number.isNaN(m)) {
-        const period = h >= 12 ? "PM" : "AM";
-        h = h % 12 || 12;
-        return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")} ${period}`;
+        if (/PM/i.test(s) && h !== 12) h += 12;
+        if (/AM/i.test(s) && h === 12) h = 0;
+        let total = (h * 60 + m + (Number(offsetMins) || 0)) % 1440;
+        if (total < 0) total += 1440;
+        let finalH = Math.floor(total / 60);
+        const finalM = total % 60;
+        const period = finalH >= 12 ? "PM" : "AM";
+        finalH = finalH % 12 || 12;
+        return `${String(finalH).padStart(2, "0")}:${String(finalM).padStart(2, "0")} ${period}`;
       }
     }
     return s;
   }
 
   async function loadBhatkalChart() {
+    if (window.BHATKAL_SHAFI_DATA) {
+      bhatkalChart = window.BHATKAL_SHAFI_DATA;
+      return bhatkalChart;
+    }
+
     const cfg = config?.bhatkalFixedChart;
     if (!cfg || !cfg.enabled) return null;
 
@@ -209,7 +219,29 @@ const IndiaPrayerAPI = (() => {
   }
 
   function findBhatkalRow(date) {
-    if (!bhatkalChart) return null;
+    const sourceChart = window.BHATKAL_SHAFI_DATA || bhatkalChart;
+    if (!sourceChart) return null;
+
+    // 1. Support window.BHATKAL_SHAFI_DATA.months["1"]["1"] = [Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha]
+    if (sourceChart.months) {
+      const m = String(date.getMonth() + 1);
+      const d = date.getDate();
+      const mObj = sourceChart.months[m];
+      if (mObj) {
+        const arr = mObj[String(d)] || ((m === "2" && d === 29) ? mObj["28"] : null);
+        if (Array.isArray(arr) && arr.length >= 6) {
+          return {
+            fajr: arr[0],
+            sunrise: arr[1],
+            dhuhr: arr[2],
+            asr: arr[3],
+            maghrib: arr[4],
+            isha: arr[5]
+          };
+        }
+      }
+    }
+
     const yyyy = String(date.getFullYear());
     const mm = String(date.getMonth() + 1).padStart(2, "0");
     const dd = String(date.getDate()).padStart(2, "0");
@@ -226,22 +258,22 @@ const IndiaPrayerAPI = (() => {
       `${dd}/${mm}`
     ];
 
-    if (!Array.isArray(bhatkalChart)) {
+    if (!Array.isArray(sourceChart)) {
       for (const k of keys) {
-        if (bhatkalChart[k]) return bhatkalChart[k];
+        if (sourceChart[k]) return sourceChart[k];
       }
       for (const container of ["days", "timetable", "dates"]) {
-        if (bhatkalChart[container] && typeof bhatkalChart[container] === "object") {
+        if (sourceChart[container] && typeof sourceChart[container] === "object") {
           for (const k of keys) {
-            if (bhatkalChart[container][k]) return bhatkalChart[container][k];
+            if (sourceChart[container][k]) return sourceChart[container][k];
           }
         }
       }
     }
 
-    if (Array.isArray(bhatkalChart)) {
+    if (Array.isArray(sourceChart)) {
       return (
-        bhatkalChart.find(
+        sourceChart.find(
           (row) =>
             keys.includes(row.date) ||
             keys.includes(row.key) ||
@@ -383,12 +415,12 @@ const IndiaPrayerAPI = (() => {
           country: "IN",
           mode: "fixed_chart",
           times: {
-            fajr: normalizeTime(row.fajr),
-            sunrise: normalizeTime(row.sunrise),
-            dhuhr: normalizeTime(row.dhuhr),
-            asr: normalizeTime(row.asr),
-            maghrib: normalizeTime(row.maghrib),
-            isha: normalizeTime(row.isha)
+            fajr: normalizeTime(row.fajr, offsets.fajr),
+            sunrise: normalizeTime(row.sunrise, offsets.sunrise),
+            dhuhr: normalizeTime(row.dhuhr, offsets.dhuhr),
+            asr: normalizeTime(row.asr, offsets.asr),
+            maghrib: normalizeTime(row.maghrib, offsets.maghrib),
+            isha: normalizeTime(row.isha, offsets.isha)
           }
         };
       }
@@ -448,7 +480,7 @@ const IndiaPrayerAPI = (() => {
           });
         },
         (err) => reject(err),
-        { enableHighAccuracy: true, timeout: 8000 }
+        { enableHighAccuracy: false, timeout: 15000, maximumAge: 60000 }
       );
     });
   }
