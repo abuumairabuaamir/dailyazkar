@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>India Prayer Times Tester</title>
+  <style>
+    * { box-sizing: border-box; font-weight: normal; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f5f7f6;
+      color: #1b2420;
+      margin: 0;
+      padding: 20px;
+    }
+    .box {
+      max-width: 540px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #dfe6e2;
+      border-radius: 12px;
+      padding: 18px;
+    }
+    h1 { font-size: 18px; margin: 0 0 6px; }
+    .meta { font-size: 12px; color: #5a6962; margin-bottom: 16px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    label { display: block; font-size: 12px; color: #47544e; margin-bottom: 4px; }
+    select, input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5d0;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+    }
+    .offsets {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .results {
+      border-top: 1px solid #e6ece9;
+      padding-top: 12px;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 4px;
+      border-bottom: 1px solid #f0f4f2;
+      font-size: 15px;
+    }
+    .row span:last-child { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>India Prayer Times Tester</h1>
+    <div class="meta" id="statusText">Loading config...</div>
+
+    <div class="grid">
+      <div>
+        <label for="citySelect">City (India)</label>
+        <select id="citySelect"></select>
+      </div>
+      <div>
+        <label for="dateInput">Date</label>
+        <input type="date" id="dateInput" />
+      </div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <label for="presetSelect">India Preset</label>
+        <select id="presetSelect"></select>
+      </div>
+      <div>
+        <label for="asrSelect">Asr Juristic</label>
+        <select id="asrSelect">
+          <option value="2">Hanafi (2x Shadow)</option>
+          <option value="1">Standard (1x Shadow)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <label for="fajrAngleInput">Fajr Angle (deg)</label>
+        <input type="number" step="0.5" id="fajrAngleInput" value="18" />
+      </div>
+      <div>
+        <label for="ishaAngleInput">Isha Angle (deg)</label>
+        <input type="number" step="0.5" id="ishaAngleInput" value="18" />
+      </div>
+    </div>
+
+    <label>Minute Offsets (+/- min)</label>
+    <div class="offsets">
+      <div><label for="offFajr">Fajr</label><input type="number" id="offFajr" value="0" /></div>
+      <div><label for="offSunrise">Sunrise</label><input type="number" id="offSunrise" value="0" /></div>
+      <div><label for="offDhuhr">Dhuhr</label><input type="number" id="offDhuhr" value="0" /></div>
+      <div><label for="offAsr">Asr</label><input type="number" id="offAsr" value="0" /></div>
+      <div><label for="offMaghrib">Maghrib</label><input type="number" id="offMaghrib" value="0" /></div>
+      <div><label for="offIsha">Isha</label><input type="number" id="offIsha" value="0" /></div>
+    </div>
+
+    <div class="results" id="resultsBox"></div>
+  </div>
+
+  <script src="./india-engine.js"></script>
+  <script>
+    const FALLBACK = {
+      utcOffset: 5.5,
+      defaultPreset: "india_hanafi",
+      presets: [
+        { id: "india_hanafi", label: "India (Hanafi - 18°)", fajrAngle: 18, ishaAngle: 18, asrFactor: 2, offsets: {} },
+        { id: "india_standard", label: "India (Standard - 18°)", fajrAngle: 18, ishaAngle: 18, asrFactor: 1, offsets: {} },
+        { id: "india_custom", label: "India Custom", fajrAngle: 18, ishaAngle: 18, asrFactor: 2, offsets: {} }
+      ],
+      cities: [
+        { id: "shiroor", name: "Shiroor", state: "Karnataka", lat: 13.8617, lng: 74.6361 },
+        { id: "bhatkal", name: "Bhatkal", state: "Karnataka", lat: 13.9714, lng: 74.5634 },
+        { id: "bakhira", name: "Bakhira", state: "Uttar Pradesh", lat: 26.9794, lng: 83.1467 }
+      ]
+    };
+
+    let currentConfig = FALLBACK;
+
+    const citySelect = document.getElementById("citySelect");
+    const dateInput = document.getElementById("dateInput");
+    const presetSelect = document.getElementById("presetSelect");
+    const asrSelect = document.getElementById("asrSelect");
+    const fajrAngleInput = document.getElementById("fajrAngleInput");
+    const ishaAngleInput = document.getElementById("ishaAngleInput");
+    const statusText = document.getElementById("statusText");
+    const resultsBox = document.getElementById("resultsBox");
+
+    const offsetInputs = {
+      fajr: document.getElementById("offFajr"),
+      sunrise: document.getElementById("offSunrise"),
+      dhuhr: document.getElementById("offDhuhr"),
+      asr: document.getElementById("offAsr"),
+      maghrib: document.getElementById("offMaghrib"),
+      isha: document.getElementById("offIsha")
+    };
+
+    function renderTimes() {
+      const city = currentConfig.cities.find((c) => c.id === citySelect.value) || currentConfig.cities[0];
+      const [y, m, d] = dateInput.value.split("-").map(Number);
+      const selectedDate = new Date(y, (m || 1) - 1, d || 1);
+
+      const offsets = {
+        fajr: Number(offsetInputs.fajr.value) || 0,
+        sunrise: Number(offsetInputs.sunrise.value) || 0,
+        dhuhr: Number(offsetInputs.dhuhr.value) || 0,
+        asr: Number(offsetInputs.asr.value) || 0,
+        maghrib: Number(offsetInputs.maghrib.value) || 0,
+        isha: Number(offsetInputs.isha.value) || 0
+      };
+
+      const times = IndiaPrayerEngine.calculate({
+        date: selectedDate,
+        lat: city.lat,
+        lng: city.lng,
+        utcOffset: currentConfig.utcOffset || 5.5,
+        fajrAngle: Number(fajrAngleInput.value) || 18,
+        ishaAngle: Number(ishaAngleInput.value) || 18,
+        asrFactor: Number(asrSelect.value) || 2,
+        offsets
+      });
+
+      const labels = [
+        ["Fajr", times.fajr],
+        ["Sunrise", times.sunrise],
+        ["Dhuhr", times.dhuhr],
+        ["Asr", times.asr],
+        ["Maghrib", times.maghrib],
+        ["Isha", times.isha]
+      ];
+
+      resultsBox.innerHTML = labels
+        .map(([name, val]) => `<div class="row"><span>${name}</span><span>${val}</span></div>`)
+        .join("");
+    }
+
+    function applyPresetValues() {
+      const preset = currentConfig.presets.find((p) => p.id === presetSelect.value);
+      if (!preset) return;
+      fajrAngleInput.value = preset.fajrAngle ?? 18;
+      ishaAngleInput.value = preset.ishaAngle ?? 18;
+      asrSelect.value = String(preset.asrFactor ?? 2);
+      Object.keys(offsetInputs).forEach((k) => {
+        offsetInputs[k].value = (preset.offsets && preset.offsets[k]) || 0;
+      });
+      renderTimes();
+    }
+
+    async function init() {
+      const today = new Date();
+      dateInput.value = today.toISOString().slice(0, 10);
+
+      const loaded = await IndiaPrayerEngine.loadConfig(FALLBACK);
+      currentConfig = loaded.config;
+      statusText.textContent = `Config loaded from: ${loaded.source} | Timezone: IST (+5:30)`;
+
+      citySelect.innerHTML = currentConfig.cities
+        .map((c) => `<option value="${c.id}">${c.name} (${c.state})</option>`)
+        .join("");
+
+      presetSelect.innerHTML = currentConfig.presets
+        .map((p) => `<option value="${p.id}">${p.label}</option>`)
+        .join("");
+
+      presetSelect.value = currentConfig.defaultPreset || currentConfig.presets[0].id;
+      applyPresetValues();
+
+      [citySelect, dateInput, asrSelect, fajrAngleInput, ishaAngleInput, ...Object.values(offsetInputs)]
+        .forEach((el) => el.addEventListener("input", renderTimes));
+
+      presetSelect.addEventListener("change", applyPresetValues);
+    }
+
+    init();
+  </script>
+</body>
+</html>
