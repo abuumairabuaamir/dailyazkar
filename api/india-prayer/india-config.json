@@ -1,14 +1,14 @@
 {
   "api": {
-    "name": "India Prayer Times API",
-    "id": "india-prayer-api",
-    "version": "2.3.0",
+    "name": "Indian Standard Prayer Times",
+    "id": "indian-standard-prayer-times",
+    "version": "3.2.0",
     "country": "India",
     "countryCode": "IN",
     "timezone": "Asia/Kolkata",
     "utcOffset": 5.5
   },
-  "defaultMethodId": "india_hanafi_18",
+  "defaultMethodId": "indian_standard_18",
   "defaultLocation": {
     "label": "Shiroor, Karnataka",
     "lat": 13.8617,
@@ -25,12 +25,26 @@
     "keywords": ["bhatkal", "shiroor", "byndoor", "kundapura", "murdeshwar", "honnavar", "baindur"],
     "jsonPath": "../../data/bhatkal_shafi.json",
     "jsPath": "../../data/bhatkal_shafi.js",
-    "cacheKey": "india_api_bhatkal_shafi_v23"
+    "cacheKey": "indian_prayer_bhatkal_chart_v32"
   },
+  "regionalOverrides": [
+    {
+      "id": "example_custom_zone",
+      "enabled": false,
+      "label": "Custom City / Region Example",
+      "center": { "lat": 26.8467, "lng": 80.9462 },
+      "radiusKm": 40,
+      "keywords": [],
+      "fajrAngle": 18.0,
+      "ishaAngle": 18.0,
+      "ishaMinutesAfterMaghrib": null,
+      "offsets": { "fajr": 0, "sunrise": 0, "dhuhr": 0, "asr": 0, "maghrib": 0, "isha": 0 }
+    }
+  ],
   "methods": [
     {
-      "id": "india_hanafi_18",
-      "label": "India Hanafi (18°)",
+      "id": "indian_standard_18",
+      "label": "Indian Standard (18°)",
       "mode": "formula",
       "fajrAngle": 18.0,
       "ishaAngle": 18.0,
@@ -39,18 +53,8 @@
       "offsets": { "fajr": 0, "sunrise": 0, "dhuhr": 0, "asr": 0, "maghrib": 0, "isha": 0 }
     },
     {
-      "id": "india_standard_18",
-      "label": "India Standard (18°)",
-      "mode": "formula",
-      "fajrAngle": 18.0,
-      "ishaAngle": 18.0,
-      "ishaMinutesAfterMaghrib": null,
-      "asrFactor": 1,
-      "offsets": { "fajr": 0, "sunrise": 0, "dhuhr": 0, "asr": 0, "maghrib": 0, "isha": 0 }
-    },
-    {
-      "id": "india_hanafi_maghrib_plus",
-      "label": "India Hanafi (18.5° Fajr / +90m Isha)",
+      "id": "indian_extended_18_5",
+      "label": "Indian Extended (18.5° / +90m)",
       "mode": "formula",
       "fajrAngle": 18.5,
       "ishaAngle": null,
@@ -59,30 +63,10 @@
       "offsets": { "fajr": 0, "sunrise": 0, "dhuhr": 0, "asr": 0, "maghrib": 0, "isha": 0 }
     },
     {
-      "id": "india_standard_maghrib_plus",
-      "label": "India Standard (18.5° Fajr / +90m Isha)",
-      "mode": "formula",
-      "fajrAngle": 18.5,
-      "ishaAngle": null,
-      "ishaMinutesAfterMaghrib": 90,
-      "asrFactor": 1,
-      "offsets": { "fajr": 0, "sunrise": 0, "dhuhr": 0, "asr": 0, "maghrib": 0, "isha": 0 }
-    },
-    {
-      "id": "india_bhatkal_fixed_chart",
-      "label": "India — Bhatkal Local Timetable",
+      "id": "indian_bhatkal_fixed",
+      "label": "Bhatkal Local Timetable",
       "mode": "fixed_chart",
       "asrFactor": 1,
-      "offsets": { "fajr": 0, "sunrise": 0, "dhuhr": 0, "asr": 0, "maghrib": 0, "isha": 0 }
-    },
-    {
-      "id": "india_custom",
-      "label": "India Custom",
-      "mode": "formula",
-      "fajrAngle": 18.0,
-      "ishaAngle": 18.0,
-      "ishaMinutesAfterMaghrib": null,
-      "asrFactor": 2,
       "offsets": { "fajr": 0, "sunrise": 0, "dhuhr": 0, "asr": 0, "maghrib": 0, "isha": 0 }
     }
   ]
