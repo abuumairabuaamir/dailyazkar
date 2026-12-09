@@ -1,7 +1,7 @@
 const IndiaPrayerAPI = (() => {
   const CONFIG_URL = "./india-config.json";
-  const CONFIG_CACHE_KEY = "india_prayer_api_config_v22";
-  const CHART_CACHE_KEY = "india_prayer_api_bhatkal_chart_v22";
+  const CONFIG_CACHE_KEY = "india_prayer_api_config_v23";
+  const CHART_CACHE_KEY = "india_prayer_api_bhatkal_chart_v23";
 
   let config = null;
   let bhatkalChart = null;
@@ -18,6 +18,44 @@ const IndiaPrayerAPI = (() => {
     h = h - 24 * Math.floor(h / 24);
     return h < 0 ? h + 24 : h;
   };
+
+  function distanceKm(lat1, lon1, lat2, lon2) {
+    const R = 6371;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(toRad(lat1)) *
+        Math.cos(toRad(lat2)) *
+        Math.sin(dLon / 2) *
+        Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+  }
+
+  function checkBhatkalZone({ lat, lng, label = "" }) {
+    const bCfg = config?.bhatkalFixedChart || {};
+    const center = bCfg.zoneCenter || { lat: 13.9714, lng: 74.5634, label: "Bhatkal, Karnataka" };
+    const radiusKm = Number(bCfg.zoneRadiusKm) || 65;
+    const keywords = Array.isArray(bCfg.keywords)
+      ? bCfg.keywords.map((k) => String(k).toLowerCase())
+      : ["bhatkal", "shiroor", "byndoor", "kundapura", "murdeshwar", "honnavar", "baindur"];
+
+    const hasLatLng = typeof lat === "number" && !Number.isNaN(lat) && typeof lng === "number" && !Number.isNaN(lng);
+    const dist = hasLatLng ? distanceKm(lat, lng, center.lat, center.lng) : null;
+    const labelLower = String(label || "").toLowerCase();
+    const matchedKeyword = keywords.find((kw) => labelLower.includes(kw)) || null;
+
+    const inZone = Boolean((dist !== null && dist <= radiusKm) || matchedKeyword);
+
+    return {
+      inZone,
+      distanceKm: dist !== null ? Number(dist.toFixed(1)) : null,
+      radiusKm,
+      matchedKeyword,
+      chartAvailable: Boolean(bhatkalChart)
+    };
+  }
 
   function julianDate(y, m, d) {
     if (m <= 2) {
@@ -355,6 +393,7 @@ const IndiaPrayerAPI = (() => {
   return {
     init,
     getTimes,
+    checkBhatkalZone,
     searchIndiaLocations,
     getDeviceLocation,
     getConfig: () => config
