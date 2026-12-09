@@ -3,30 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>India Prayer Times API & Tester</title>
+  <title>India Prayer Times API</title>
   <style>
     * { box-sizing: border-box; font-weight: normal; }
     body {
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: #f3f6f4;
-      color: #16201b;
+      background: #f4f6f5;
+      color: #17211c;
       margin: 0;
       padding: 18px;
       line-height: 1.45;
     }
-    .wrap {
+    .card {
       max-width: 600px;
       margin: 0 auto;
       background: #ffffff;
-      border: 1px solid #dce5e0;
+      border: 1px solid #dde5e0;
       border-radius: 14px;
       padding: 20px;
     }
     h1 { font-size: 20px; margin: 0 0 4px; color: #0f3d2e; }
-    .sub { font-size: 12px; color: #5a6962; margin-bottom: 16px; }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
-    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
-    label { display: block; font-size: 12px; color: #46544d; margin-bottom: 4px; }
+    .meta { font-size: 12px; color: #5c6b64; margin-bottom: 16px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    label { display: block; font-size: 12px; color: #47554e; margin-bottom: 4px; }
     input, select, button {
       width: 100%;
       padding: 9px 11px;
@@ -34,101 +34,108 @@
       border-radius: 9px;
       font-size: 14px;
       background: #fff;
-      color: #16201b;
+      color: #17211c;
     }
     button {
-      cursor: pointer;
       background: #0f5132;
-      color: #ffffff;
+      color: #fff;
       border-color: #0f5132;
+      cursor: pointer;
     }
-    button.secondary {
+    button.ghost {
       background: #eef4f1;
       color: #0f3d2e;
       border-color: #c7d3cd;
+      width: auto;
+      padding: 9px 14px;
     }
-    .search-box { position: relative; margin-bottom: 12px; }
-    .search-actions { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
-    .search-actions button { width: auto; padding: 9px 14px; }
-    .results-dropdown {
+    .search-wrap { position: relative; margin-bottom: 12px; }
+    .search-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+    .dropdown {
+      display: none;
       border: 1px solid #c7d3cd;
       border-radius: 9px;
       margin-top: 6px;
       background: #fff;
-      display: none;
-      max-height: 190px;
+      max-height: 200px;
       overflow-y: auto;
     }
-    .drop-item {
+    .drop-row {
       padding: 9px 12px;
-      border-bottom: 1px solid #f0f4f2;
       font-size: 13px;
+      border-bottom: 1px solid #f0f4f2;
       cursor: pointer;
+    }
+    .drop-row:last-child { border-bottom: none; }
+    .drop-row:hover { background: #f2f8f5; }
+    .loc-bar {
+      background: #f2f7f4;
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 13px;
+      color: #0f3d2e;
+      margin-bottom: 12px;
       display: flex;
       justify-content: space-between;
       gap: 10px;
     }
-    .drop-item:last-child { border-bottom: none; }
-    .drop-item:hover { background: #f3f8f5; }
-    .tag { font-size: 11px; color: #5a6962; }
-    .active-loc {
-      font-size: 13px;
-      color: #0f3d2e;
-      background: #f2f7f4;
-      padding: 8px 12px;
-      border-radius: 8px;
-      margin-bottom: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .timings {
-      border-top: 1px solid #e3ebe7;
+    .times {
+      border-top: 1px solid #e4ece7;
       margin-top: 10px;
-      padding-top: 8px;
+      padding-top: 6px;
     }
-    .t-row {
+    .t-item {
       display: flex;
       justify-content: space-between;
       padding: 10px 6px;
       border-bottom: 1px solid #f1f5f3;
       font-size: 16px;
     }
-    .t-row span:last-child {
+    .t-item span:last-child {
       font-variant-numeric: tabular-nums;
       font-size: 17px;
       color: #0f3d2e;
     }
     @media (max-width: 520px) {
-      .row-2 { grid-template-columns: 1fr; }
-      .row-3 { grid-template-columns: 1fr 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .grid-3 { grid-template-columns: 1fr 1fr; }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <h1>India Prayer Times API & Tester</h1>
-    <div class="sub" id="apiStatus">Initializing India Prayer API...</div>
+  <div class="card">
+    <h1>India Prayer Times API</h1>
+    <div class="meta" id="apiMeta">Loading India Prayer Times API...</div>
 
-    <div class="search-box">
-      <label for="locationSearch">Search City / Place in India</label>
-      <div class="search-actions">
-        <input type="text" id="locationSearch" placeholder="Type city name (e.g. Shiroor, Bhatkal, Bakhira, Udupi)..." autocomplete="off" />
-        <button type="button" class="secondary" id="gpsBtn">Use GPS</button>
+    <div class="search-wrap">
+      <label for="placeInput">Search Location in India</label>
+      <div class="search-row">
+        <input type="text" id="placeInput" placeholder="Search any city, town, or place in India..." autocomplete="off" />
+        <button type="button" class="ghost" id="gpsButton">Use GPS</button>
       </div>
-      <div class="results-dropdown" id="searchDropdown"></div>
+      <div class="dropdown" id="placeDropdown"></div>
     </div>
 
-    <div class="active-loc">
-      <span id="currentLocationLabel">Shiroor, Karnataka (13.8617, 74.6361)</span>
-      <span class="tag" id="modeBadge">formula</span>
-    </div>
-
-    <div class="row-2">
+    <div class="grid-2">
       <div>
-        <label for="citySelect">Saved India Cities</label>
-        <select id="citySelect"></select>
+        <label for="latInput">Latitude</label>
+        <input type="number" step="0.0001" id="latInput" value="13.8617" />
+      </div>
+      <div>
+        <label for="lngInput">Longitude</label>
+        <input type="number" step="0.0001" id="lngInput" value="74.6361" />
+      </div>
+    </div>
+
+    <div class="loc-bar">
+      <span id="locSummary">Shiroor, Karnataka</span>
+      <span id="modeSummary">formula</span>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <label for="methodSelect">Calculation Method (India)</label>
+        <select id="methodSelect"></select>
       </div>
       <div>
         <label for="dateInput">Date</label>
@@ -136,121 +143,125 @@
       </div>
     </div>
 
-    <div class="row-2">
+    <div class="grid-3">
       <div>
-        <label for="presetSelect">India Calculation Preset</label>
-        <select id="presetSelect"></select>
-      </div>
-      <div>
-        <label for="asrSelect">Asr Juristic Method</label>
+        <label for="asrSelect">Asr Madhhab</label>
         <select id="asrSelect">
-          <option value="2">Hanafi (2x Shadow)</option>
-          <option value="1">Standard (1x Shadow)</option>
+          <option value="2">Hanafi (2x)</option>
+          <option value="1">Standard (1x)</option>
         </select>
       </div>
-    </div>
-
-    <div class="row-2">
       <div>
-        <label for="fajrAngle">Fajr Angle (deg)</label>
-        <input type="number" step="0.5" id="fajrAngle" value="18" />
+        <label for="fajrAngleInput">Fajr Angle (deg)</label>
+        <input type="number" step="0.5" id="fajrAngleInput" value="18" />
       </div>
       <div>
-        <label for="ishaAngle">Isha Angle (deg)</label>
-        <input type="number" step="0.5" id="ishaAngle" value="18" />
+        <label for="ishaRuleInput">Isha Angle / +Min</label>
+        <input type="number" step="0.5" id="ishaRuleInput" value="18" />
       </div>
     </div>
 
     <label>Minute Offsets (+/- min)</label>
-    <div class="row-3">
-      <div><label for="offFajr">Fajr</label><input type="number" id="offFajr" value="0" /></div>
-      <div><label for="offSunrise">Sunrise</label><input type="number" id="offSunrise" value="0" /></div>
-      <div><label for="offDhuhr">Dhuhr</label><input type="number" id="offDhuhr" value="0" /></div>
-      <div><label for="offAsr">Asr</label><input type="number" id="offAsr" value="0" /></div>
-      <div><label for="offMaghrib">Maghrib</label><input type="number" id="offMaghrib" value="0" /></div>
-      <div><label for="offIsha">Isha</label><input type="number" id="offIsha" value="0" /></div>
+    <div class="grid-3">
+      <div><label for="oFajr">Fajr</label><input type="number" id="oFajr" value="0" /></div>
+      <div><label for="oSunrise">Sunrise</label><input type="number" id="oSunrise" value="0" /></div>
+      <div><label for="oDhuhr">Dhuhr</label><input type="number" id="oDhuhr" value="0" /></div>
+      <div><label for="oAsr">Asr</label><input type="number" id="oAsr" value="0" /></div>
+      <div><label for="oMaghrib">Maghrib</label><input type="number" id="oMaghrib" value="0" /></div>
+      <div><label for="oIsha">Isha</label><input type="number" id="oIsha" value="0" /></div>
     </div>
 
-    <div class="timings" id="timingsList"></div>
+    <div class="times" id="timesBox"></div>
   </div>
 
   <script src="./india-engine.js"></script>
   <script>
     const FALLBACK = {
-      apiName: "abuumair-india-prayer-api",
-      version: "1.1.0",
-      utcOffset: 5.5,
-      defaultCityId: "shiroor",
-      defaultPresetId: "india_hanafi",
-      presets: [
-        { id: "india_hanafi", label: "India (Hanafi - 18°)", mode: "formula", fajrAngle: 18, ishaAngle: 18, asrFactor: 2, offsets: {} },
-        { id: "india_standard", label: "India (Standard - 18°)", mode: "formula", fajrAngle: 18, ishaAngle: 18, asrFactor: 1, offsets: {} },
-        { id: "bhatkal_fixed_chart", label: "Bhatkal Shafi (Nadvi Fixed Chart)", mode: "fixed_chart", chartCityId: "bhatkal", asrFactor: 1, offsets: {} },
-        { id: "india_custom", label: "India Custom (Angles & Offsets)", mode: "formula", fajrAngle: 18, ishaAngle: 18, asrFactor: 2, offsets: {} }
-      ],
-      cities: [
-        { id: "shiroor", name: "Shiroor", state: "Karnataka", lat: 13.8617, lng: 74.6361 },
-        { id: "bhatkal", name: "Bhatkal", state: "Karnataka", lat: 13.9714, lng: 74.5634 },
-        { id: "bakhira", name: "Bakhira", state: "Uttar Pradesh", lat: 26.9794, lng: 83.1467 }
+      api: { name: "India Prayer Times API", id: "india-prayer-api", version: "2.2.0", utcOffset: 5.5 },
+      defaultMethodId: "india_hanafi_18",
+      defaultLocation: { label: "Shiroor, Karnataka", lat: 13.8617, lng: 74.6361 },
+      methods: [
+        { id: "india_hanafi_18", label: "India Hanafi (18°)", mode: "formula", fajrAngle: 18, ishaAngle: 18, ishaMinutesAfterMaghrib: null, asrFactor: 2, offsets: {} },
+        { id: "india_standard_18", label: "India Standard (18°)", mode: "formula", fajrAngle: 18, ishaAngle: 18, ishaMinutesAfterMaghrib: null, asrFactor: 1, offsets: {} },
+        { id: "india_hanafi_maghrib_plus", label: "India Hanafi (18.5° Fajr / +90m Isha)", mode: "formula", fajrAngle: 18.5, ishaAngle: null, ishaMinutesAfterMaghrib: 90, asrFactor: 2, offsets: {} },
+        { id: "india_standard_maghrib_plus", label: "India Standard (18.5° Fajr / +90m Isha)", mode: "formula", fajrAngle: 18.5, ishaAngle: null, ishaMinutesAfterMaghrib: 90, asrFactor: 1, offsets: {} },
+        { id: "india_bhatkal_fixed_chart", label: "India — Bhatkal Local Timetable", mode: "fixed_chart", asrFactor: 1, offsets: {} },
+        { id: "india_custom", label: "India Custom", mode: "formula", fajrAngle: 18, ishaAngle: 18, ishaMinutesAfterMaghrib: null, asrFactor: 2, offsets: {} }
       ]
     };
 
-    let config = FALLBACK;
-    let currentLocation = { label: "Shiroor, Karnataka", lat: 13.8617, lng: 74.6361 };
+    let apiConfig = FALLBACK;
+    let currentLabel = FALLBACK.defaultLocation.label;
 
-    const apiStatus = document.getElementById("apiStatus");
-    const locationSearch = document.getElementById("locationSearch");
-    const searchDropdown = document.getElementById("searchDropdown");
-    const gpsBtn = document.getElementById("gpsBtn");
-    const currentLocationLabel = document.getElementById("currentLocationLabel");
-    const modeBadge = document.getElementById("modeBadge");
-    const citySelect = document.getElementById("citySelect");
+    const apiMeta = document.getElementById("apiMeta");
+    const placeInput = document.getElementById("placeInput");
+    const placeDropdown = document.getElementById("placeDropdown");
+    const gpsButton = document.getElementById("gpsButton");
+    const latInput = document.getElementById("latInput");
+    const lngInput = document.getElementById("lngInput");
+    const locSummary = document.getElementById("locSummary");
+    const modeSummary = document.getElementById("modeSummary");
+    const methodSelect = document.getElementById("methodSelect");
     const dateInput = document.getElementById("dateInput");
-    const presetSelect = document.getElementById("presetSelect");
     const asrSelect = document.getElementById("asrSelect");
-    const fajrAngle = document.getElementById("fajrAngle");
-    const ishaAngle = document.getElementById("ishaAngle");
-    const timingsList = document.getElementById("timingsList");
+    const fajrAngleInput = document.getElementById("fajrAngleInput");
+    const ishaRuleInput = document.getElementById("ishaRuleInput");
+    const timesBox = document.getElementById("timesBox");
 
-    const offsetsEl = {
-      fajr: document.getElementById("offFajr"),
-      sunrise: document.getElementById("offSunrise"),
-      dhuhr: document.getElementById("offDhuhr"),
-      asr: document.getElementById("offAsr"),
-      maghrib: document.getElementById("offMaghrib"),
-      isha: document.getElementById("offIsha")
+    const offsetFields = {
+      fajr: document.getElementById("oFajr"),
+      sunrise: document.getElementById("oSunrise"),
+      dhuhr: document.getElementById("oDhuhr"),
+      asr: document.getElementById("oAsr"),
+      maghrib: document.getElementById("oMaghrib"),
+      isha: document.getElementById("oIsha")
     };
 
-    function updateTimings() {
-      const preset = config.presets.find((p) => p.id === presetSelect.value) || config.presets[0];
-      const [y, m, d] = dateInput.value.split("-").map(Number);
-      const dateObj = new Date(y, (m || 1) - 1, d || 1);
+    function getMethods() {
+      return Array.isArray(apiConfig?.methods) && apiConfig.methods.length
+        ? apiConfig.methods
+        : FALLBACK.methods;
+    }
 
-      const activeOffsets = {
-        fajr: Number(offsetsEl.fajr.value) || 0,
-        sunrise: Number(offsetsEl.sunrise.value) || 0,
-        dhuhr: Number(offsetsEl.dhuhr.value) || 0,
-        asr: Number(offsetsEl.asr.value) || 0,
-        maghrib: Number(offsetsEl.maghrib.value) || 0,
-        isha: Number(offsetsEl.isha.value) || 0
+    function render() {
+      const method = getMethods().find((m) => m.id === methodSelect.value) || getMethods()[0];
+      const [y, m, d] = (dateInput.value || "").split("-").map(Number);
+      const dateObj = y && m && d ? new Date(y, m - 1, d) : new Date();
+
+      const lat = Number(latInput.value);
+      const lng = Number(lngInput.value);
+
+      const isMaghribPlus =
+        method.ishaMinutesAfterMaghrib !== null &&
+        method.ishaMinutesAfterMaghrib !== undefined &&
+        method.id.endsWith("_maghrib_plus");
+
+      const offsets = {
+        fajr: Number(offsetFields.fajr.value) || 0,
+        sunrise: Number(offsetFields.sunrise.value) || 0,
+        dhuhr: Number(offsetFields.dhuhr.value) || 0,
+        asr: Number(offsetFields.asr.value) || 0,
+        maghrib: Number(offsetFields.maghrib.value) || 0,
+        isha: Number(offsetFields.isha.value) || 0
       };
 
       const res = IndiaPrayerAPI.getTimes({
-        mode: preset.mode || "formula",
+        mode: method.mode || "formula",
         date: dateObj,
-        lat: currentLocation.lat,
-        lng: currentLocation.lng,
-        utcOffset: config.utcOffset || 5.5,
-        fajrAngle: Number(fajrAngle.value) || 18,
-        ishaAngle: Number(ishaAngle.value) || 18,
+        lat: Number.isNaN(lat) ? FALLBACK.defaultLocation.lat : lat,
+        lng: Number.isNaN(lng) ? FALLBACK.defaultLocation.lng : lng,
+        utcOffset: apiConfig?.api?.utcOffset || 5.5,
+        fajrAngle: Number(fajrAngleInput.value) || 18,
+        ishaAngle: isMaghribPlus ? null : Number(ishaRuleInput.value) || 18,
+        ishaMinutesAfterMaghrib: isMaghribPlus ? Number(ishaRuleInput.value) || 90 : null,
         asrFactor: Number(asrSelect.value) || 2,
-        offsets: activeOffsets
+        offsets
       });
 
-      modeBadge.textContent = res.sourceMode;
-      currentLocationLabel.textContent = `${currentLocation.label} (${currentLocation.lat.toFixed(4)}, ${currentLocation.lng.toFixed(4)})`;
+      locSummary.textContent = currentLabel;
+      modeSummary.textContent = res.mode;
 
-      const rows = [
+      const list = [
         ["Fajr", res.times.fajr],
         ["Sunrise", res.times.sunrise],
         ["Dhuhr", res.times.dhuhr],
@@ -259,110 +270,120 @@
         ["Isha", res.times.isha]
       ];
 
-      timingsList.innerHTML = rows
-        .map(([label, time]) => `<div class="t-row"><span>${label}</span><span>${time}</span></div>`)
+      timesBox.innerHTML = list
+        .map(([k, v]) => `<div class="t-item"><span>${k}</span><span>${v}</span></div>`)
         .join("");
     }
 
-    function applyPreset() {
-      const preset = config.presets.find((p) => p.id === presetSelect.value);
-      if (!preset) return;
-      fajrAngle.value = preset.fajrAngle ?? 18;
-      ishaAngle.value = preset.ishaAngle ?? 18;
-      asrSelect.value = String(preset.asrFactor ?? 2);
-      Object.keys(offsetsEl).forEach((k) => {
-        offsetsEl[k].value = (preset.offsets && preset.offsets[k]) || 0;
+    function applyMethod() {
+      const method = getMethods().find((m) => m.id === methodSelect.value);
+      if (!method) return;
+      fajrAngleInput.value = method.fajrAngle ?? 18;
+      ishaRuleInput.value =
+        method.ishaMinutesAfterMaghrib !== null && method.ishaMinutesAfterMaghrib !== undefined
+          ? method.ishaMinutesAfterMaghrib
+          : (method.ishaAngle ?? 18);
+      asrSelect.value = String(method.asrFactor ?? 2);
+      Object.keys(offsetFields).forEach((k) => {
+        offsetFields[k].value = (method.offsets && method.offsets[k]) || 0;
       });
-      updateTimings();
+      render();
     }
 
-    let searchTimer = null;
-    locationSearch.addEventListener("input", () => {
-      clearTimeout(searchTimer);
-      searchTimer = setTimeout(async () => {
-        const q = locationSearch.value.trim();
-        const matches = await IndiaPrayerAPI.searchLocations(q);
-        if (!matches.length) {
-          searchDropdown.style.display = "none";
+    let timer = null;
+    placeInput.addEventListener("input", () => {
+      clearTimeout(timer);
+      timer = setTimeout(async () => {
+        const q = placeInput.value.trim();
+        if (q.length < 2) {
+          placeDropdown.style.display = "none";
           return;
         }
-        searchDropdown.innerHTML = matches
-          .map(
-            (m, i) =>
-              `<div class="drop-item" data-idx="${i}"><span>${m.label}</span><span class="tag">${m.source}</span></div>`
-          )
-          .join("");
-        searchDropdown.style.display = "block";
+        try {
+          const results = await IndiaPrayerAPI.searchIndiaLocations(q);
+          if (!results.length) {
+            placeDropdown.innerHTML = `<div class="drop-row">No place found in India</div>`;
+            placeDropdown.style.display = "block";
+            return;
+          }
+          placeDropdown.innerHTML = results
+            .map((r, i) => `<div class="drop-row" data-i="${i}">${r.label}</div>`)
+            .join("");
+          placeDropdown.style.display = "block";
 
-        [...searchDropdown.querySelectorAll(".drop-item")].forEach((el, i) => {
-          el.addEventListener("click", () => {
-            const chosen = matches[i];
-            currentLocation = { label: chosen.label, lat: chosen.lat, lng: chosen.lng };
-            locationSearch.value = chosen.label;
-            searchDropdown.style.display = "none";
-            updateTimings();
+          [...placeDropdown.querySelectorAll(".drop-row")].forEach((el, i) => {
+            el.addEventListener("click", () => {
+              const pick = results[i];
+              if (!pick) return;
+              currentLabel = pick.label;
+              placeInput.value = pick.label;
+              latInput.value = pick.lat.toFixed(4);
+              lngInput.value = pick.lng.toFixed(4);
+              placeDropdown.style.display = "none";
+              render();
+            });
           });
-        });
-      }, 250);
-    });
-
-    gpsBtn.addEventListener("click", async () => {
-      gpsBtn.textContent = "Locating...";
-      try {
-        const coords = await IndiaPrayerAPI.detectDeviceLocation();
-        currentLocation = { label: "Current GPS Location", lat: coords.lat, lng: coords.lng };
-        updateTimings();
-      } catch (_) {
-        alert("GPS location permission unavailable. Please select or search an Indian city.");
-      } finally {
-        gpsBtn.textContent = "Use GPS";
-      }
-    });
-
-    citySelect.addEventListener("change", () => {
-      const c = config.cities.find((item) => item.id === citySelect.value);
-      if (!c) return;
-      currentLocation = { label: `${c.name}, ${c.state}`, lat: c.lat, lng: c.lng };
-      if (c.hasFixedChart && c.id === "bhatkal") {
-        presetSelect.value = "bhatkal_fixed_chart";
-        applyPreset();
-      } else {
-        if (presetSelect.value === "bhatkal_fixed_chart") {
-          presetSelect.value = config.defaultPresetId || "india_hanafi";
-          applyPreset();
-        } else {
-          updateTimings();
+        } catch (_) {
+          placeDropdown.style.display = "none";
         }
+      }, 300);
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".search-wrap")) {
+        placeDropdown.style.display = "none";
       }
     });
 
-    async function boot() {
+    gpsButton.addEventListener("click", async () => {
+      gpsButton.textContent = "Locating...";
+      try {
+        const loc = await IndiaPrayerAPI.getDeviceLocation();
+        currentLabel = "Current Device Location";
+        latInput.value = loc.lat;
+        lngInput.value = loc.lng;
+        render();
+      } catch (_) {
+        alert("Location access not granted. You can search any Indian place or enter Lat/Lng.");
+      } finally {
+        gpsButton.textContent = "Use GPS";
+      }
+    });
+
+    async function start() {
       dateInput.value = new Date().toISOString().slice(0, 10);
-      const loaded = await IndiaPrayerAPI.init(FALLBACK);
-      config = loaded.config;
-      apiStatus.textContent = `${config.apiName} v${config.version} | Source: ${loaded.source} | IST (+5:30)`;
+      let source = "fallback";
+      try {
+        const loaded = await IndiaPrayerAPI.init(FALLBACK);
+        if (loaded?.config) apiConfig = loaded.config;
+        source = loaded?.source || "loaded";
+      } catch (_) {}
 
-      citySelect.innerHTML = config.cities
-        .map((c) => `<option value="${c.id}">${c.name} (${c.state})</option>`)
+      const defLoc = apiConfig.defaultLocation || FALLBACK.defaultLocation;
+      currentLabel = defLoc.label;
+      latInput.value = defLoc.lat;
+      lngInput.value = defLoc.lng;
+
+      const methods = getMethods();
+      methodSelect.innerHTML = methods
+        .map((m) => `<option value="${m.id}">${m.label}</option>`)
         .join("");
 
-      presetSelect.innerHTML = config.presets
-        .map((p) => `<option value="${p.id}">${p.label}</option>`)
-        .join("");
+      methodSelect.value = apiConfig.defaultMethodId || methods[0].id;
+      applyMethod();
 
-      const defCity = config.cities.find((c) => c.id === config.defaultCityId) || config.cities[0];
-      citySelect.value = defCity.id;
-      currentLocation = { label: `${defCity.name}, ${defCity.state}`, lat: defCity.lat, lng: defCity.lng };
+      const info = apiConfig.api || FALLBACK.api;
+      apiMeta.textContent = `${info.name} v${info.version} | Source: ${source} | IST (+5:30)`;
 
-      presetSelect.value = config.defaultPresetId || config.presets[0].id;
-      applyPreset();
-
-      presetSelect.addEventListener("change", applyPreset);
-      [dateInput, asrSelect, fajrAngle, ishaAngle, ...Object.values(offsetsEl)]
-        .forEach((el) => el.addEventListener("input", updateTimings));
+      methodSelect.addEventListener("change", applyMethod);
+      [latInput, lngInput, dateInput, asrSelect, fajrAngleInput, ishaRuleInput, ...Object.values(offsetFields)]
+        .forEach((el) => el.addEventListener("input", () => {
+          if (el === latInput || el === lngInput) currentLabel = "Custom Coordinates";
+          render();
+        }));
     }
 
-    boot();
+    start();
   </script>
 </body>
 </html>
