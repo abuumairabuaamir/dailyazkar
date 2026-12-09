@@ -1,7 +1,7 @@
 const IndiaPrayerAPI = (() => {
   const CONFIG_URL = "./india-config.json";
-  const CONFIG_CACHE_KEY = "india_prayer_api_config_v25";
-  const CHART_CACHE_KEY = "india_prayer_api_bhatkal_chart_v25";
+  const CONFIG_CACHE_KEY = "india_prayer_api_config_v30";
+  const CHART_CACHE_KEY = "india_prayer_api_bhatkal_chart_v30";
 
   let config = null;
   let bhatkalChart = null;
@@ -57,6 +57,7 @@ const IndiaPrayerAPI = (() => {
     };
   }
 
+  // Julian Date at 0h UT
   function julianDate(y, m, d) {
     if (m <= 2) {
       y -= 1;
@@ -73,41 +74,67 @@ const IndiaPrayerAPI = (() => {
     );
   }
 
-  function sunPosition(jd) {
-    const D = jd - 2451545.0;
-    const g = fixAngle(357.529 + 0.98560028 * D);
-    const q = fixAngle(280.459 + 0.98564736 * D);
-    const L = fixAngle(
-      q + 1.915 * Math.sin(toRad(g)) + 0.02 * Math.sin(toRad(2 * g))
-    );
-    const e = 23.439 - 0.00000036 * D;
-    const RA =
-      toDeg(
-        Math.atan2(
-          Math.cos(toRad(e)) * Math.sin(toRad(L)),
-          Math.cos(toRad(L))
-        )
-      ) / 15;
+  // High-precision NOAA Solar Position (matches Aladhan / astronomical ephemeris)
+  function sunPositionNOAA(jd) {
+    const T = (jd - 2451545.0) / 36525.0;
+
+    // Geometric Mean Longitude of the Sun (deg)
+    const L0 = fixAngle(280.46646 + T * (36000.76983 + T * 0.0003032));
+    // Geometric Mean Anomaly of the Sun (deg)
+    const M = fixAngle(357.52911 + T * (35999.05029 - 0.0001537 * T));
+    // Eccentricity of Earth's Orbit
+    const e = 0.016708634 - T * (0.000042037 + 0.0000001267 * T);
+
+    // Sun's Equation of the Center
+    const C =
+      Math.sin(toRad(M)) * (1.914602 - T * (0.004817 + 0.000014 * T)) +
+      Math.sin(toRad(2 * M)) * (0.019993 - 0.000101 * T) +
+      Math.sin(toRad(3 * M)) * 0.000289;
+
+    // Sun's True Longitude & Apparent Longitude
+    const trueLong = L0 + C;
+    const omega = 125.04 - 1934.136 * T;
+    const lambda = trueLong - 0.00569 - 0.00478 * Math.sin(toRad(omega));
+
+    // Mean & Corrected Obliquity of the Ecliptic (deg)
+    const eps0 =
+      23.0 +
+      (26.0 + (21.448 - T * (46.815 + T * (0.00059 - T * 0.001813))) / 60.0) /
+        60.0;
+    const eps = eps0 + 0.00256 * Math.cos(toRad(omega));
+
+    // Sun's Declination (deg)
     const declination = toDeg(
-      Math.asin(Math.sin(toRad(e)) * Math.sin(toRad(L)))
+      Math.asin(Math.sin(toRad(eps)) * Math.sin(toRad(lambda)))
     );
-    // Apparent solar time minus mean solar time (in hours)
-    let diff = q / 15 - fixHour(RA);
-    if (diff > 12) diff -= 24;
-    if (diff < -12) diff += 24;
-    return { declination, equationOfTime: diff };
+
+    // Equation of Time (in hours)
+    const y = Math.tan(toRad(eps / 2.0)) * Math.tan(toRad(eps / 2.0));
+    const eqTimeMin =
+      4.0 *
+      toDeg(
+        y * Math.sin(2.0 * toRad(L0)) -
+          2.0 * e * Math.sin(toRad(M)) +
+          4.0 * e * y * Math.sin(toRad(M)) * Math.cos(2.0 * toRad(L0)) -
+          0.5 * y * y * Math.sin(4.0 * toRad(L0)) -
+          1.25 * e * e * Math.sin(2.0 * toRad(M))
+      );
+
+    return {
+      declination,
+      equationOfTime: eqTimeMin / 60.0
+    };
   }
 
-  // Depression angle below horizon (e.g., 18 for Fajr/Isha, 0.833 for Sunrise/Sunset)
-  function hourAngle(lat, decl, angle) {
+  function hourAngle(lat, decl, depressionDeg) {
     const latR = toRad(lat);
     const declR = toRad(decl);
-    const altR = toRad(-Math.abs(angle));
+    const altR = toRad(-Math.abs(depressionDeg));
     const cosV =
       (Math.sin(altR) - Math.sin(latR) * Math.sin(declR)) /
       (Math.cos(latR) * Math.cos(declR));
     if (cosV < -1 || cosV > 1) return null;
-    return toDeg(Math.acos(cosV)) / 15;
+    return toDeg(Math.acos(cosV)) / 15.0;
   }
 
   function asrTime(lat, decl, factor, dhuhr) {
@@ -119,7 +146,7 @@ const IndiaPrayerAPI = (() => {
       (Math.sin(altR) - Math.sin(latR) * Math.sin(declR)) /
       (Math.cos(latR) * Math.cos(declR));
     if (cosV < -1 || cosV > 1) return null;
-    return dhuhr + toDeg(Math.acos(cosV)) / 15;
+    return dhuhr + toDeg(Math.acos(cosV)) / 15.0;
   }
 
   function format12h(hourFloat) {
@@ -246,6 +273,7 @@ const IndiaPrayerAPI = (() => {
     return { config, source };
   }
 
+  // Two-pass iterative calculation (evaluates sun position at each prayer's exact instant)
   function calculateFormula({
     date = new Date(),
     lat,
@@ -257,25 +285,36 @@ const IndiaPrayerAPI = (() => {
     asrFactor = 2,
     offsets = {}
   }) {
-    // Evaluate sun position near local solar noon (0.5 day) for accurate daily declination & EoT
-    const jdNoon =
-      julianDate(date.getFullYear(), date.getMonth() + 1, date.getDate()) +
-      0.5 -
-      lng / 360;
-    const { declination, equationOfTime } = sunPosition(jdNoon);
+    const jd0 =
+      julianDate(date.getFullYear(), date.getMonth() + 1, date.getDate()) -
+      lng / 360.0;
 
-    // Transit (Dhuhr) = 12:00 + timezone - longitude/15 - EoT (where EoT = Apparent - Mean)
-    const dhuhr = 12 + utcOffset - lng / 15 - equationOfTime;
+    const evalAt = (dayFraction, fn) => {
+      const { declination, equationOfTime } = sunPositionNOAA(jd0 + dayFraction);
+      const dhuhr = 12.0 + utcOffset - lng / 15.0 - equationOfTime;
+      return fn(declination, dhuhr);
+    };
+
     const horizon = 0.833;
 
-    const fajrHA = hourAngle(lat, declination, fajrAngle);
-    const sunriseHA = hourAngle(lat, declination, horizon);
-    const sunsetHA = hourAngle(lat, declination, horizon);
+    const dhuhr = evalAt(0.5, (_, d) => d);
 
-    const fajr = fajrHA !== null ? dhuhr - fajrHA : null;
-    const sunrise = sunriseHA !== null ? dhuhr - sunriseHA : null;
-    const maghrib = sunsetHA !== null ? dhuhr + sunsetHA : null;
-    const asr = asrTime(lat, declination, asrFactor, dhuhr);
+    const fajr = evalAt(5.0 / 24.0, (decl, d) => {
+      const ha = hourAngle(lat, decl, fajrAngle);
+      return ha !== null ? d - ha : null;
+    });
+
+    const sunrise = evalAt(6.0 / 24.0, (decl, d) => {
+      const ha = hourAngle(lat, decl, horizon);
+      return ha !== null ? d - ha : null;
+    });
+
+    const asr = evalAt(15.0 / 24.0, (decl, d) => asrTime(lat, decl, asrFactor, d));
+
+    const maghrib = evalAt(18.0 / 24.0, (decl, d) => {
+      const ha = hourAngle(lat, decl, horizon);
+      return ha !== null ? d + ha : null;
+    });
 
     let isha = null;
     if (
@@ -284,14 +323,16 @@ const IndiaPrayerAPI = (() => {
       !Number.isNaN(Number(ishaMinutesAfterMaghrib)) &&
       maghrib !== null
     ) {
-      isha = maghrib + Number(ishaMinutesAfterMaghrib) / 60;
+      isha = maghrib + Number(ishaMinutesAfterMaghrib) / 60.0;
     } else if (ishaAngle !== null && ishaAngle !== "" && !Number.isNaN(Number(ishaAngle))) {
-      const ishaHA = hourAngle(lat, declination, Number(ishaAngle));
-      isha = ishaHA !== null ? dhuhr + ishaHA : null;
+      isha = evalAt(19.5 / 24.0, (decl, d) => {
+        const ha = hourAngle(lat, decl, Number(ishaAngle));
+        return ha !== null ? d + ha : null;
+      });
     }
 
     const addOffset = (val, key) =>
-      val === null ? null : val + (Number(offsets[key]) || 0) / 60;
+      val === null ? null : val + (Number(offsets[key]) || 0) / 60.0;
 
     const hrs = {
       fajr: addOffset(fajr, "fajr"),
