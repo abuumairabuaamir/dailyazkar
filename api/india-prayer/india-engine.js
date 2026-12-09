@@ -1,7 +1,7 @@
 const IndiaPrayerAPI = (() => {
   const CONFIG_URL = "./india-config.json";
-  const CONFIG_CACHE_KEY = "india_prayer_api_config_v23";
-  const CHART_CACHE_KEY = "india_prayer_api_bhatkal_chart_v23";
+  const CONFIG_CACHE_KEY = "india_prayer_api_config_v24";
+  const CHART_CACHE_KEY = "india_prayer_api_bhatkal_chart_v24";
 
   let config = null;
   let bhatkalChart = null;
@@ -95,12 +95,13 @@ const IndiaPrayerAPI = (() => {
     return { declination, equationOfTime };
   }
 
+  // Depression angle below horizon (e.g., 18 for Fajr/Isha, 0.833 for Sunrise/Sunset)
   function hourAngle(lat, decl, angle) {
     const latR = toRad(lat);
     const declR = toRad(decl);
-    const angR = toRad(angle);
+    const altR = toRad(-Math.abs(angle));
     const cosV =
-      (-Math.sin(angR) - Math.sin(latR) * Math.sin(declR)) /
+      (Math.sin(altR) - Math.sin(latR) * Math.sin(declR)) /
       (Math.cos(latR) * Math.cos(declR));
     if (cosV < -1 || cosV > 1) return null;
     return toDeg(Math.acos(cosV)) / 15;
@@ -323,7 +324,7 @@ const IndiaPrayerAPI = (() => {
       const row = findBhatkalRow(date);
       if (row) {
         return {
-          api: "india-prayer-api",
+          api: "indian-standard-prayer-times",
           country: "IN",
           mode: "fixed_chart",
           times: {
@@ -339,7 +340,7 @@ const IndiaPrayerAPI = (() => {
     }
 
     return {
-      api: "india-prayer-api",
+      api: "indian-standard-prayer-times",
       country: "IN",
       mode: "formula",
       times: calculateFormula({
