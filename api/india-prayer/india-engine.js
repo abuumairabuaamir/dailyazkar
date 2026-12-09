@@ -1,7 +1,7 @@
 const IndiaPrayerAPI = (() => {
   const CONFIG_URL = "./india-config.json";
-  const CONFIG_CACHE_KEY = "india_prayer_api_config_v30";
-  const CHART_CACHE_KEY = "india_prayer_api_bhatkal_chart_v30";
+  const CONFIG_CACHE_KEY = "india_prayer_api_config_v32";
+  const CHART_CACHE_KEY = "india_prayer_api_bhatkal_chart_v32";
 
   let config = null;
   let bhatkalChart = null;
@@ -57,7 +57,25 @@ const IndiaPrayerAPI = (() => {
     };
   }
 
-  // Julian Date at 0h UT
+  function findRegionalOverride({ lat, lng, label = "" }) {
+    const list = Array.isArray(config?.regionalOverrides) ? config.regionalOverrides : [];
+    const hasLatLng = typeof lat === "number" && !Number.isNaN(lat) && typeof lng === "number" && !Number.isNaN(lng);
+    const labelLower = String(label || "").toLowerCase();
+
+    for (const item of list) {
+      if (!item || !item.enabled) continue;
+      const kws = Array.isArray(item.keywords) ? item.keywords.map((k) => String(k).toLowerCase()) : [];
+      const kwMatch = kws.some((kw) => kw && labelLower.includes(kw));
+      let distMatch = false;
+      if (hasLatLng && item.center && typeof item.center.lat === "number" && typeof item.center.lng === "number") {
+        const d = distanceKm(lat, lng, item.center.lat, item.center.lng);
+        distMatch = d <= (Number(item.radiusKm) || 40);
+      }
+      if (kwMatch || distMatch) return item;
+    }
+    return null;
+  }
+
   function julianDate(y, m, d) {
     if (m <= 2) {
       y -= 1;
@@ -74,41 +92,31 @@ const IndiaPrayerAPI = (() => {
     );
   }
 
-  // High-precision NOAA Solar Position (matches Aladhan / astronomical ephemeris)
   function sunPositionNOAA(jd) {
     const T = (jd - 2451545.0) / 36525.0;
-
-    // Geometric Mean Longitude of the Sun (deg)
     const L0 = fixAngle(280.46646 + T * (36000.76983 + T * 0.0003032));
-    // Geometric Mean Anomaly of the Sun (deg)
     const M = fixAngle(357.52911 + T * (35999.05029 - 0.0001537 * T));
-    // Eccentricity of Earth's Orbit
     const e = 0.016708634 - T * (0.000042037 + 0.0000001267 * T);
 
-    // Sun's Equation of the Center
     const C =
       Math.sin(toRad(M)) * (1.914602 - T * (0.004817 + 0.000014 * T)) +
       Math.sin(toRad(2 * M)) * (0.019993 - 0.000101 * T) +
       Math.sin(toRad(3 * M)) * 0.000289;
 
-    // Sun's True Longitude & Apparent Longitude
     const trueLong = L0 + C;
     const omega = 125.04 - 1934.136 * T;
     const lambda = trueLong - 0.00569 - 0.00478 * Math.sin(toRad(omega));
 
-    // Mean & Corrected Obliquity of the Ecliptic (deg)
     const eps0 =
       23.0 +
       (26.0 + (21.448 - T * (46.815 + T * (0.00059 - T * 0.001813))) / 60.0) /
         60.0;
     const eps = eps0 + 0.00256 * Math.cos(toRad(omega));
 
-    // Sun's Declination (deg)
     const declination = toDeg(
       Math.asin(Math.sin(toRad(eps)) * Math.sin(toRad(lambda)))
     );
 
-    // Equation of Time (in hours)
     const y = Math.tan(toRad(eps / 2.0)) * Math.tan(toRad(eps / 2.0));
     const eqTimeMin =
       4.0 *
@@ -273,7 +281,6 @@ const IndiaPrayerAPI = (() => {
     return { config, source };
   }
 
-  // Two-pass iterative calculation (evaluates sun position at each prayer's exact instant)
   function calculateFormula({
     date = new Date(),
     lat,
@@ -296,7 +303,6 @@ const IndiaPrayerAPI = (() => {
     };
 
     const horizon = 0.833;
-
     const dhuhr = evalAt(0.5, (_, d) => d);
 
     const fajr = evalAt(5.0 / 24.0, (decl, d) => {
@@ -359,12 +365,14 @@ const IndiaPrayerAPI = (() => {
       date = new Date(),
       lat,
       lng,
+      label = "",
       utcOffset = 5.5,
       fajrAngle = 18.0,
       ishaAngle = 18.0,
       ishaMinutesAfterMaghrib = null,
       asrFactor = 2,
-      offsets = {}
+      offsets = {},
+      useRegionalOverride = true
     } = params;
 
     if (mode === "fixed_chart") {
@@ -386,20 +394,27 @@ const IndiaPrayerAPI = (() => {
       }
     }
 
+    const override = useRegionalOverride ? findRegionalOverride({ lat, lng, label }) : null;
+    const effFajrAngle = override?.fajrAngle ?? fajrAngle;
+    const effIshaAngle = override ? (override.ishaAngle ?? null) : ishaAngle;
+    const effIshaPlus = override ? (override.ishaMinutesAfterMaghrib ?? null) : ishaMinutesAfterMaghrib;
+    const mergedOffsets = Object.assign({}, override?.offsets || {}, offsets || {});
+
     return {
       api: "indian-standard-prayer-times",
       country: "IN",
       mode: "formula",
+      appliedOverride: override ? override.id : null,
       times: calculateFormula({
         date,
         lat,
         lng,
         utcOffset,
-        fajrAngle,
-        ishaAngle,
-        ishaMinutesAfterMaghrib,
+        fajrAngle: effFajrAngle,
+        ishaAngle: effIshaAngle,
+        ishaMinutesAfterMaghrib: effIshaPlus,
         asrFactor,
-        offsets
+        offsets: mergedOffsets
       })
     };
   }
@@ -442,6 +457,7 @@ const IndiaPrayerAPI = (() => {
     init,
     getTimes,
     checkBhatkalZone,
+    findRegionalOverride,
     searchIndiaLocations,
     getDeviceLocation,
     getConfig: () => config
