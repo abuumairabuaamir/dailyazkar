@@ -1,65 +1,71 @@
 {
+  "apiName": "abuumair-india-prayer-api",
+  "version": "1.1.0",
   "region": "India",
   "countryCode": "IN",
   "timezone": "Asia/Kolkata",
   "utcOffset": 5.5,
-  "defaultPreset": "india_hanafi",
+  "defaultCityId": "shiroor",
+  "defaultPresetId": "india_hanafi",
+  "bhatkalChart": {
+    "enabled": true,
+    "cityId": "bhatkal",
+    "jsonPath": "../../data/bhatkal_shafi.json",
+    "jsPath": "../../data/bhatkal_shafi.js",
+    "cacheKey": "bhatkal_shafi_chart_v1"
+  },
   "presets": [
     {
       "id": "india_hanafi",
       "label": "India (Hanafi - 18°)",
+      "mode": "formula",
       "fajrAngle": 18.0,
       "ishaAngle": 18.0,
       "ishaMinutesAfterMaghrib": null,
       "asrFactor": 2,
-      "offsets": {
-        "fajr": 0,
-        "sunrise": 0,
-        "dhuhr": 0,
-        "asr": 0,
-        "maghrib": 0,
-        "isha": 0
-      }
+      "offsets": { "fajr": 0, "sunrise": 0, "dhuhr": 0, "asr": 0, "maghrib": 0, "isha": 0 }
     },
     {
       "id": "india_standard",
       "label": "India (Standard - 18°)",
+      "mode": "formula",
       "fajrAngle": 18.0,
       "ishaAngle": 18.0,
       "ishaMinutesAfterMaghrib": null,
       "asrFactor": 1,
-      "offsets": {
-        "fajr": 0,
-        "sunrise": 0,
-        "dhuhr": 0,
-        "asr": 0,
-        "maghrib": 0,
-        "isha": 0
-      }
+      "offsets": { "fajr": 0, "sunrise": 0, "dhuhr": 0, "asr": 0, "maghrib": 0, "isha": 0 }
+    },
+    {
+      "id": "bhatkal_fixed_chart",
+      "label": "Bhatkal Shafi (Nadvi Fixed Chart)",
+      "mode": "fixed_chart",
+      "chartCityId": "bhatkal",
+      "asrFactor": 1,
+      "offsets": { "fajr": 0, "sunrise": 0, "dhuhr": 0, "asr": 0, "maghrib": 0, "isha": 0 }
     },
     {
       "id": "india_custom",
       "label": "India Custom (Angles & Offsets)",
+      "mode": "formula",
       "fajrAngle": 18.0,
       "ishaAngle": 18.0,
       "ishaMinutesAfterMaghrib": null,
       "asrFactor": 2,
-      "offsets": {
-        "fajr": 0,
-        "sunrise": 0,
-        "dhuhr": 0,
-        "asr": 0,
-        "maghrib": 0,
-        "isha": 0
-      }
+      "offsets": { "fajr": 0, "sunrise": 0, "dhuhr": 0, "asr": 0, "maghrib": 0, "isha": 0 }
     }
   ],
   "cities": [
-    { "id": "shiroor", "name": "Shiroor", "state": "Karnataka", "lat": 13.8617, "lng": 74.6361 },
-    { "id": "bhatkal", "name": "Bhatkal", "state": "Karnataka", "lat": 13.9714, "lng": 74.5634 },
-    { "id": "kundapura", "name": "Kundapura", "state": "Karnataka", "lat": 13.6219, "lng": 74.6914 },
-    { "id": "mangaluru", "name": "Mangaluru", "state": "Karnataka", "lat": 12.9141, "lng": 74.8560 },
-    { "id": "bakhira", "name": "Bakhira", "state": "Uttar Pradesh", "lat": 26.9794, "lng": 83.1467 },
-    { "id": "new_delhi", "name": "New Delhi", "state": "Delhi", "lat": 28.6139, "lng": 77.2090 }
+    { "id": "shiroor", "name": "Shiroor", "state": "Karnataka", "lat": 13.8617, "lng": 74.6361, "hasFixedChart": false },
+    { "id": "bhatkal", "name": "Bhatkal", "state": "Karnataka", "lat": 13.9714, "lng": 74.5634, "hasFixedChart": true },
+    { "id": "kundapura", "name": "Kundapura", "state": "Karnataka", "lat": 13.6219, "lng": 74.6914, "hasFixedChart": false },
+    { "id": "udupi", "name": "Udupi", "state": "Karnataka", "lat": 13.3409, "lng": 74.7421, "hasFixedChart": false },
+    { "id": "mangaluru", "name": "Mangaluru", "state": "Karnataka", "lat": 12.9141, "lng": 74.8560, "hasFixedChart": false },
+    { "id": "chikkamagaluru", "name": "Chikkamagaluru", "state": "Karnataka", "lat": 13.3161, "lng": 75.7720, "hasFixedChart": false },
+    { "id": "bakhira", "name": "Bakhira", "state": "Uttar Pradesh", "lat": 26.9794, "lng": 83.1467, "hasFixedChart": false },
+    { "id": "lucknow", "name": "Lucknow", "state": "Uttar Pradesh", "lat": 26.8467, "lng": 80.9462, "hasFixedChart": false },
+    { "id": "new_delhi", "name": "New Delhi", "state": "Delhi", "lat": 28.6139, "lng": 77.2090, "hasFixedChart": false },
+    { "id": "mumbai", "name": "Mumbai", "state": "Maharashtra", "lat": 19.0760, "lng": 72.8777, "hasFixedChart": false },
+    { "id": "hyderabad", "name": "Hyderabad", "state": "Telangana", "lat": 17.3850, "lng": 78.4867, "hasFixedChart": false },
+    { "id": "bengaluru", "name": "Bengaluru", "state": "Karnataka", "lat": 12.9716, "lng": 77.5946, "hasFixedChart": false }
   ]
 }
