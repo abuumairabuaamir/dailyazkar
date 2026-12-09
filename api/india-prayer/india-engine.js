@@ -1,6 +1,10 @@
-const IndiaPrayerEngine = (() => {
-  const CONFIG_FILE = "./india-config.json";
-  const CACHE_KEY = "india_prayer_config_cache_v1";
+const IndiaPrayerAPI = (() => {
+  const CONFIG_URL = "./india-config.json";
+  const CONFIG_CACHE_KEY = "abuumair_india_api_config_v11";
+  const CHART_CACHE_KEY = "abuumair_bhatkal_shafi_chart_v11";
+
+  let activeConfig = null;
+  let bhatkalChartData = null;
 
   const toRad = (deg) => (deg * Math.PI) / 180;
   const toDeg = (rad) => (rad * 180) / Math.PI;
@@ -86,26 +90,117 @@ const IndiaPrayerEngine = (() => {
     return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")} ${period}`;
   }
 
-  async function loadConfig(fallbackConfig) {
+  function normalizeTimeString(val) {
+    if (!val || typeof val !== "string") return "--:--";
+    const trimmed = val.trim();
+    if (/AM|PM/i.test(trimmed)) return trimmed.toUpperCase();
+    const parts = trimmed.split(":");
+    if (parts.length >= 2) {
+      let h = Number(parts[0]);
+      const m = Number(parts[1]);
+      if (!Number.isNaN(h) && !Number.isNaN(m)) {
+        const period = h >= 12 ? "PM" : "AM";
+        h = h % 12 || 12;
+        return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")} ${period}`;
+      }
+    }
+    return trimmed;
+  }
+
+  async function init(fallbackConfig) {
+    let cachedConfig = null;
+    try {
+      const raw = localStorage.getItem(CONFIG_CACHE_KEY);
+      if (raw) cachedConfig = JSON.parse(raw);
+    } catch (_) {}
+
+    let source = "fallback";
+    try {
+      const res = await fetch(`${CONFIG_URL}?v=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) throw new Error("Config fetch failed");
+      activeConfig = await res.json();
+      localStorage.setItem(CONFIG_CACHE_KEY, JSON.stringify(activeConfig));
+      source = "network";
+    } catch (_) {
+      activeConfig = cachedConfig || fallbackConfig;
+      source = cachedConfig ? "cache" : "fallback";
+    }
+
+    await loadBhatkalChart();
+    return { config: activeConfig, source };
+  }
+
+  async function loadBhatkalChart() {
+    const chartCfg = activeConfig?.bhatkalChart;
+    if (!chartCfg || !chartCfg.enabled) return null;
+
     let cached = null;
     try {
-      const raw = localStorage.getItem(CACHE_KEY);
+      const raw = localStorage.getItem(CHART_CACHE_KEY);
       if (raw) cached = JSON.parse(raw);
     } catch (_) {}
 
     try {
-      const res = await fetch(`${CONFIG_FILE}?v=${Date.now()}`, { cache: "no-store" });
-      if (!res.ok) throw new Error("Config fetch failed");
-      const data = await res.json();
-      localStorage.setItem(CACHE_KEY, JSON.stringify(data));
-      return { config: data, source: "network" };
+      const res = await fetch(`${chartCfg.jsonPath}?v=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) throw new Error("Chart fetch failed");
+      bhatkalChartData = await res.json();
+      localStorage.setItem(CHART_CACHE_KEY, JSON.stringify(bhatkalChartData));
+      return bhatkalChartData;
     } catch (_) {
-      if (cached) return { config: cached, source: "cache" };
-      return { config: fallbackConfig, source: "fallback" };
+      bhatkalChartData = cached;
+      return bhatkalChartData;
     }
   }
 
-  function calculate({
+  function findBhatkalEntry(date) {
+    if (!bhatkalChartData) return null;
+    const yyyy = String(date.getFullYear());
+    const mm = String(date.getMonth() + 1).padStart(2, "0");
+    const dd = String(date.getDate()).padStart(2, "0");
+    const m = String(date.getMonth() + 1);
+    const d = String(date.getDate());
+
+    const keys = [
+      `${yyyy}-${mm}-${dd}`,
+      `${mm}-${dd}`,
+      `${dd}-${mm}`,
+      `${m}-${d}`,
+      `${d}-${m}`,
+      `${mm}/${dd}`,
+      `${dd}/${mm}`
+    ];
+
+    if (!Array.isArray(bhatkalChartData)) {
+      for (const k of keys) {
+        if (bhatkalChartData[k]) return bhatkalChartData[k];
+      }
+      if (bhatkalChartData.days && typeof bhatkalChartData.days === "object") {
+        for (const k of keys) {
+          if (bhatkalChartData.days[k]) return bhatkalChartData.days[k];
+        }
+      }
+      if (bhatkalChartData.timetable && typeof bhatkalChartData.timetable === "object") {
+        for (const k of keys) {
+          if (bhatkalChartData.timetable[k]) return bhatkalChartData.timetable[k];
+        }
+      }
+    }
+
+    if (Array.isArray(bhatkalChartData)) {
+      return (
+        bhatkalChartData.find(
+          (row) =>
+            keys.includes(row.date) ||
+            keys.includes(row.key) ||
+            (Number(row.month) === date.getMonth() + 1 && Number(row.day) === date.getDate())
+        ) || null
+      );
+    }
+
+    return null;
+  }
+
+  function calculateFormula({
     date = new Date(),
     lat,
     lng,
@@ -141,27 +236,152 @@ const IndiaPrayerEngine = (() => {
       isha = ishaHA !== null ? dhuhr + ishaHA : null;
     }
 
-    const applyOffset = (val, key) =>
+    const withOffset = (val, key) =>
       val === null ? null : val + (Number(offsets[key]) || 0) / 60;
 
-    const adjusted = {
-      fajr: applyOffset(fajr, "fajr"),
-      sunrise: applyOffset(sunrise, "sunrise"),
-      dhuhr: applyOffset(dhuhr, "dhuhr"),
-      asr: applyOffset(asr, "asr"),
-      maghrib: applyOffset(maghrib, "maghrib"),
-      isha: applyOffset(isha, "isha")
+    const finalHours = {
+      fajr: withOffset(fajr, "fajr"),
+      sunrise: withOffset(sunrise, "sunrise"),
+      dhuhr: withOffset(dhuhr, "dhuhr"),
+      asr: withOffset(asr, "asr"),
+      maghrib: withOffset(maghrib, "maghrib"),
+      isha: withOffset(isha, "isha")
     };
 
     return {
-      fajr: format12h(adjusted.fajr),
-      sunrise: format12h(adjusted.sunrise),
-      dhuhr: format12h(adjusted.dhuhr),
-      asr: format12h(adjusted.asr),
-      maghrib: format12h(adjusted.maghrib),
-      isha: format12h(adjusted.isha)
+      fajr: format12h(finalHours.fajr),
+      sunrise: format12h(finalHours.sunrise),
+      dhuhr: format12h(finalHours.dhuhr),
+      asr: format12h(finalHours.asr),
+      maghrib: format12h(finalHours.maghrib),
+      isha: format12h(finalHours.isha)
     };
   }
 
-  return { loadConfig, calculate };
+  function getTimes(options = {}) {
+    const {
+      mode = "formula",
+      date = new Date(),
+      lat,
+      lng,
+      utcOffset = 5.5,
+      fajrAngle = 18,
+      ishaAngle = 18,
+      ishaMinutesAfterMaghrib = null,
+      asrFactor = 2,
+      offsets = {}
+    } = options;
+
+    if (mode === "fixed_chart") {
+      const entry = findBhatkalEntry(date);
+      if (entry) {
+        return {
+          sourceMode: "fixed_chart (bhatkal_shafi.json)",
+          times: {
+            fajr: normalizeTimeString(entry.fajr),
+            sunrise: normalizeTimeString(entry.sunrise),
+            dhuhr: normalizeTimeString(entry.dhuhr),
+            asr: normalizeTimeString(entry.asr),
+            maghrib: normalizeTimeString(entry.maghrib),
+            isha: normalizeTimeString(entry.isha)
+          }
+        };
+      }
+    }
+
+    return {
+      sourceMode: "formula",
+      times: calculateFormula({
+        date,
+        lat,
+        lng,
+        utcOffset,
+        fajrAngle,
+        ishaAngle,
+        ishaMinutesAfterMaghrib,
+        asrFactor,
+        offsets
+      })
+    };
+  }
+
+  async function searchLocations(query) {
+    const q = (query || "").trim().toLowerCase();
+    const localCities = activeConfig?.cities || [];
+    const localMatches = q
+      ? localCities.filter(
+          (c) =>
+            c.name.toLowerCase().includes(q) ||
+            (c.state && c.state.toLowerCase().includes(q))
+        )
+      : localCities;
+
+    if (!q || q.length < 2) {
+      return localMatches.map((c) => ({
+        id: c.id,
+        label: `${c.name}, ${c.state}`,
+        lat: c.lat,
+        lng: c.lng,
+        source: "india-config"
+      }));
+    }
+
+    try {
+      const url = `https://nominatim.openstreetmap.org/search?format=json&countrycodes=in&limit=6&q=${encodeURIComponent(query)}`;
+      const res = await fetch(url, { headers: { Accept: "application/json" } });
+      if (!res.ok) throw new Error("Search failed");
+      const places = await res.json();
+
+      const remoteMatches = places.map((p, idx) => ({
+        id: `osm_${p.place_id || idx}`,
+        label: p.display_name.split(",").slice(0, 3).join(",").trim(),
+        lat: Number(p.lat),
+        lng: Number(p.lon),
+        source: "india-search"
+      }));
+
+      return [...localMatches.map((c) => ({
+        id: c.id,
+        label: `${c.name}, ${c.state}`,
+        lat: c.lat,
+        lng: c.lng,
+        source: "india-config"
+      })), ...remoteMatches];
+    } catch (_) {
+      return localMatches.map((c) => ({
+        id: c.id,
+        label: `${c.name}, ${c.state}`,
+        lat: c.lat,
+        lng: c.lng,
+        source: "india-config"
+      }));
+    }
+  }
+
+  function detectDeviceLocation() {
+    return new Promise((resolve, reject) => {
+      if (!navigator.geolocation) {
+        reject(new Error("Geolocation not supported"));
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          resolve({
+            lat: Number(pos.coords.latitude.toFixed(4)),
+            lng: Number(pos.coords.longitude.toFixed(4))
+          });
+        },
+        (err) => reject(err),
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    });
+  }
+
+  return {
+    init,
+    getTimes,
+    searchLocations,
+    detectDeviceLocation,
+    getConfig: () => activeConfig
+  };
 })();
