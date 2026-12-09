@@ -1,0 +1,65 @@
+{
+  "region": "India",
+  "countryCode": "IN",
+  "timezone": "Asia/Kolkata",
+  "utcOffset": 5.5,
+  "defaultPreset": "india_hanafi",
+  "presets": [
+    {
+      "id": "india_hanafi",
+      "label": "India (Hanafi - 18°)",
+      "fajrAngle": 18.0,
+      "ishaAngle": 18.0,
+      "ishaMinutesAfterMaghrib": null,
+      "asrFactor": 2,
+      "offsets": {
+        "fajr": 0,
+        "sunrise": 0,
+        "dhuhr": 0,
+        "asr": 0,
+        "maghrib": 0,
+        "isha": 0
+      }
+    },
+    {
+      "id": "india_standard",
+      "label": "India (Standard - 18°)",
+      "fajrAngle": 18.0,
+      "ishaAngle": 18.0,
+      "ishaMinutesAfterMaghrib": null,
+      "asrFactor": 1,
+      "offsets": {
+        "fajr": 0,
+        "sunrise": 0,
+        "dhuhr": 0,
+        "asr": 0,
+        "maghrib": 0,
+        "isha": 0
+      }
+    },
+    {
+      "id": "india_custom",
+      "label": "India Custom (Angles & Offsets)",
+      "fajrAngle": 18.0,
+      "ishaAngle": 18.0,
+      "ishaMinutesAfterMaghrib": null,
+      "asrFactor": 2,
+      "offsets": {
+        "fajr": 0,
+        "sunrise": 0,
+        "dhuhr": 0,
+        "asr": 0,
+        "maghrib": 0,
+        "isha": 0
+      }
+    }
+  ],
+  "cities": [
+    { "id": "shiroor", "name": "Shiroor", "state": "Karnataka", "lat": 13.8617, "lng": 74.6361 },
+    { "id": "bhatkal", "name": "Bhatkal", "state": "Karnataka", "lat": 13.9714, "lng": 74.5634 },
+    { "id": "kundapura", "name": "Kundapura", "state": "Karnataka", "lat": 13.6219, "lng": 74.6914 },
+    { "id": "mangaluru", "name": "Mangaluru", "state": "Karnataka", "lat": 12.9141, "lng": 74.8560 },
+    { "id": "bakhira", "name": "Bakhira", "state": "Uttar Pradesh", "lat": 26.9794, "lng": 83.1467 },
+    { "id": "new_delhi", "name": "New Delhi", "state": "Delhi", "lat": 28.6139, "lng": 77.2090 }
+  ]
+}
