@@ -1,10 +1,8 @@
 const IndiaPrayerAPI = (() => {
   const CONFIG_URL = "./india-config.json";
-  const CONFIG_CACHE_KEY = "india_prayer_api_config_v33";
-  const CHART_CACHE_KEY = "india_prayer_api_bhatkal_chart_v33";
+  const CONFIG_CACHE_KEY = "india_prayer_api_config_v40";
 
   let config = null;
-  let bhatkalChart = null;
 
   const toRad = (deg) => (deg * Math.PI) / 180;
   const toDeg = (rad) => (rad * 180) / Math.PI;
@@ -19,63 +17,99 @@ const IndiaPrayerAPI = (() => {
     return h < 0 ? h + 24 : h;
   };
 
-  function distanceKm(lat1, lon1, lat2, lon2) {
-    const R = 6371;
-    const dLat = toRad(lat2 - lat1);
-    const dLon = toRad(lon2 - lon1);
-    const a =
-      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-      Math.cos(toRad(lat1)) *
-        Math.cos(toRad(lat2)) *
-        Math.sin(dLon / 2) *
-        Math.sin(dLon / 2);
-    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    return R * c;
+  // ---------------------------------------------------------------------
+  // India region, date and input validation helpers
+  // ---------------------------------------------------------------------
+  const INDIA_BOUNDS = { latMin: 6.0, latMax: 37.3, lngMin: 68.0, lngMax: 97.6 };
+  const ANGLE_MIN = 5;
+  const ANGLE_MAX = 30;
+  const ISHA_MINUTES_MAX = 180;
+  const OFFSET_ABS_MAX = 180;
+  const EMPTY_TIMES = { fajr: "--:--", sunrise: "--:--", dhuhr: "--:--", asr: "--:--", maghrib: "--:--", isha: "--:--" };
+
+  const isBlank = (v) => v === null || v === undefined || (typeof v === "string" && v.trim() === "");
+
+  function isWithinIndiaRegion(lat, lng) {
+    const la = Number(lat);
+    const ln = Number(lng);
+    if (isBlank(lat) || isBlank(lng) || !Number.isFinite(la) || !Number.isFinite(ln)) return false;
+    return la >= INDIA_BOUNDS.latMin && la <= INDIA_BOUNDS.latMax && ln >= INDIA_BOUNDS.lngMin && ln <= INDIA_BOUNDS.lngMax;
   }
 
-  function checkBhatkalZone({ lat, lng, label = "" }) {
-    const bCfg = config?.bhatkalFixedChart || {};
-    const center = bCfg.zoneCenter || { lat: 13.9714, lng: 74.5634, label: "Bhatkal, Karnataka" };
-    const radiusKm = Number(bCfg.zoneRadiusKm) || 65;
-    const keywords = Array.isArray(bCfg.keywords)
-      ? bCfg.keywords.map((k) => String(k).toLowerCase())
-      : ["bhatkal", "shiroor", "byndoor", "kundapura", "murdeshwar", "honnavar", "baindur"];
-
-    const hasLatLng = typeof lat === "number" && !Number.isNaN(lat) && typeof lng === "number" && !Number.isNaN(lng);
-    const dist = hasLatLng ? distanceKm(lat, lng, center.lat, center.lng) : null;
-    const labelLower = String(label || "").toLowerCase();
-    const matchedKeyword = keywords.find((kw) => labelLower.includes(kw)) || null;
-
-    const inZone = Boolean((dist !== null && dist <= radiusKm) || matchedKeyword);
-
-    return {
-      inZone,
-      distanceKm: dist !== null ? Number(dist.toFixed(1)) : null,
-      radiusKm,
-      matchedKeyword,
-      chartAvailable: Boolean(window.BHATKAL_SHAFI_DATA || bhatkalChart)
-    };
+  // Calendar date in India Standard Time (independent of device timezone).
+  function getIndiaToday() {
+    try {
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Kolkata",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).formatToParts(new Date());
+      const g = (t) => Number(parts.find((p) => p.type === t).value);
+      return new Date(g("year"), g("month") - 1, g("day"));
+    } catch (_) {
+      const t = new Date(Date.now() + 5.5 * 3600 * 1000);
+      return new Date(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate());
+    }
   }
 
-  function findRegionalOverride({ lat, lng, label = "" }) {
-    const list = Array.isArray(config?.regionalOverrides) ? config.regionalOverrides : [];
-    const hasLatLng = typeof lat === "number" && !Number.isNaN(lat) && typeof lng === "number" && !Number.isNaN(lng);
-    const labelLower = String(label || "").toLowerCase();
+  const mkError = (code, message) => ({ code, message });
 
-    for (const item of list) {
-      if (!item || !item.enabled) continue;
-      const kws = Array.isArray(item.keywords) ? item.keywords.map((k) => String(k).toLowerCase()) : [];
-      const kwMatch = kws.some((kw) => kw && labelLower.includes(kw));
-      let distMatch = false;
-      if (hasLatLng && item.center && typeof item.center.lat === "number" && typeof item.center.lng === "number") {
-        const d = distanceKm(lat, lng, item.center.lat, item.center.lng);
-        distMatch = d <= (Number(item.radiusKm) || 40);
+  function validateInputs(p) {
+    const { date, lat, lng, fajrAngle, ishaAngle, ishaMinutesAfterMaghrib, asrFactor, offsets, utcOffset } = p;
+    if (!(date instanceof Date) || Number.isNaN(date.getTime())) {
+      return mkError("INVALID_DATE", "The date is not valid.");
+    }
+    const yr = date.getFullYear();
+    if (yr < 1900 || yr > 2100) {
+      return mkError("DATE_RANGE", "Dates are supported from 1900 to 2100 only.");
+    }
+    if (isBlank(lat) || isBlank(lng)) {
+      return mkError("MISSING_COORDS", "Latitude and longitude are required.");
+    }
+    const la = Number(lat);
+    const ln = Number(lng);
+    if (!Number.isFinite(la) || !Number.isFinite(ln)) {
+      return mkError("INVALID_COORDS", "Latitude and longitude must be numbers.");
+    }
+    if (la < -90 || la > 90) return mkError("LAT_RANGE", "Latitude must be between -90 and 90.");
+    if (ln < -180 || ln > 180) return mkError("LNG_RANGE", "Longitude must be between -180 and 180.");
+    if (!p.allowOutsideIndia && !isWithinIndiaRegion(la, ln)) {
+      return mkError("OUTSIDE_INDIA", "These coordinates are outside India. India methods use Indian Standard Time (UTC+5:30) and are only valid for locations in India.");
+    }
+    if (typeof utcOffset !== "number" || !Number.isFinite(utcOffset) || utcOffset < -12 || utcOffset > 14) {
+      return mkError("INVALID_UTC_OFFSET", "The UTC offset is not valid.");
+    }
+    const fa = Number(fajrAngle);
+    if (isBlank(fajrAngle) || !Number.isFinite(fa) || fa < ANGLE_MIN || fa > ANGLE_MAX) {
+      return mkError("FAJR_ANGLE", `Fajr angle must be a number between ${ANGLE_MIN} and ${ANGLE_MAX} degrees.`);
+    }
+    if (!isBlank(ishaMinutesAfterMaghrib)) {
+      const im = Number(ishaMinutesAfterMaghrib);
+      if (!Number.isFinite(im) || im < 0 || im > ISHA_MINUTES_MAX) {
+        return mkError("ISHA_MINUTES", `Isha minutes after Maghrib must be between 0 and ${ISHA_MINUTES_MAX}.`);
       }
-      if (kwMatch || distMatch) return item;
+    } else {
+      const ia = Number(ishaAngle);
+      if (isBlank(ishaAngle) || !Number.isFinite(ia) || ia < ANGLE_MIN || ia > ANGLE_MAX) {
+        return mkError("ISHA_ANGLE", `Isha angle must be a number between ${ANGLE_MIN} and ${ANGLE_MAX} degrees.`);
+      }
+    }
+    if (asrFactor !== 1 && asrFactor !== 2) {
+      return mkError("ASR_FACTOR", "Asr shadow factor must be 1 (Shafi/Maliki/Hanbali) or 2 (Hanafi).");
+    }
+    const off = offsets && typeof offsets === "object" ? offsets : {};
+    for (const k of ["fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"]) {
+      if (isBlank(off[k])) continue;
+      const n = Number(off[k]);
+      if (!Number.isFinite(n) || Math.abs(n) > OFFSET_ABS_MAX) {
+        return mkError("OFFSET", `The ${k} offset must be a number between -${OFFSET_ABS_MAX} and ${OFFSET_ABS_MAX} minutes.`);
+      }
     }
     return null;
   }
 
+  // Julian Date at 0h UT
   function julianDate(y, m, d) {
     if (m <= 2) {
       y -= 1;
@@ -92,6 +126,7 @@ const IndiaPrayerAPI = (() => {
     );
   }
 
+  // High-precision NOAA Solar Position
   function sunPositionNOAA(jd) {
     const T = (jd - 2451545.0) / 36525.0;
     const L0 = fixAngle(280.46646 + T * (36000.76983 + T * 0.0003032));
@@ -167,124 +202,6 @@ const IndiaPrayerAPI = (() => {
     return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")} ${period}`;
   }
 
-  function normalizeTime(val, offsetMins = 0) {
-    if (!val || typeof val !== "string") return "--:--";
-    const s = val.trim();
-    const parts = s.replace(/\s*(AM|PM)\s*/i, "").split(":");
-    if (parts.length >= 2) {
-      let h = Number(parts[0]);
-      const m = Number(parts[1]);
-      if (!Number.isNaN(h) && !Number.isNaN(m)) {
-        if (/PM/i.test(s) && h !== 12) h += 12;
-        if (/AM/i.test(s) && h === 12) h = 0;
-        let total = (h * 60 + m + (Number(offsetMins) || 0)) % 1440;
-        if (total < 0) total += 1440;
-        let finalH = Math.floor(total / 60);
-        const finalM = total % 60;
-        const period = finalH >= 12 ? "PM" : "AM";
-        finalH = finalH % 12 || 12;
-        return `${String(finalH).padStart(2, "0")}:${String(finalM).padStart(2, "0")} ${period}`;
-      }
-    }
-    return s;
-  }
-
-  async function loadBhatkalChart() {
-    if (window.BHATKAL_SHAFI_DATA) {
-      bhatkalChart = window.BHATKAL_SHAFI_DATA;
-      return bhatkalChart;
-    }
-
-    const cfg = config?.bhatkalFixedChart;
-    if (!cfg || !cfg.enabled) return null;
-
-    let cached = null;
-    try {
-      const raw = localStorage.getItem(cfg.cacheKey || CHART_CACHE_KEY);
-      if (raw) cached = JSON.parse(raw);
-    } catch (_) {}
-
-    try {
-      const res = await fetch(`${cfg.jsonPath}?v=${Date.now()}`, { cache: "no-store" });
-      if (!res.ok) throw new Error("Bhatkal chart not found");
-      bhatkalChart = await res.json();
-      try {
-        localStorage.setItem(cfg.cacheKey || CHART_CACHE_KEY, JSON.stringify(bhatkalChart));
-      } catch (_) {}
-      return bhatkalChart;
-    } catch (_) {
-      bhatkalChart = cached;
-      return bhatkalChart;
-    }
-  }
-
-  function findBhatkalRow(date) {
-    const sourceChart = window.BHATKAL_SHAFI_DATA || bhatkalChart;
-    if (!sourceChart) return null;
-
-    // 1. Support window.BHATKAL_SHAFI_DATA.months["1"]["1"] = [Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha]
-    if (sourceChart.months) {
-      const m = String(date.getMonth() + 1);
-      const d = date.getDate();
-      const mObj = sourceChart.months[m];
-      if (mObj) {
-        const arr = mObj[String(d)] || ((m === "2" && d === 29) ? mObj["28"] : null);
-        if (Array.isArray(arr) && arr.length >= 6) {
-          return {
-            fajr: arr[0],
-            sunrise: arr[1],
-            dhuhr: arr[2],
-            asr: arr[3],
-            maghrib: arr[4],
-            isha: arr[5]
-          };
-        }
-      }
-    }
-
-    const yyyy = String(date.getFullYear());
-    const mm = String(date.getMonth() + 1).padStart(2, "0");
-    const dd = String(date.getDate()).padStart(2, "0");
-    const m = String(date.getMonth() + 1);
-    const d = String(date.getDate());
-
-    const keys = [
-      `${yyyy}-${mm}-${dd}`,
-      `${mm}-${dd}`,
-      `${dd}-${mm}`,
-      `${m}-${d}`,
-      `${d}-${m}`,
-      `${mm}/${dd}`,
-      `${dd}/${mm}`
-    ];
-
-    if (!Array.isArray(sourceChart)) {
-      for (const k of keys) {
-        if (sourceChart[k]) return sourceChart[k];
-      }
-      for (const container of ["days", "timetable", "dates"]) {
-        if (sourceChart[container] && typeof sourceChart[container] === "object") {
-          for (const k of keys) {
-            if (sourceChart[container][k]) return sourceChart[container][k];
-          }
-        }
-      }
-    }
-
-    if (Array.isArray(sourceChart)) {
-      return (
-        sourceChart.find(
-          (row) =>
-            keys.includes(row.date) ||
-            keys.includes(row.key) ||
-            (Number(row.month) === date.getMonth() + 1 && Number(row.day) === date.getDate())
-        ) || null
-      );
-    }
-
-    return null;
-  }
-
   async function init(fallbackConfig) {
     let cachedConfig = null;
     try {
@@ -306,13 +223,10 @@ const IndiaPrayerAPI = (() => {
       source = cachedConfig ? "cache" : "fallback";
     }
 
-    try {
-      await loadBhatkalChart();
-    } catch (_) {}
-
     return { config, source };
   }
 
+  // Two-pass iterative calculation (evaluates sun position at each prayer's exact instant)
   function calculateFormula({
     date = new Date(),
     lat,
@@ -335,6 +249,7 @@ const IndiaPrayerAPI = (() => {
     };
 
     const horizon = 0.833;
+
     const dhuhr = evalAt(0.5, (_, d) => d);
 
     const fajr = evalAt(5.0 / 24.0, (decl, d) => {
@@ -391,79 +306,79 @@ const IndiaPrayerAPI = (() => {
     };
   }
 
+  const pick = (params, k, d) => (params[k] === undefined ? d : params[k]);
+
+  function errorResult(err) {
+    return {
+      api: "indian-standard-prayer-times",
+      country: "IN",
+      ok: false,
+      mode: "error",
+      error: err,
+      times: Object.assign({}, EMPTY_TIMES)
+    };
+  }
+
   function getTimes(params = {}) {
-    const {
-      mode = "formula",
-      date = new Date(),
+    const p = {
+      mode: pick(params, "mode", "formula"),
+      date: pick(params, "date", getIndiaToday()),
+      lat: params.lat,
+      lng: params.lng,
+      utcOffset: pick(params, "utcOffset", 5.5),
+      fajrAngle: pick(params, "fajrAngle", 18.0),
+      ishaAngle: pick(params, "ishaAngle", 18.0),
+      ishaMinutesAfterMaghrib: pick(params, "ishaMinutesAfterMaghrib", null),
+      asrFactor: pick(params, "asrFactor", 2),
+      offsets: pick(params, "offsets", {}),
+      allowOutsideIndia: params.allowOutsideIndia === true
+    };
+
+    if (p.mode !== "formula") {
+      return errorResult(mkError("INVALID_MODE", "Mode must be 'formula'."));
+    }
+    const verr = validateInputs(p);
+    if (verr) return errorResult(verr);
+
+    const lat = Number(p.lat);
+    const lng = Number(p.lng);
+    const times = calculateFormula({
+      date: p.date,
       lat,
       lng,
-      label = "",
-      utcOffset = 5.5,
-      fajrAngle = 18.0,
-      ishaAngle = 18.0,
-      ishaMinutesAfterMaghrib = null,
-      asrFactor = 2,
-      offsets = {},
-      useRegionalOverride = true
-    } = params;
-
-    if (mode === "fixed_chart") {
-      const row = findBhatkalRow(date);
-      if (row) {
-        return {
-          api: "indian-standard-prayer-times",
-          country: "IN",
-          mode: "fixed_chart",
-          times: {
-            fajr: normalizeTime(row.fajr, offsets.fajr),
-            sunrise: normalizeTime(row.sunrise, offsets.sunrise),
-            dhuhr: normalizeTime(row.dhuhr, offsets.dhuhr),
-            asr: normalizeTime(row.asr, offsets.asr),
-            maghrib: normalizeTime(row.maghrib, offsets.maghrib),
-            isha: normalizeTime(row.isha, offsets.isha)
-          }
-        };
-      }
-    }
-
-    const override = useRegionalOverride ? findRegionalOverride({ lat, lng, label }) : null;
-    const effFajrAngle = override?.fajrAngle ?? fajrAngle;
-    const effIshaAngle = override ? (override.ishaAngle ?? null) : ishaAngle;
-    const effIshaPlus = override ? (override.ishaMinutesAfterMaghrib ?? null) : ishaMinutesAfterMaghrib;
-    const mergedOffsets = Object.assign({}, override?.offsets || {}, offsets || {});
+      utcOffset: p.utcOffset,
+      fajrAngle: Number(p.fajrAngle),
+      ishaAngle: isBlank(p.ishaAngle) ? null : Number(p.ishaAngle),
+      ishaMinutesAfterMaghrib: isBlank(p.ishaMinutesAfterMaghrib) ? null : Number(p.ishaMinutesAfterMaghrib),
+      asrFactor: p.asrFactor,
+      offsets: p.offsets
+    });
 
     return {
       api: "indian-standard-prayer-times",
       country: "IN",
+      ok: true,
       mode: "formula",
-      appliedOverride: override ? override.id : null,
-      times: calculateFormula({
-        date,
-        lat,
-        lng,
-        utcOffset,
-        fajrAngle: effFajrAngle,
-        ishaAngle: effIshaAngle,
-        ishaMinutesAfterMaghrib: effIshaPlus,
-        asrFactor,
-        offsets: mergedOffsets
-      })
+      times
     };
   }
 
-  async function searchIndiaLocations(query) {
+  async function searchIndiaLocations(query, opts = {}) {
     const q = (query || "").trim();
     if (q.length < 2) return [];
     const url = `https://nominatim.openstreetmap.org/search?format=json&countrycodes=in&limit=7&q=${encodeURIComponent(q)}`;
-    const res = await fetch(url, { headers: { Accept: "application/json" } });
-    if (!res.ok) throw new Error("Location search failed");
+    const res = await fetch(url, { headers: { Accept: "application/json" }, signal: opts.signal });
+    if (!res.ok) throw new Error("Location search failed (HTTP " + res.status + ")");
     const list = await res.json();
-    return list.map((item, idx) => ({
-      id: item.place_id || idx,
-      label: item.display_name.split(",").slice(0, 3).join(",").trim(),
-      lat: Number(item.lat),
-      lng: Number(item.lon)
-    }));
+    if (!Array.isArray(list)) throw new Error("Location search returned an unexpected response");
+    return list
+      .map((item, idx) => ({
+        id: item.place_id || idx,
+        label: String(item.display_name || "").split(",").slice(0, 3).join(",").trim(),
+        lat: Number(item.lat),
+        lng: Number(item.lon)
+      }))
+      .filter((r) => Number.isFinite(r.lat) && Number.isFinite(r.lng) && r.label);
   }
 
   function getDeviceLocation() {
@@ -480,7 +395,7 @@ const IndiaPrayerAPI = (() => {
           });
         },
         (err) => reject(err),
-        { enableHighAccuracy: false, timeout: 15000, maximumAge: 60000 }
+        { enableHighAccuracy: true, timeout: 8000 }
       );
     });
   }
@@ -488,10 +403,13 @@ const IndiaPrayerAPI = (() => {
   return {
     init,
     getTimes,
-    checkBhatkalZone,
-    findRegionalOverride,
     searchIndiaLocations,
     getDeviceLocation,
-    getConfig: () => config
+    getConfig: () => config,
+    getIndiaToday,
+    isWithinIndiaRegion,
+    validateInputs
   };
 })();
+
+if (typeof window !== "undefined") window.IndiaPrayerAPI = IndiaPrayerAPI;
