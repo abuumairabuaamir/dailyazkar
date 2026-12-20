@@ -2,6 +2,7 @@
 <html lang="ur" dir="rtl">
 <head>
     <meta charset="UTF-8">
+    <meta name="theme-color" content="#0A1F19">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>About App</title>
     <link rel="manifest" href="manifest.json">
@@ -31,32 +32,32 @@
 
         html[lang="ur"] body { font-family: 'MyUrduFont', sans-serif; direction: rtl; }
         html[lang="ar"] body { font-family: 'Amiri', serif; direction: rtl; }
-        html[lang="en"] body { font-family: 'MyUrduFont', sans-serif; direction: ltr; } 
+        html[lang="en"] body { font-family: 'MyUrduFont', 'Jameel Noori Nastaleeq', 'Jameel', sans-serif; direction: ltr; } 
         html[lang="bn"] body { font-family: 'TiroBangla', 'Noto Sans Bengali', 'Noto Serif Bengali', 'Roboto', sans-serif; direction: ltr; }
         html[lang="hi"] body { font-family: 'TiroHindi', 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif; direction: ltr; }
 
         .global-notch {
             position: fixed; top: 0; left: 0; width: 100%; height: var(--notch-height);
             display: flex; justify-content: space-between; align-items: center; padding: 0 14px; box-sizing: border-box;
-            background-color: #061F18; border-bottom: 1px solid rgba(212, 175, 55, 0.28); color: #e0f2f1; font-size: 13px; z-index: 500;
+            background-color: #061F18; border-bottom: 1px solid rgba(212, 175, 55, 0.28); color: #e0f2f1; font-size: calc(13px * var(--global-font-scale, 1)); z-index: 500;
             direction: ltr; box-shadow: 0 1px 3px rgba(0,0,0,0.3);
         }
-        .global-notch .ar-text { font-family: 'Amiri', serif; font-size: 16px; color: #E6C265; direction: rtl;}
+        .global-notch .ar-text { font-family: 'Amiri', serif; font-size: calc(16px * var(--global-font-scale, 1)); color: #E6C265; direction: rtl;}
         .global-notch .en-text { font-family: inherit; color: #E6C265; letter-spacing: 1px; }
 
         .app-container {
-            display: flex; flex-direction: column; height: 100vh; height: 100dvh; width: 100%;
+            display: flex; flex-direction: column; height: 100vh; width: 100%;
             max-width: 800px; margin: 0 auto; overflow: hidden;
             padding-top: var(--notch-height); box-sizing: border-box;
         }
 
         .header {
             flex: 0 0 auto; background-color: #2e7d32; color: white; padding: 15px;
-            font-size: 22px; font-weight: normal; display: flex; align-items: center; justify-content: space-between;
+            font-size: calc(22px * var(--global-font-scale, 1)); font-weight: normal; display: flex; align-items: center; justify-content: space-between;
             box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 100;
         }
         
-        .back-btn { text-decoration: none; color: white; font-size: 24px; padding: 0 15px; cursor: pointer; display: flex; align-items: center; }
+        .back-btn { text-decoration: none; color: white; font-size: calc(24px * var(--global-font-scale, 1)); padding: 0 15px; cursor: pointer; display: flex; align-items: center; }
         html[dir="rtl"] .back-icon { transform: scaleX(-1); }
 
         .scrollable-content {
@@ -71,16 +72,16 @@
             text-align: center; border-top: 5px solid #1b5e20;
         }
 
-        h2 { color: #1b5e20; margin-top: 0; font-size: 26px; margin-bottom: 10px; }
-        p { font-size: 19px; color: #37474f; line-height: 1.7; margin: 10px 0; }
-        .developer-name { font-size: 24px; color: #d32f2f; font-weight: normal; margin-top: 10px; }
+        h2 { color: #1b5e20; margin-top: 0; font-size: calc(26px * var(--global-font-scale, 1)); margin-bottom: 10px; }
+        p { font-size: calc(19px * var(--global-font-scale, 1)); color: #37474f; line-height: 1.7; margin: 10px 0; }
+        .developer-name { font-size: calc(24px * var(--global-font-scale, 1)); color: #d32f2f; font-weight: normal; margin-top: 10px; }
 
         .btn-container { display: flex; flex-direction: column; gap: 10px; align-items: center; margin-top: 15px; }
         
         .action-btn {
             display: inline-block; width: 85%; padding: 12px;
             color: white; text-decoration: none; border-radius: 30px;
-            font-size: 18px; font-weight: normal; font-family: inherit; cursor: pointer;
+            font-size: calc(18px * var(--global-font-scale, 1)); font-weight: normal; font-family: inherit; cursor: pointer;
             box-shadow: 0 4px 6px rgba(0,0,0,0.2); transition: 0.2s; border: none;
         }
         .action-btn:active { transform: scale(0.95); }
@@ -89,21 +90,23 @@
         .bg-policy { background-color: #1b5e20; }
 
         .privacy-point { text-align: start; margin-bottom: 15px; padding-bottom: 5px; }
-        .privacy-title { font-weight: normal; color: #2e7d32; font-size: 20px; }
-        .privacy-desc { font-size: 18px; color: #546e7a; margin-top: 5px; line-height: 1.5; }
+        .privacy-title { font-weight: normal; color: #2e7d32; font-size: calc(20px * var(--global-font-scale, 1)); }
+        .privacy-desc { font-size: calc(18px * var(--global-font-scale, 1)); color: #546e7a; margin-top: 5px; line-height: 1.5; }
 
         .contact-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 20px; margin-top: 20px; }
         .contact-item { display: flex; flex-direction: column; align-items: center; width: 65px; cursor: pointer; }
         .small-btn {
-            width: 55px; height: 55px; border-radius: 50%;
+            width: 55px; min-height: 55px; border-radius: 50%;
             display: flex; align-items: center; justify-content: center;
             box-shadow: 0 4px 8px rgba(0,0,0,0.2); transition: 0.1s;
         }
         .small-btn:active { transform: scale(0.92); }
-        .small-btn svg { width: 28px; height: 28px; fill: white; }
-        .label { font-size: 13px; color: #78909c; font-weight: normal; margin-top: 5px; font-family: sans-serif; }
-        .version { text-align: center; font-size: 14px; color: #b0bec5; margin-top: 30px; font-family: sans-serif; }
+        .small-btn svg { width: 28px; min-height: 28px; fill: white; }
+        .label { font-size: calc(13px * var(--global-font-scale, 1)); color: #78909c; font-weight: normal; margin-top: 5px; font-family: inherit; }
+        .version { text-align: center; font-size: calc(14px * var(--global-font-scale, 1)); color: #b0bec5; margin-top: 30px; font-family: inherit; }
     </style>
+    <link rel="stylesheet" href="css/daily_theme.css" />
+    <script src="js/daily_theme.js"></script>
 </head>
 <body>
 
@@ -116,7 +119,7 @@
 
     <div class="header">
         <a href="index.html" onclick="goBackSafe('index.html'); return false;" class="back-btn">
-            <svg class="back-icon" viewBox="0 0 24 24" width="28" height="28" fill="white">
+            <svg class="back-icon" viewBox="0 0 24 24" width="28" height="28" fill="currentColor">
                 <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"></path>
             </svg>
         </a>
@@ -132,7 +135,7 @@
             <p style="color: #2e7d32; font-weight: normal;" id="ui_sadaqah">(صدقہ جاریہ)</p>
             
             <div class="btn-container">
-                <button onclick="openExternal('whatsapp://send?text=' + encodeURIComponent('Download Daily Azkar (Ad-Free) App: https://play.google.com/store/apps/details?id=com.abuumair.dailyazkar'))" class="action-btn bg-share" id="ui_btn_share">
+                <button onclick="shareDailyAzkar()" class="action-btn bg-share" id="ui_btn_share">
                     📢 ایپ شیئر کریں
                 </button>
             </div>
@@ -200,23 +203,58 @@
             </div>
         </div>
 
-        <div class="version" id="ui_version">Version: 1.06</div>
+        <div class="version" id="ui_version">Version: 1.09</div>
     </div>
 </div>
 
 <script>
     // 🌟 1. EXTERNAL LINK FIX FOR APK (WEBVIEW) 🌟
     function openExternal(url) {
-        window.location.href = url;
+        if (window.DailyAzkarBridge && typeof window.DailyAzkarBridge.openExternalUrl === 'function') {
+            window.DailyAzkarBridge.openExternalUrl(url);
+            return;
+        }
+        if (/^https?:\/\//i.test(url)) {
+            window.open(url, '_blank', 'noopener,noreferrer');
+        } else {
+            window.location.href = url;
+        }
+    }
+
+    function shareDailyAzkar() {
+        var shareUrl = 'https://play.google.com/store/apps/details?id=com.abuumair.dailyazkar';
+        var webUrl = window.location.origin ? (window.location.origin + '/index.html') : shareUrl;
+        var shareText = 'Daily Azkar (Ad-Free): ' + webUrl + ' | Android: ' + shareUrl;
+        if (window.DailyAzkarBridge && typeof window.DailyAzkarBridge.openExternalUrl === 'function') {
+            window.DailyAzkarBridge.openExternalUrl('whatsapp://send?text=' + encodeURIComponent(shareText));
+            return;
+        }
+        if (navigator.share) {
+            navigator.share({ title: 'Daily Azkar', text: 'Download Daily Azkar (Ad-Free)', url: webUrl }).catch(function () {});
+            return;
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(shareText).then(function () {
+                alert('Share link copied!');
+            }).catch(function () {
+                window.open('https://wa.me/?text=' + encodeURIComponent(shareText), '_blank', 'noopener,noreferrer');
+            });
+            return;
+        }
+        window.open('https://wa.me/?text=' + encodeURIComponent(shareText), '_blank', 'noopener,noreferrer');
     }
 
     function goBackSafe(fallbackUrl) {
-            if (window.DailyAzkarPWA) { return DailyAzkarPWA.goBack(fallbackUrl); }
+            if (window.DailyAzkarBridge && typeof window.DailyAzkarBridge.navigateBackTo === 'function') {
+                window.DailyAzkarBridge.navigateBackTo(fallbackUrl);
+                return false;
+            }
+            if (window.DailyAzkarPWA) {
+                return DailyAzkarPWA.goBack(fallbackUrl);
+            }
             window.location.href = fallbackUrl;
-        } else {
-            window.location.href = fallbackUrl;
+            return false;
         }
-    }
 
     const uiText = {
         ur: {
@@ -236,7 +274,7 @@
             dev_title: "ڈویلپر",
             dev_name: "ابو عمیر ابو عامر",
             contact_title: "رابطہ کریں:",
-            version_txt: "ورژن: 1.06"
+            version_txt: "ورژن: 1.09"
         },
         en: {
             header_title: "About App",
@@ -255,7 +293,7 @@
             dev_title: "Developer",
             dev_name: "Abu Umair Abu Aamir",
             contact_title: "Contact:",
-            version_txt: "Version: 1.06"
+            version_txt: "Version: 1.09"
         },
         bn: {
             header_title: "অ্যাপ সম্পর্কে",
@@ -274,7 +312,7 @@
             dev_title: "ডেভেলপার",
             dev_name: "আবু উমায়ের আবু আমির",
             contact_title: "যোগাযোগ করুন:",
-            version_txt: "সংস্করণ: ১.০৬"
+            version_txt: "সংস্করণ: ১.০৯"
         },
         ar: {
             header_title: "عن التطبيق",
@@ -293,7 +331,7 @@
             dev_title: "المطور",
             dev_name: "أبو عمير أبو عامر",
             contact_title: "تواصل معنا:",
-            version_txt: "الإصدار: 1.06"
+            version_txt: "الإصدار: 1.09"
         },
         hi: {
             header_title: "ऐप परिचय",
@@ -312,7 +350,7 @@
             dev_title: "डेवलपर",
             dev_name: "अबू उमैर अबू आमिर",
             contact_title: "संपर्क करें:",
-            version_txt: "संस्करण: 1.06"
+            version_txt: "संस्करण: 1.09"
         }
     };
 

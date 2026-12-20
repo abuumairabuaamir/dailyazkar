@@ -1,0 +1,373 @@
+@import url('theme_tokens.css');
+
+/* Shared Unified Theme & Typography for Guide, Calculator, About & Quran Screens */
+html[lang="en"] body,
+html[lang="en"] button,
+html[lang="en"] input,
+html[lang="en"] select,
+html[lang="en"] .english,
+html[lang="en"] .translation,
+html[lang="en"] .trans,
+html[lang="en"] .card p,
+html[lang="en"] .card li,
+html[lang="en"] label,
+html[lang="en"] .label,
+html[lang="en"] .version,
+html[lang="en"] .ref,
+html[lang="en"] .item-page,
+html[lang="en"] .en-text {
+    font-family: 'MyUrduFont', 'Jameel Noori Nastaleeq', 'Jameel', sans-serif !important;
+}
+html[lang="en"] .arabic,
+html[lang="en"] .arabic-text,
+html[lang="en"] .ar-surah,
+html[lang="en"] .ar-text,
+html[lang="en"] .dua-box {
+    font-family: 'Amiri', serif !important;
+}
+
+/* === UNIFIED VARIABLE-DRIVEN SURFACE & TEXT RULES (ALL 6 PALETTES × LIGHT/DARK) === */
+html[data-theme] body {
+    background-color: var(--bg-solid) !important;
+    background-image: var(--bg-grad) !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme] .global-notch {
+    background-color: var(--notch-bg) !important;
+    border-bottom: 1px solid var(--notch-border) !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme] .global-notch .ar-text { color: var(--accent-gold) !important; }
+html[data-theme] .global-notch .en-text { color: var(--text-primary) !important; }
+
+html[data-theme] .fixed-header {
+    background: var(--header-wrap-bg) !important;
+}
+html[data-theme] .header-box,
+html[data-theme] .header {
+    background: var(--header-box-bg) !important;
+    color: var(--accent-gold) !important;
+    border: 1px solid var(--border-strong) !important;
+    box-shadow: var(--card-shadow) !important;
+}
+html[data-theme="light"] .header-box,
+html[data-theme="light"] .header {
+    color: var(--text-primary) !important;
+}
+html[data-theme] .back-btn {
+    color: var(--accent-gold) !important;
+}
+html[data-theme="light"] .back-btn {
+    color: var(--text-primary) !important;
+}
+html[data-theme] .back-icon {
+    fill: currentColor !important;
+}
+
+html[data-theme] .card,
+html[data-theme] .calc-card {
+    background: var(--card-bg) !important;
+    color: var(--text-primary) !important;
+    border: 1px solid var(--border-soft) !important;
+    border-bottom: 3px solid var(--accent-secondary) !important;
+    box-shadow: var(--card-shadow) !important;
+}
+html[data-theme] .section-title {
+    background: var(--header-box-bg) !important;
+    color: var(--accent-gold) !important;
+    border: 1px solid var(--border-strong) !important;
+    box-shadow: var(--card-shadow) !important;
+}
+html[data-theme] .calc-section-title,
+html[data-theme] .card h2,
+html[data-theme] .card h3,
+html[data-theme] .privacy-title {
+    color: var(--accent-gold) !important;
+    border-color: var(--border-soft) !important;
+}
+html[data-theme] .card.card-red h3 {
+    color: var(--text-danger) !important;
+}
+html[data-theme] .type-badge {
+    background: var(--chip-bg) !important;
+    color: var(--accent-gold) !important;
+    border: 1px solid var(--border-soft) !important;
+}
+html[data-theme] .card#card_fitr {
+    border-color: var(--border-strong) !important;
+}
+html[data-theme] .card p,
+html[data-theme] .card li,
+html[data-theme] .card ul,
+html[data-theme] .translation,
+html[data-theme] .trans,
+html[data-theme] .privacy-desc,
+html[data-theme] label,
+html[data-theme] .res-item,
+html[data-theme] .urdu,
+html[data-theme] .english,
+html[data-theme] .bangla,
+html[data-theme] .hindi,
+html[data-theme] .lang-ur,
+html[data-theme] .lang-en,
+html[data-theme] .lang-bn,
+html[data-theme] .lang-ar,
+html[data-theme] .lang-hi {
+    color: var(--text-trans) !important;
+}
+html[data-theme] .english,
+html[data-theme] .bangla,
+html[data-theme] .hindi,
+html[data-theme] .instruction-box,
+html[data-theme] .instruction,
+html[data-theme] .fiqh-note,
+html[data-theme] .trans,
+html[data-theme] .trans[class*="lang-"],
+html[data-theme] .sunnah-list,
+html[data-theme] .gold-row,
+html[data-theme] .silver-row,
+html[data-theme] .result-box,
+html[data-theme] .note-box {
+    background: var(--trans-bg) !important;
+    border-color: var(--border-soft) !important;
+    color: var(--text-trans) !important;
+}
+html[data-theme] .note,
+html[data-theme] .note[class*="lang-"],
+html[data-theme] .alert-box {
+    background: rgba(211, 47, 47, 0.11) !important;
+    border: 1px solid rgba(211, 47, 47, 0.42) !important;
+    color: var(--text-danger) !important;
+}
+html[data-theme] .fiqh-note b,
+html[data-theme] .instruction-box b {
+    color: var(--accent-gold) !important;
+}
+html[data-theme] .arabic,
+html[data-theme] .arabic-text,
+html[data-theme] .dua-box {
+    background: var(--arabic-bg) !important;
+    color: var(--text-primary) !important;
+    border: 1px solid var(--border-soft) !important;
+}
+html[data-theme] .arabic-text span[style*="color"],
+html[data-theme] .card span[style*="#d32f2f"],
+html[data-theme] .card span[style*="#c62828"] {
+    color: var(--text-danger) !important;
+}
+html[data-theme] .card span[style*="#2e7d32"],
+html[data-theme] #ui_sadaqah {
+    color: var(--text-success) !important;
+}
+html[data-theme] .azkar-link-btn,
+html[data-theme] .open-calc-btn {
+    background: var(--btn-bg) !important;
+    color: var(--btn-text) !important;
+    border: 1px solid var(--border-strong) !important;
+}
+html[data-theme] .counter-btn {
+    background: var(--btn-bg) !important;
+    color: var(--btn-text) !important;
+    border: 1.5px solid var(--border-strong) !important;
+}
+html[data-theme] .counter-btn.completed {
+    background: var(--btn-done-bg) !important;
+    color: var(--btn-done-text) !important;
+    border-color: var(--border-strong) !important;
+}
+html[data-theme] .action-btn.bg-share,
+html[data-theme] .action-btn.bg-razorpay {
+    background: var(--btn-primary-bg) !important;
+    color: var(--btn-primary-text) !important;
+    border: 1px solid var(--border-strong) !important;
+}
+html[data-theme] .action-btn.bg-policy {
+    background: var(--btn-bg) !important;
+    color: var(--btn-text) !important;
+    border: 1px solid var(--border-strong) !important;
+}
+html[data-theme] .small-btn {
+    background: var(--btn-bg) !important;
+    border: 1px solid var(--border-strong) !important;
+    color: var(--accent-gold) !important;
+}
+html[data-theme] .btn-remove,
+html[data-theme] .btn-delete-bm,
+html[data-theme] .close-btn {
+    background: rgba(211, 47, 47, 0.14) !important;
+    color: var(--text-danger) !important;
+    border: 1px solid rgba(211, 47, 47, 0.45) !important;
+}
+html[data-theme] #no-internet {
+    background: var(--card-bg) !important;
+    color: var(--text-primary) !important;
+    border: 1px solid var(--border-strong) !important;
+}
+html[data-theme] #no_net_sub_text,
+html[data-theme] #ui_dl_prompt_msg,
+html[data-theme] #dl_status_text {
+    color: var(--text-trans) !important;
+}
+html[data-theme] #dl_report_box {
+    background: var(--card-alt-bg) !important;
+    border-color: var(--border-strong) !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme] #out_pure_silver,
+html[data-theme] #out_nisab_value,
+html[data-theme] .label,
+html[data-theme] .version,
+html[data-theme] .privacy-desc {
+    color: var(--text-muted) !important;
+}
+html[data-theme] #txt_zakat_amount,
+html[data-theme] .developer-name,
+html[data-theme] .zakat-amount,
+html[data-theme] .ref {
+    color: var(--accent-gold) !important;
+}
+html[data-theme] .res-val {
+    color: var(--text-primary) !important;
+}
+html[data-theme] input[type="number"],
+html[data-theme] input[type="text"],
+html[data-theme] select {
+    background: var(--arabic-bg) !important;
+    color: var(--text-primary) !important;
+    border: 1px solid var(--border-soft) !important;
+}
+html[data-theme] .read-full-btn,
+html[data-theme] .btn-calc,
+html[data-theme] .btn-add,
+html[data-theme] .scrollable-content .back-btn {
+    background: var(--btn-bg) !important;
+    color: var(--btn-text) !important;
+    border: 1.5px solid var(--border-strong) !important;
+}
+html[data-theme] .rate-link {
+    background: var(--ref-bg) !important;
+    color: var(--accent-gold) !important;
+    border-color: var(--border-soft) !important;
+}
+
+/* Quran Home & Reader Chrome (Unified Variable Driven) */
+html[data-theme] .app-container#quranHome {
+    background-color: var(--bg-solid) !important;
+}
+html[data-theme] #quranHome .home-header,
+html[data-theme] #quranHome .back-btn-home {
+    background: var(--header-box-bg) !important;
+    color: var(--accent-gold) !important;
+    border-color: var(--border-strong) !important;
+}
+html[data-theme="light"] #quranHome .home-header,
+html[data-theme="light"] #quranHome .back-btn-home {
+    color: var(--text-primary) !important;
+}
+html[data-theme] #quranHome .resume-btn {
+    background: var(--btn-primary-bg) !important;
+    color: var(--btn-primary-text) !important;
+    border-color: var(--border-strong) !important;
+}
+html[data-theme] #quranHome .card {
+    background: var(--card-bg) !important;
+    border-color: var(--border-strong) !important;
+}
+html[data-theme] #quranHome .tab-buttons {
+    background: var(--card-alt-bg) !important;
+    border-bottom-color: var(--border-soft) !important;
+}
+html[data-theme] #quranHome .tab-btn { color: var(--text-muted) !important; }
+html[data-theme] #quranHome .tab-btn.active {
+    color: var(--accent-gold) !important;
+    border-bottom-color: var(--accent-gold) !important;
+}
+html[data-theme] #quranHome .list-item { border-bottom-color: var(--border-subtle) !important; }
+html[data-theme] #quranHome .item-name { color: var(--text-primary) !important; }
+html[data-theme] #quranHome .item-page {
+    background: var(--ref-bg) !important;
+    color: var(--accent-gold) !important;
+}
+html[data-theme] #quranHome .bookmark-empty,
+html[data-theme] #bookmarksList > div[style*="color"] {
+    color: var(--text-muted) !important;
+}
+html[data-theme] .reader-top-bar,
+html[data-theme] .reader-bottom-bar {
+    background: var(--bg-secondary) !important;
+    border-color: var(--border-strong) !important;
+}
+html[data-theme] .reader-top-bar .header-btn,
+html[data-theme] .reader-bottom-bar .nav-btn,
+html[data-theme] .reader-bottom-bar .header-btn {
+    background: var(--arabic-bg) !important;
+    border-color: var(--border-strong) !important;
+    color: var(--accent-gold) !important;
+}
+html[data-theme="light"] .reader-top-bar .header-btn,
+html[data-theme="light"] .reader-bottom-bar .nav-btn,
+html[data-theme="light"] .reader-bottom-bar .header-btn {
+    color: var(--text-primary) !important;
+}
+html[data-theme] .reader-top-bar .page-info,
+html[data-theme] .reader-top-bar .icon-btn { color: var(--text-primary) !important; }
+html[data-theme] .modal-content {
+    background: var(--card-bg) !important;
+    border-color: var(--border-strong) !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme] .modal-content h3,
+html[data-theme] .modal-content p { color: var(--text-primary) !important; }
+html[data-theme] .modal-content .jump-input {
+    background: var(--arabic-bg) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-strong) !important;
+}
+html[data-theme] .modal-content .jump-btn {
+    background: var(--btn-primary-bg) !important;
+    color: var(--btn-primary-text) !important;
+    border-color: var(--border-strong) !important;
+}
+html[data-theme] #readerScreen,
+html[data-theme] #readerScreen .swiper-slide {
+    background-color: var(--mushaf-canvas) !important;
+}
+html[data-theme] #readerScreen .page-wrapper {
+    background-color: var(--mushaf-frame-bg) !important;
+}
+html[data-theme="dark"] #readerScreen .page-wrapper {
+    background-color: transparent !important;
+}
+html[data-theme] #readerScreen .single-page-img,
+html[data-theme] #readerScreen .page-wrapper img {
+    background-color: #F4ECE0 !important;
+    filter: var(--mushaf-filter) !important;
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: 6px;
+}
+html[data-theme="light"] #readerScreen .single-page-img,
+html[data-theme="light"] #readerScreen .page-wrapper img {
+    mix-blend-mode: multiply !important;
+    box-shadow: var(--card-shadow) !important;
+}
+html[data-theme="dark"] #readerScreen .single-page-img,
+html[data-theme="dark"] #readerScreen .page-wrapper img {
+    mix-blend-mode: normal !important;
+}
+html[data-theme] #readerScreen .empty-page {
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+html[data-theme] .page-loader {
+    color: var(--text-trans) !important;
+}
+html[data-theme] .page-loader .spinner {
+    border-color: var(--border-soft) !important;
+    border-top-color: var(--accent-gold) !important;
+}
+html[data-theme] .page-loader .retry-pill {
+    background: var(--card-bg) !important;
+    color: var(--accent-gold) !important;
+    border-color: var(--border-strong) !important;
+}

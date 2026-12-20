@@ -1,0 +1,473 @@
+/* ==========================================================================
+   Daily Azkar — Centralized CSS Design Tokens (6 Islamic Palettes × Dark/Light)
+   Controlled by js/daily_theme.js via html[data-theme="dark"|"light"] and
+   html[data-theme-id="royal_emerald|deep_forest|midnight_navy|burgundy_gold|charcoal_emerald|sandstone_olive"]
+   ========================================================================== */
+
+:root,
+html[data-theme="dark"],
+html[data-theme-id="royal_emerald"][data-theme="dark"] {
+    --global-font-scale: 1;
+    --bg-solid: #09221B;
+    --bg-grad: linear-gradient(180deg, #0E2C23 0%, #09221B 55%, #071914 100%);
+    --bg-secondary: #0D2920;
+    --overlay-bg: rgba(7, 25, 20, 0.28);
+
+    --notch-bg: #0D2920;
+    --notch-border: rgba(226, 194, 112, 0.34);
+
+    --header-wrap-bg: rgba(13, 41, 32, 0.94);
+    --header-box-bg: #13342A;
+    --header-bg: var(--header-box-bg);
+    --card-bg: #13342A;
+    --card-alt-bg: #102B22;
+    --card-done-bg: #0E261F;
+    --card-active: var(--card-done-bg);
+    --arabic-bg: #0B221B;
+    --trans-bg: rgba(255, 255, 255, 0.045);
+    --inst-bg: #102D24;
+    --inst-text: #C8DFD7;
+
+    --text-primary: #FAF5E8;
+    --text-trans: #E9EFEA;
+    --text-muted: #B6CEC5;
+    --text-danger: #FF8A80;
+    --text-success: #68D39E;
+
+    --accent-gold: #E2C270;
+    --accent-secondary: #D4AF37;
+
+    --border-soft: rgba(226, 194, 112, 0.38);
+    --border-subtle: rgba(226, 194, 112, 0.22);
+    --border-strong: rgba(226, 194, 112, 0.65);
+
+    --ref-bg: rgba(226, 194, 112, 0.14);
+    --btn-bg: #153A2E;
+    --btn-text: #E2C270;
+    --btn-primary-bg: linear-gradient(135deg, #E2C270, #C7A049);
+    --btn-primary-text: #09221B;
+    --btn-done-bg: #1F5B46;
+    --btn-done-text: #FAF5E8;
+    --chip-bg: rgba(226, 194, 112, 0.12);
+    --chip-text: #F0DFB0;
+
+    --icon-bg: rgba(226, 194, 112, 0.14);
+    --icon-border: rgba(226, 194, 112, 0.48);
+    --card-shadow: 0 6px 18px rgba(0, 0, 0, 0.26);
+
+    --mushaf-canvas: #0E231C;
+    --mushaf-frame-bg: #112A22;
+    --mushaf-filter: invert(0.92) hue-rotate(180deg) contrast(1.06);
+}
+
+html[data-theme="light"],
+html[data-theme-id="royal_emerald"][data-theme="light"] {
+    --bg-solid: #FAF7F0;
+    --bg-grad: linear-gradient(180deg, #FAF7F0 0%, #F4EFE2 100%);
+    --bg-secondary: #F3EFE4;
+    --overlay-bg: rgba(250, 247, 240, 0.14);
+
+    --notch-bg: #F3EFE4;
+    --notch-border: rgba(182, 141, 44, 0.34);
+
+    --header-wrap-bg: rgba(250, 247, 240, 0.96);
+    --header-box-bg: #FFFFFF;
+    --card-bg: #FFFFFF;
+    --card-alt-bg: #F6F2E6;
+    --card-done-bg: #EEF6F1;
+    --arabic-bg: #FBF9F2;
+    --trans-bg: rgba(11, 59, 46, 0.045);
+    --inst-bg: #F3EFE4;
+    --inst-text: #2F403A;
+
+    --text-primary: #0B3B2E;
+    --text-trans: #1E2A26;
+    --text-muted: #4A5852;
+    --text-danger: #B71C1C;
+    --text-success: #0B6B46;
+
+    --accent-gold: #8A6518;
+    --accent-secondary: #B68D2C;
+
+    --border-soft: rgba(182, 141, 44, 0.36);
+    --border-subtle: rgba(11, 59, 46, 0.14);
+    --border-strong: rgba(182, 141, 44, 0.65);
+
+    --ref-bg: rgba(182, 141, 44, 0.12);
+    --btn-bg: #0F3A2D;
+    --btn-text: #FAF5E8;
+    --btn-primary-bg: linear-gradient(135deg, #0F3A2D, #1B5442);
+    --btn-primary-text: #FAF5E8;
+    --btn-done-bg: #DDF0E6;
+    --btn-done-text: #0B3B2E;
+    --chip-bg: rgba(11, 59, 46, 0.08);
+    --chip-text: #0B3B2E;
+
+    --icon-bg: rgba(182, 141, 44, 0.14);
+    --icon-border: rgba(182, 141, 44, 0.45);
+    --card-shadow: 0 4px 12px rgba(11, 59, 46, 0.08);
+
+    --mushaf-canvas: #F4ECE0;
+    --mushaf-frame-bg: #EFE6D5;
+    --mushaf-filter: none;
+}
+
+/* 2. Deep Forest Green + Warm Ivory */
+html[data-theme-id="deep_forest"][data-theme="dark"] {
+    --bg-solid: #071B12;
+    --bg-grad: linear-gradient(180deg, #0D2B1D 0%, #071B12 65%, #05140D 100%);
+    --bg-secondary: #0B2418;
+    --notch-bg: #0B2418;
+    --notch-border: rgba(200, 176, 112, 0.34);
+    --header-wrap-bg: rgba(11, 36, 24, 0.94);
+    --header-box-bg: #123324;
+    --card-bg: #123324;
+    --card-alt-bg: #0F2A1E;
+    --card-done-bg: #0D2419;
+    --arabic-bg: #0A1F15;
+    --inst-bg: #0F2B1E;
+    --inst-text: #C9DACD;
+    --text-primary: #F5EFE0;
+    --text-trans: #EAE4D4;
+    --text-muted: #BFCFC2;
+    --accent-gold: #E5D29A;
+    --accent-secondary: #C8B070;
+    --border-soft: rgba(229, 210, 154, 0.36);
+    --border-subtle: rgba(229, 210, 154, 0.20);
+    --border-strong: rgba(229, 210, 154, 0.65);
+    --ref-bg: rgba(229, 210, 154, 0.14);
+    --btn-bg: #17402D;
+    --btn-text: #F5EFE0;
+    --btn-primary-bg: linear-gradient(135deg, #E5D29A, #C2A866);
+    --btn-primary-text: #071B12;
+    --btn-done-bg: #20593E;
+    --btn-done-text: #F5EFE0;
+    --chip-bg: rgba(229, 210, 154, 0.13);
+    --chip-text: #F5EFE0;
+    --mushaf-canvas: #0A1E14;
+    --mushaf-frame-bg: #0F291C;
+    --mushaf-filter: invert(0.92) hue-rotate(180deg) contrast(1.06);
+}
+html[data-theme-id="deep_forest"][data-theme="light"] {
+    --bg-solid: #FDFBF5;
+    --bg-grad: linear-gradient(180deg, #FDFBF5 0%, #F3EFE2 100%);
+    --bg-secondary: #F0EBE0;
+    --notch-bg: #F0EBE0;
+    --notch-border: rgba(158, 130, 58, 0.34);
+    --header-wrap-bg: rgba(253, 251, 245, 0.96);
+    --header-box-bg: #FFFFFF;
+    --card-bg: #FFFFFF;
+    --card-alt-bg: #F4EFE4;
+    --card-done-bg: #EBF4EE;
+    --arabic-bg: #F9F6EE;
+    --inst-bg: #F1ECE0;
+    --inst-text: #34473A;
+    --text-primary: #103824;
+    --text-trans: #1B2E23;
+    --text-muted: #475C4E;
+    --accent-gold: #6E5A24;
+    --accent-secondary: #9E823A;
+    --border-soft: rgba(158, 130, 58, 0.35);
+    --border-subtle: rgba(16, 56, 36, 0.14);
+    --border-strong: rgba(158, 130, 58, 0.62);
+    --ref-bg: rgba(158, 130, 58, 0.12);
+    --btn-bg: #16462E;
+    --btn-text: #FDFBF5;
+    --btn-primary-bg: linear-gradient(135deg, #16462E, #236142);
+    --btn-primary-text: #FDFBF5;
+    --btn-done-bg: #DCEFE3;
+    --btn-done-text: #103824;
+    --chip-bg: rgba(16, 56, 36, 0.08);
+    --chip-text: #103824;
+    --mushaf-canvas: #F4ECE0;
+    --mushaf-frame-bg: #EFE6D5;
+    --mushaf-filter: none;
+}
+
+/* 3. Midnight Navy + Champagne Gold */
+html[data-theme-id="midnight_navy"][data-theme="dark"] {
+    --bg-solid: #0B1324;
+    --bg-grad: linear-gradient(180deg, #121E38 0%, #0B1324 60%, #080E1C 100%);
+    --bg-secondary: #0E1930;
+    --notch-bg: #0E1930;
+    --notch-border: rgba(230, 201, 122, 0.34);
+    --header-wrap-bg: rgba(14, 25, 48, 0.94);
+    --header-box-bg: #152442;
+    --card-bg: #152442;
+    --card-alt-bg: #111D35;
+    --card-done-bg: #11223E;
+    --arabic-bg: #0C152B;
+    --inst-bg: #12203A;
+    --inst-text: #CBD5EA;
+    --text-primary: #F4F5F9;
+    --text-trans: #E5E8F2;
+    --text-muted: #B9C4DC;
+    --accent-gold: #E6C97A;
+    --accent-secondary: #C9A449;
+    --border-soft: rgba(230, 201, 122, 0.36);
+    --border-subtle: rgba(230, 201, 122, 0.22);
+    --border-strong: rgba(230, 201, 122, 0.65);
+    --ref-bg: rgba(230, 201, 122, 0.14);
+    --btn-bg: #1B2F57;
+    --btn-text: #E6C97A;
+    --btn-primary-bg: linear-gradient(135deg, #E6C97A, #C9A449);
+    --btn-primary-text: #0B1324;
+    --btn-done-bg: #20496A;
+    --btn-done-text: #F4F5F9;
+    --chip-bg: rgba(230, 201, 122, 0.13);
+    --chip-text: #F4F5F9;
+    --mushaf-canvas: #0D172B;
+    --mushaf-frame-bg: #13213C;
+    --mushaf-filter: invert(0.92) hue-rotate(180deg) contrast(1.06);
+}
+html[data-theme-id="midnight_navy"][data-theme="light"] {
+    --bg-solid: #F7F8FC;
+    --bg-grad: linear-gradient(180deg, #F7F8FC 0%, #ECEFF7 100%);
+    --bg-secondary: #E9EDF7;
+    --notch-bg: #E9EDF7;
+    --notch-border: rgba(176, 139, 50, 0.34);
+    --header-wrap-bg: rgba(247, 248, 252, 0.96);
+    --header-box-bg: #FFFFFF;
+    --card-bg: #FFFFFF;
+    --card-alt-bg: #F1F4FA;
+    --card-done-bg: #E9EFF9;
+    --arabic-bg: #F8F9FD;
+    --inst-bg: #ECEFF8;
+    --inst-text: #2F3C54;
+    --text-primary: #142342;
+    --text-trans: #1D283E;
+    --text-muted: #4A5770;
+    --accent-gold: #8C6A1B;
+    --accent-secondary: #B08B32;
+    --border-soft: rgba(176, 139, 50, 0.35);
+    --border-subtle: rgba(20, 35, 66, 0.14);
+    --border-strong: rgba(176, 139, 50, 0.62);
+    --ref-bg: rgba(176, 139, 50, 0.12);
+    --btn-bg: #1B2F57;
+    --btn-text: #FFFFFF;
+    --btn-primary-bg: linear-gradient(135deg, #1B2F57, #2B457B);
+    --btn-primary-text: #FFFFFF;
+    --btn-done-bg: #DFE7F6;
+    --btn-done-text: #142342;
+    --chip-bg: rgba(20, 35, 66, 0.08);
+    --chip-text: #142342;
+    --mushaf-canvas: #F4ECE0;
+    --mushaf-frame-bg: #EFE6D5;
+    --mushaf-filter: none;
+}
+
+/* 4. Burgundy + Soft Gold */
+html[data-theme-id="burgundy_gold"][data-theme="dark"] {
+    --bg-solid: #1F0B11;
+    --bg-grad: linear-gradient(180deg, #2E121B 0%, #1F0B11 60%, #16070C 100%);
+    --bg-secondary: #270E16;
+    --notch-bg: #270E16;
+    --notch-border: rgba(228, 190, 116, 0.34);
+    --header-wrap-bg: rgba(39, 14, 22, 0.94);
+    --header-box-bg: #361722;
+    --card-bg: #361722;
+    --card-alt-bg: #2B111A;
+    --card-done-bg: #281018;
+    --arabic-bg: #210C13;
+    --inst-bg: #2D131D;
+    --inst-text: #DECAD0;
+    --text-primary: #FAF2EC;
+    --text-trans: #F2E6E2;
+    --text-muted: #D4BDC3;
+    --accent-gold: #E4BE74;
+    --accent-secondary: #C99D4E;
+    --border-soft: rgba(228, 190, 116, 0.36);
+    --border-subtle: rgba(228, 190, 116, 0.22);
+    --border-strong: rgba(228, 190, 116, 0.65);
+    --ref-bg: rgba(228, 190, 116, 0.14);
+    --btn-bg: #471D2B;
+    --btn-text: #E4BE74;
+    --btn-primary-bg: linear-gradient(135deg, #E4BE74, #C99D4E);
+    --btn-primary-text: #1F0B11;
+    --btn-done-bg: #582537;
+    --btn-done-text: #FAF2EC;
+    --chip-bg: rgba(228, 190, 116, 0.13);
+    --chip-text: #FAF2EC;
+    --mushaf-canvas: #220D14;
+    --mushaf-frame-bg: #2D121B;
+    --mushaf-filter: invert(0.92) hue-rotate(180deg) contrast(1.06);
+}
+html[data-theme-id="burgundy_gold"][data-theme="light"] {
+    --bg-solid: #FCF7F6;
+    --bg-grad: linear-gradient(180deg, #FCF7F6 0%, #F5EBE9 100%);
+    --bg-secondary: #F3E7E5;
+    --notch-bg: #F3E7E5;
+    --notch-border: rgba(179, 133, 52, 0.34);
+    --header-wrap-bg: rgba(252, 247, 246, 0.96);
+    --header-box-bg: #FFFFFF;
+    --card-bg: #FFFFFF;
+    --card-alt-bg: #F8EFEF;
+    --card-done-bg: #F3E9EB;
+    --arabic-bg: #FDF8F7;
+    --inst-bg: #F4E9E7;
+    --inst-text: #4E343B;
+    --text-primary: #4A1826;
+    --text-trans: #381B22;
+    --text-muted: #6E4B53;
+    --accent-gold: #8D641C;
+    --accent-secondary: #B38534;
+    --border-soft: rgba(179, 133, 52, 0.35);
+    --border-subtle: rgba(74, 24, 38, 0.14);
+    --border-strong: rgba(179, 133, 52, 0.62);
+    --ref-bg: rgba(179, 133, 52, 0.12);
+    --btn-bg: #5C1E30;
+    --btn-text: #FAF2EC;
+    --btn-primary-bg: linear-gradient(135deg, #5C1E30, #7B2B42);
+    --btn-primary-text: #FAF2EC;
+    --btn-done-bg: #F0DFE3;
+    --btn-done-text: #4A1826;
+    --chip-bg: rgba(74, 24, 38, 0.08);
+    --chip-text: #4A1826;
+    --mushaf-canvas: #F4ECE0;
+    --mushaf-frame-bg: #EFE6D5;
+    --mushaf-filter: none;
+}
+
+/* 5. Charcoal + Emerald */
+html[data-theme-id="charcoal_emerald"][data-theme="dark"] {
+    --bg-solid: #141718;
+    --bg-grad: linear-gradient(180deg, #1D2223 0%, #141718 65%, #101314 100%);
+    --bg-secondary: #181C1D;
+    --notch-bg: #181C1D;
+    --notch-border: rgba(76, 196, 150, 0.34);
+    --header-wrap-bg: rgba(24, 28, 29, 0.94);
+    --header-box-bg: #222829;
+    --card-bg: #222829;
+    --card-alt-bg: #1B2021;
+    --card-done-bg: #182320;
+    --arabic-bg: #161A1B;
+    --inst-bg: #1D2324;
+    --inst-text: #C8D3D0;
+    --text-primary: #F2F4F3;
+    --text-trans: #E3E9E7;
+    --text-muted: #B5C2BE;
+    --accent-gold: #4CC496;
+    --accent-secondary: #2EA075;
+    --border-soft: rgba(76, 196, 150, 0.36);
+    --border-subtle: rgba(76, 196, 150, 0.20);
+    --border-strong: rgba(76, 196, 150, 0.65);
+    --ref-bg: rgba(76, 196, 150, 0.14);
+    --btn-bg: #193D31;
+    --btn-text: #A9EDD0;
+    --btn-primary-bg: linear-gradient(135deg, #4CC496, #2EA075);
+    --btn-primary-text: #101615;
+    --btn-done-bg: #1D5742;
+    --btn-done-text: #F2F4F3;
+    --chip-bg: rgba(76, 196, 150, 0.14);
+    --chip-text: #CFF6E5;
+    --mushaf-canvas: #15191A;
+    --mushaf-frame-bg: #1B2021;
+    --mushaf-filter: invert(0.92) hue-rotate(180deg) contrast(1.06);
+}
+html[data-theme-id="charcoal_emerald"][data-theme="light"] {
+    --bg-solid: #F6F7F7;
+    --bg-grad: linear-gradient(180deg, #F6F7F7 0%, #EAEFED 100%);
+    --bg-secondary: #E8ECEB;
+    --notch-bg: #E8ECEB;
+    --notch-border: rgba(24, 143, 102, 0.34);
+    --header-wrap-bg: rgba(246, 247, 247, 0.96);
+    --header-box-bg: #FFFFFF;
+    --card-bg: #FFFFFF;
+    --card-alt-bg: #F0F4F2;
+    --card-done-bg: #E5F3ED;
+    --arabic-bg: #F8FAFA;
+    --inst-bg: #EBF0EE;
+    --inst-text: #32403C;
+    --text-primary: #102821;
+    --text-trans: #192321;
+    --text-muted: #4F5D59;
+    --accent-gold: #0F7552;
+    --accent-secondary: #188F66;
+    --border-soft: rgba(24, 143, 102, 0.35);
+    --border-subtle: rgba(16, 40, 33, 0.14);
+    --border-strong: rgba(24, 143, 102, 0.62);
+    --ref-bg: rgba(24, 143, 102, 0.12);
+    --btn-bg: #125C43;
+    --btn-text: #FFFFFF;
+    --btn-primary-bg: linear-gradient(135deg, #125C43, #188F66);
+    --btn-primary-text: #FFFFFF;
+    --btn-done-bg: #D9EFE5;
+    --btn-done-text: #102821;
+    --chip-bg: rgba(15, 117, 82, 0.08);
+    --chip-text: #0F7552;
+    --mushaf-canvas: #F4ECE0;
+    --mushaf-frame-bg: #EFE6D5;
+    --mushaf-filter: none;
+}
+
+/* 6. Sandstone + Olive */
+html[data-theme-id="sandstone_olive"][data-theme="dark"] {
+    --bg-solid: #1C1913;
+    --bg-grad: linear-gradient(180deg, #29241B 0%, #1C1913 65%, #15120E 100%);
+    --bg-secondary: #221E16;
+    --notch-bg: #221E16;
+    --notch-border: rgba(200, 184, 106, 0.34);
+    --header-wrap-bg: rgba(34, 30, 22, 0.94);
+    --header-box-bg: #302B20;
+    --card-bg: #302B20;
+    --card-alt-bg: #262118;
+    --card-done-bg: #25261B;
+    --arabic-bg: #1D1A13;
+    --inst-bg: #28241B;
+    --inst-text: #D6CEB8;
+    --text-primary: #F7F1E4;
+    --text-trans: #EDE6D6;
+    --text-muted: #C9C1AD;
+    --accent-gold: #C8B86A;
+    --accent-secondary: #9DAE63;
+    --border-soft: rgba(200, 184, 106, 0.36);
+    --border-subtle: rgba(200, 184, 106, 0.22);
+    --border-strong: rgba(200, 184, 106, 0.65);
+    --ref-bg: rgba(200, 184, 106, 0.14);
+    --btn-bg: #3D3B26;
+    --btn-text: #EAE2C4;
+    --btn-primary-bg: linear-gradient(135deg, #C8B86A, #9DAE63);
+    --btn-primary-text: #1C1913;
+    --btn-done-bg: #464D2C;
+    --btn-done-text: #F7F1E4;
+    --chip-bg: rgba(200, 184, 106, 0.13);
+    --chip-text: #F7F1E4;
+    --mushaf-canvas: #1D1A13;
+    --mushaf-frame-bg: #262118;
+    --mushaf-filter: invert(0.92) hue-rotate(180deg) contrast(1.06);
+}
+html[data-theme-id="sandstone_olive"][data-theme="light"] {
+    --bg-solid: #FAF6ED;
+    --bg-grad: linear-gradient(180deg, #FAF6ED 0%, #EFE8D8 100%);
+    --bg-secondary: #EDE4D2;
+    --notch-bg: #EDE4D2;
+    --notch-border: rgba(138, 122, 58, 0.34);
+    --header-wrap-bg: rgba(250, 246, 237, 0.96);
+    --header-box-bg: #FFFFFF;
+    --card-bg: #FFFFFF;
+    --card-alt-bg: #F5EFE2;
+    --card-done-bg: #EDEFE3;
+    --arabic-bg: #FCF9F2;
+    --inst-bg: #EEE6D5;
+    --inst-text: #454132;
+    --text-primary: #2D3617;
+    --text-trans: #353020;
+    --text-muted: #5E5A48;
+    --accent-gold: #5D6B2A;
+    --accent-secondary: #8A7A3A;
+    --border-soft: rgba(138, 122, 58, 0.35);
+    --border-subtle: rgba(45, 54, 23, 0.14);
+    --border-strong: rgba(138, 122, 58, 0.62);
+    --ref-bg: rgba(138, 122, 58, 0.12);
+    --btn-bg: #4D5923;
+    --btn-text: #FAF6ED;
+    --btn-primary-bg: linear-gradient(135deg, #4D5923, #687833);
+    --btn-primary-text: #FAF6ED;
+    --btn-done-bg: #E3E8D3;
+    --btn-done-text: #2D3617;
+    --chip-bg: rgba(77, 89, 35, 0.08);
+    --chip-text: #2D3617;
+    --mushaf-canvas: #F4ECE0;
+    --mushaf-frame-bg: #EFE6D5;
+    --mushaf-filter: none;
+}

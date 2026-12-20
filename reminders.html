@@ -10,9 +10,12 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Daily Azkar">
     <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="stylesheet" href="css/theme_tokens.css" />
+    <script src="js/daily_theme.js"></script>
     <link rel="stylesheet" href="pwa.css">
     <script src="pwa.js"></script>
     <script src="data/bhatkal_shafi.js"></script>
+    <script src="api/india-prayer/india-engine.js?v=4.0"></script>
     <script src="prayer_engine.js"></script>
 
     <style>
@@ -135,6 +138,23 @@
         .r-btn-gold:active, .r-btn-dark:active { transform: scale(0.97); }
 
         .r-status-msg { font-size: 13.5px; color: #4CE099; margin-top: 8px; min-height: 18px; }
+        html[data-theme] body { background-color: var(--bg-solid); background-image: var(--bg-grad); color: var(--text-primary); }
+        html[data-theme] .global-notch { background-color: var(--notch-bg); border-bottom-color: var(--notch-border); color: var(--text-primary); }
+        html[data-theme] .global-notch .ar-text { color: var(--accent-gold); }
+        html[data-theme] .global-notch .en-text { color: var(--text-primary); }
+        html[data-theme] .header-box { background: var(--header-box-bg); border-color: var(--border-strong); color: var(--accent-gold); }
+        html[data-theme="light"] .header-box { color: var(--text-primary); }
+        html[data-theme] .r-warning { background: var(--ref-bg); border-color: var(--border-soft); color: var(--text-trans); }
+        html[data-theme] .r-card { background: var(--card-bg); border-color: var(--border-soft); color: var(--text-primary); }
+        html[data-theme] .r-card-title { color: var(--accent-gold); border-bottom-color: var(--border-soft); }
+        html[data-theme] .r-row { border-bottom-color: var(--border-subtle); }
+        html[data-theme] .r-row-name { color: var(--text-primary); }
+        html[data-theme] .r-row-sub,
+        html[data-theme] #icsDesc { color: var(--text-muted) !important; }
+        html[data-theme] .r-select,
+        html[data-theme] .r-time { background: var(--arabic-bg); color: var(--text-primary); border-color: var(--border-soft); }
+        html[data-theme] .r-btn-gold { background: var(--btn-primary-bg); color: var(--btn-primary-text); }
+        html[data-theme] .r-btn-dark { background: var(--btn-bg); color: var(--btn-text); border-color: var(--border-strong); }
     </style>
 </head>
 <body>
@@ -273,7 +293,7 @@
                 btnTest: '🧪 ٹیسٹ الرٹ چیک کریں',
                 secPrayers: 'نمازوں کے اوقات اور پیشگی یاد دہانی',
                 prayers: { fajr: 'فجر', dhuhr: 'ظہر', asr: 'عصر', maghrib: 'مغرب', isha: 'عشاء' },
-                preOpts: { '0': 'کوئی پیشگی نہیں', '5': '5 منٹ پہلے', '10': '10 منٹ پہلے', '15': '15 منٹ پہلے' },
+                preOpts: { '0': 'کوئی پیشگی نہیں', '5': '5 منٹ پہلے', '10': '10 منٹ پہلے', '15': '15 منٹ پہلے', '20': '20 منٹ پہلے', '30': '30 منٹ پہلے' },
                 secAzkar: 'روزانہ اذکار اور اسلامی یاد دہانیاں',
                 morning: 'صبح کے اذکار',
                 evening: 'شام کے اذکار',
@@ -304,7 +324,7 @@
                 btnTest: '🧪 تجربة التنبيه الآن',
                 secPrayers: 'تنبيهات الصلوات والتذكير المسبق',
                 prayers: { fajr: 'الفجر', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' },
-                preOpts: { '0': 'بدون تذكير مسبق', '5': 'قبل 5 دقائق', '10': 'قبل 10 دقائق', '15': 'قبل 15 دقيقة' },
+                preOpts: { '0': 'بدون تذكير مسبق', '5': 'قبل 5 دقائق', '10': 'قبل 10 دقائق', '15': 'قبل 15 دقيقة', '20': 'قبل 20 دقيقة', '30': 'قبل 30 دقيقة' },
                 secAzkar: 'أذكار اليوم والجمعة ورمضان',
                 morning: 'أذكار الصباح',
                 evening: 'أذكار المساء',
@@ -335,7 +355,7 @@
                 btnTest: '🧪 Test Foreground Alert',
                 secPrayers: 'Prayer Reminders & Pre-Prayer Intervals',
                 prayers: { fajr: 'Fajr', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' },
-                preOpts: { '0': 'No pre-alert', '5': '5 min before', '10': '10 min before', '15': '15 min before' },
+                preOpts: { '0': 'No pre-alert', '5': '5 min before', '10': '10 min before', '15': '15 min before', '20': '20 min before', '30': '30 min before' },
                 secAzkar: 'Daily Azkar & Islamic Reminders',
                 morning: 'Morning Azkar',
                 evening: 'Evening Azkar',
@@ -366,7 +386,7 @@
                 btnTest: '🧪 ফোরগ্রাউন্ড অ্যালার্ট পরীক্ষা',
                 secPrayers: 'নামাজের রিমাইন্ডার ও পূর্ববর্তী সময়',
                 prayers: { fajr: 'ফজর', dhuhr: 'জোহর', asr: 'আছর', maghrib: 'মাগরিব', isha: 'এশা' },
-                preOpts: { '0': 'পূর্ববর্তী নয়', '5': '৫ মিনিট আগে', '10': '১০ মিনিট আগে', '15': '১৫ মিনিট আগে' },
+                preOpts: { '0': 'পূর্ববর্তী নয়', '5': '৫ মিনিট আগে', '10': '১০ মিনিট আগে', '15': '১৫ মিনিট আগে', '20': '২০ মিনিট আগে', '30': '৩০ মিনিট আগে' },
                 secAzkar: 'দৈনিক আজকার ও ইসলামী রিমাইন্ডার',
                 morning: 'সকালের আজকার',
                 evening: 'সন্ধ্যার আজকার',
@@ -397,7 +417,7 @@
                 btnTest: '🧪 फ़ोरग्राउंड अलर्ट जाँचें',
                 secPrayers: 'नमाज़ रिमाइंडर और पूर्व-सूचना अंतराल',
                 prayers: { fajr: 'फ़ज्र', dhuhr: 'ज़ुहर', asr: 'अस्र', maghrib: 'मग़रिब', isha: 'इशा' },
-                preOpts: { '0': 'पूर्व अलर्ट नहीं', '5': '5 मिनट पहले', '10': '10 मिनट पहले', '15': '15 मिनट पहले' },
+                preOpts: { '0': 'पूर्व अलर्ट नहीं', '5': '5 मिनट पहले', '10': '10 मिनट पहले', '15': '15 मिनट पहले', '20': '20 मिनट पहले', '30': '30 मिनट पहले' },
                 secAzkar: 'दैनिक अज़कार व इस्लामी रिमाइंडर',
                 morning: 'सुबह के अज़कार',
                 evening: 'शाम के अज़कार',
@@ -478,6 +498,8 @@
                             '<option value="5"' + (p.pre === 5 ? ' selected' : '') + '>' + d.preOpts['5'] + '</option>' +
                             '<option value="10"' + (p.pre === 10 ? ' selected' : '') + '>' + d.preOpts['10'] + '</option>' +
                             '<option value="15"' + (p.pre === 15 ? ' selected' : '') + '>' + d.preOpts['15'] + '</option>' +
+                            '<option value="20"' + (p.pre === 20 ? ' selected' : '') + '>' + d.preOpts['20'] + '</option>' +
+                            '<option value="30"' + (p.pre === 30 ? ' selected' : '') + '>' + d.preOpts['30'] + '</option>' +
                         '</select>' +
                         '<label class="r-switch"><input type="checkbox" id="sw_' + k + '"' + (p.enabled ? ' checked' : '') + ' onchange="saveFromUI()"><span class="r-slider"></span></label>' +
                     '</div>' +
@@ -624,9 +646,43 @@
                 }
             }
 
-            // Priority 2: Offline astronomical engine if location & timezone are reliable
+            // Priority 1.5: India Standard (-102) & India Extended (-103)
             var lat = parseFloat(localStorage.getItem('savedLat'));
             var lon = parseFloat(localStorage.getItem('savedLon'));
+            if ((methodId === -102 || methodId === -103) && !isNaN(lat) && !isNaN(lon) && window.IndiaPrayerAPI && typeof window.IndiaPrayerAPI.getTimes === 'function') {
+                var iRes = window.IndiaPrayerAPI.getTimes({
+                    mode: 'formula',
+                    date: new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()),
+                    lat: lat,
+                    lng: lon,
+                    utcOffset: 5.5,
+                    fajrAngle: methodId === -103 ? 18.5 : 18.0,
+                    ishaAngle: methodId === -103 ? null : 18.0,
+                    ishaMinutesAfterMaghrib: methodId === -103 ? 90 : null,
+                    asrFactor: asrSchool === 0 ? 1 : 2
+                });
+                if (iRes && iRes.ok && iRes.times) {
+                    function toMins12(s12) {
+                        var m = /^\s*(\d{1,2}):(\d{2})\s*(AM|PM)\s*$/i.exec(s12 || '');
+                        if (!m) return null;
+                        var h = parseInt(m[1], 10);
+                        var min = parseInt(m[2], 10);
+                        var ap = m[3].toUpperCase();
+                        if (ap === 'PM' && h !== 12) h += 12;
+                        if (ap === 'AM' && h === 12) h = 0;
+                        return h * 60 + min;
+                    }
+                    return {
+                        fajr:    (toMins12(iRes.times.fajr) + (pOffsets.fajr || 0) + 1440) % 1440,
+                        dhuhr:   (toMins12(iRes.times.dhuhr) + (pOffsets.dhuhr || 0) + 1440) % 1440,
+                        asr:     (toMins12(iRes.times.asr) + (pOffsets.asr || 0) + 1440) % 1440,
+                        maghrib: (toMins12(iRes.times.maghrib) + (pOffsets.maghrib || 0) + 1440) % 1440,
+                        isha:    (toMins12(iRes.times.isha) + (pOffsets.isha || 0) + 1440) % 1440
+                    };
+                }
+            }
+
+            // Priority 2: Offline astronomical engine if location & timezone are reliable
             if (!isNaN(lat) && !isNaN(lon) && window.DailyAzkarEngine) {
                 var tz = DailyAzkarEngine.resolveTzHours(lon, dateObj, localStorage.getItem('savedTimeZone') || '');
                 if (tz !== null) {

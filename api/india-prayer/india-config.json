@@ -1,0 +1,53 @@
+{
+  "api": {
+    "name": "Indian Standard Prayer Times",
+    "id": "indian-standard-prayer-times",
+    "version": "4.0.0",
+    "country": "India",
+    "countryCode": "IN",
+    "timezone": "Asia/Kolkata",
+    "utcOffset": 5.5
+  },
+  "defaultMethodId": "indian_standard_18",
+  "defaultLocation": {
+    "label": "Shiroor, Karnataka",
+    "lat": 13.8617,
+    "lng": 74.6361
+  },
+  "methods": [
+    {
+      "id": "indian_standard_18",
+      "label": "India Standard (18°)",
+      "mode": "formula",
+      "fajrAngle": 18.0,
+      "ishaAngle": 18.0,
+      "ishaMinutesAfterMaghrib": null,
+      "asrFactor": 2,
+      "offsets": {
+        "fajr": 0,
+        "sunrise": 0,
+        "dhuhr": 0,
+        "asr": 0,
+        "maghrib": 0,
+        "isha": 0
+      }
+    },
+    {
+      "id": "indian_extended_18_5",
+      "label": "India Extended (18.5° / +90m)",
+      "mode": "formula",
+      "fajrAngle": 18.5,
+      "ishaAngle": null,
+      "ishaMinutesAfterMaghrib": 90,
+      "asrFactor": 2,
+      "offsets": {
+        "fajr": 0,
+        "sunrise": 0,
+        "dhuhr": 0,
+        "asr": 0,
+        "maghrib": 0,
+        "isha": 0
+      }
+    }
+  ]
+}

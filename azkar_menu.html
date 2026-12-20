@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0A1F19">
     <title>Daily Azkar</title>
     <link rel="manifest" href="manifest.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -11,6 +12,8 @@
     <link rel="apple-touch-icon" href="icon-192.png">
     <link rel="stylesheet" href="pwa.css">
     <script src="pwa.js"></script>
+    <script src="js/daily_theme.js"></script>
+    <script src="js/azkar_typography.js"></script>
     <style>
         * { font-weight: normal !important; }
 
@@ -19,79 +22,109 @@
         @font-face { font-family: 'Amiri'; src: url('fonts/amiri.ttf'); font-display: swap; }
         @font-face { font-family: 'TiroHindi'; src: url('fonts/tiro_hindi.ttf'); font-display: swap; }
         @font-face { font-family: 'TiroBangla'; src: url('fonts/tiro_bangla.ttf'); font-display: swap; }
-        
+
         :root {
-            /* 🌟 Notch bar ki height fix ki gayi hai 🌟 */
             --notch-height: calc(max(4px, env(safe-area-inset-top)) + 28px);
+            --bg-solid: #0F2821;
+            --bg-grad: linear-gradient(160deg, #14352B 0%, #0F2821 55%, #0C211B 100%);
+            --overlay-bg: rgba(15, 40, 33, 0.82);
+            --notch-bg: #133128;
+            --notch-border: rgba(226, 194, 112, 0.36);
+            --header-bg: linear-gradient(145deg, #194135, #133329);
+            --card-bg: linear-gradient(155deg, #183E32 0%, #133329 100%);
+            --card-active: linear-gradient(155deg, #1F4D3E 0%, #173C30 100%);
+            --text-primary: #F5F1E6;
+            --accent-gold: #E2C270;
+            --border-soft: rgba(226, 194, 112, 0.45);
+            --border-strong: #E2C270;
+            --icon-bg: rgba(226, 194, 112, 0.14);
+            --icon-border: rgba(226, 194, 112, 0.4);
+            --card-shadow: 0 6px 16px rgba(6, 20, 16, 0.28);
+        }
+
+        html[data-theme="light"] {
+            --bg-solid: #FAF7F0;
+            --bg-grad: linear-gradient(160deg, #FAF7F0 0%, #F5F1E6 60%, #EFEAE0 100%);
+            --overlay-bg: rgba(250, 247, 240, 0.88);
+            --notch-bg: #F3EFE4;
+            --notch-border: #D6DFD8;
+            --header-bg: linear-gradient(145deg, #FFFFFF, #F3EFE4);
+            --card-bg: linear-gradient(155deg, #FFFFFF 0%, #F3EFE4 100%);
+            --card-active: #EFE9DA;
+            --text-primary: #0B3B2E;
+            --accent-gold: #8A6518;
+            --border-soft: #D6DFD8;
+            --border-strong: #B68D2C;
+            --icon-bg: rgba(182, 141, 44, 0.12);
+            --icon-border: rgba(182, 141, 44, 0.42);
+            --card-shadow: 0 4px 12px rgba(11, 59, 46, 0.08);
         }
 
         /* --- 2. DYNAMIC FONT HANDLING --- */
-        /* Urdu -> Jameel Noori */
         html[lang="ur"] body { font-family: 'MyUrduFont', 'Arial', sans-serif; }
-        /* English -> Clean Latin */
-        html[lang="en"] body { font-family: 'MyUrduFont', sans-serif; }
-        /* Arabic -> Amiri */
+        html[lang="en"] body { font-family: 'MyUrduFont', 'Jameel Noori Nastaleeq', 'Jameel', sans-serif; }
         html[lang="ar"] body { font-family: 'Amiri', serif; }
-        /* Bangla -> System Bengali */
         html[lang="bn"] body { font-family: 'TiroBangla', 'Noto Sans Bengali', 'Noto Serif Bengali', 'Roboto', sans-serif; }
         html[lang="hi"] body { font-family: 'TiroHindi', 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif; }
 
         /* --- 3. MAIN LAYOUT SETTINGS --- */
         html, body {
             height: 100%; width: 100%; margin: 0; padding: 0;
-            overflow: hidden; /* Main Scroll Locked */
-            background-color: #061F18;
-            background-image: linear-gradient(160deg, #092B21 0%, #061F18 55%, #041510 100%);
+            overflow: hidden;
+            background-color: var(--bg-solid);
+            background-image: var(--bg-grad);
             background-repeat: no-repeat;
             background-position: center center;
             background-attachment: fixed;
             background-size: cover;
             text-align: center;
+            color: var(--text-primary);
         }
 
-        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(6, 31, 24, 0.88); z-index: -1; }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: var(--overlay-bg); z-index: -1; }
 
-        /* 🌟 GLOBAL FIXED NOTCH BAR (Always Visible) 🌟 */
+        /* 🌟 GLOBAL FIXED NOTCH BAR 🌟 */
         .global-notch {
             position: fixed; top: 0; left: 0; width: 100%; height: var(--notch-height);
             display: flex; justify-content: space-between; align-items: center; padding: 0 14px; box-sizing: border-box;
-            background-color: #061F18; border-bottom: 1px solid rgba(212, 175, 55, 0.28); color: #e0f2f1; font-size: 13px; z-index: 500;
-            direction: ltr; box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+            background-color: var(--notch-bg); border-bottom: 1px solid var(--notch-border); color: var(--text-primary); font-size: calc(13px * var(--global-font-scale, 1)); z-index: 500;
+            direction: ltr; box-shadow: 0 1px 3px rgba(0,0,0,0.16);
         }
-        .global-notch .ar-text { font-family: 'Amiri', serif; font-size: 16px; color: #E6C265; direction: rtl;}
-        .global-notch .en-text { font-family: inherit; color: #E6C265; letter-spacing: 1px; }
+        .global-notch .ar-text { font-family: 'Amiri', serif; font-size: calc(16px * var(--global-font-scale, 1)); color: var(--accent-gold); direction: rtl; }
+        .global-notch .en-text { font-family: 'MyUrduFont', 'Jameel Noori Nastaleeq', 'Jameel', sans-serif; color: var(--text-primary); letter-spacing: 0.6px; }
 
         /* --- 4. APP CONTAINER --- */
         .app-container {
             display: flex; flex-direction: column;
             height: 100%; width: 100%;
-            max-width: 900px; /* Tablet Friendly Width Increased */
+            max-width: 900px;
             margin: 0 auto;
-            padding-top: var(--notch-height); /* Patti ke niche se shuru ho */
+            padding-top: var(--notch-height);
             box-sizing: border-box;
         }
 
         /* --- 5. FIXED HEADER --- */
         .fixed-header {
-            flex: 0 0 auto; width: 100%; 
-            padding: 10px; box-sizing: border-box; z-index: 10;
+            flex: 0 0 auto; width: 100%;
+            padding: 10px 14px 4px 14px; box-sizing: border-box; z-index: 10;
         }
 
-        .header-box { 
-            background: linear-gradient(145deg, #0D362A, #08241B); border: 1px solid rgba(212, 175, 55, 0.55); color: #E6C265; padding: 15px; 
-            border-radius: 15px; 
-            width: 100%; box-sizing: border-box; margin: 0; margin-bottom: 10px;
-            font-size: 22px; font-weight: normal; 
-            
-            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        .header-box {
+            background: var(--header-bg);
+            border: 1px solid var(--border-strong);
+            color: var(--accent-gold); padding: 14px 16px;
+            border-radius: 15px;
+            width: 100%; box-sizing: border-box; margin: 0 0 8px 0;
+            font-size: calc(22px * var(--global-font-scale, 1)); font-weight: normal;
+            box-shadow: var(--card-shadow);
         }
 
         /* --- 6. SCROLLABLE CONTENT --- */
         .scrollable-content {
             flex: 1; overflow-y: auto; width: 100%;
-            padding: 15px; box-sizing: border-box;
-            padding-bottom: 16px;
-            -webkit-overflow-scrolling: touch; 
+            padding: 14px; box-sizing: border-box;
+            padding-bottom: 24px;
+            -webkit-overflow-scrolling: touch;
             scrollbar-width: none; -ms-overflow-style: none;
             display: flex; flex-direction: column; align-items: center;
         }
@@ -99,48 +132,96 @@
 
         /* --- 7. GRID SYSTEM (Mobile Default) --- */
         .grid-container {
-            display: grid; 
-            grid-template-columns: 1fr 1fr; /* Mobile: 2 Columns */
-            gap: 15px; width: 100%; padding-bottom: 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px; width: 100%; padding-bottom: 20px;
         }
 
-        /* --- TABLET MODE (3 ITEMS IN ONE LINE FOR 6 BUTTONS) --- */
         @media (min-width: 650px) {
-            .grid-container { 
-                grid-template-columns: repeat(3, 1fr); /* 3 Columns for bigger screens */
-                gap: 15px; 
+            .grid-container {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 16px;
             }
-            .grid-item { height: 130px !important; padding: 10px !important; }
-            .item-title { font-size: 20px !important; }
-            .icon svg { width: 45px !important; height: 45px !important; }
+            .grid-item { height: 138px !important; padding: 12px !important; }
+            .item-title { font-size: calc(19px * var(--global-font-scale, 1)) !important; }
+            .icon { width: 52px !important; height: 52px !important; }
+            .icon svg { width: 28px !important; height: 28px !important; }
         }
 
         /* --- ITEMS STYLING --- */
         .grid-item {
-            background: linear-gradient(155deg, #FCFBF7, #F1ECE0);
-            padding: 20px 10px; border-radius: 20px; 
+            background: var(--card-bg);
+            padding: 18px 10px; border-radius: 18px;
             text-align: center; text-decoration: none;
-            color: #0F3D2E; 
-            box-shadow: 0 4px 8px rgba(0,0,0,0.3); 
-            border: 1px solid rgba(212, 175, 55, 0.65);
-            display: flex; flex-direction: column; 
-            align-items: center; justify-content: center; 
-            height: 140px; transition: transform 0.1s;
+            color: var(--text-primary);
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border-soft);
+            border-bottom: 3px solid var(--border-strong);
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            height: 142px; box-sizing: border-box;
+            transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
         }
-        .grid-item:active { transform: scale(0.95); background: #e8f5e9; }
-        
-        .icon svg { width: 44px; height: 44px; margin-bottom: 10px; }
-        .item-title { font-size: 18px; font-weight: normal; white-space: nowrap; }
+        .grid-item:active {
+            transform: scale(0.96);
+            background: var(--card-active);
+            border-color: var(--border-strong);
+        }
+
+        .icon {
+            width: 54px; height: 54px; border-radius: 50%;
+            background: var(--icon-bg);
+            border: 1px solid var(--icon-border);
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 12px; flex-shrink: 0;
+        }
+        .icon svg { width: 28px; height: 28px; display: block; stroke: var(--accent-gold); }
+        .item-title { font-size: calc(18px * var(--global-font-scale, 1)); font-weight: normal; color: var(--text-primary); line-height: 1.35; }
 
         /* --- BACK BUTTON --- */
-        .back-btn { 
-            display: inline-block; background: linear-gradient(145deg, #0D362A, #08241B); color: #E6C265; border: 1px solid rgba(212, 175, 55, 0.6); padding: 12px 40px; 
-            border-radius: 30px; text-decoration: none; margin-top: 10px; 
-            font-size: 22px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); transition: background 0.2s;
+        .back-btn {
+            display: inline-block; width: 100%; max-width: 340px; box-sizing: border-box;
+            background: var(--header-bg); color: var(--accent-gold);
+            border: 1px solid var(--border-strong); padding: 12px 32px;
+            border-radius: 14px; text-decoration: none; margin-top: 8px;
+            font-size: calc(20px * var(--global-font-scale, 1)); box-shadow: var(--card-shadow); transition: transform 0.15s, background 0.2s;
         }
-        .back-btn:active { background: rgba(0,0,0,0.8); transform: scale(0.95); }
+        .back-btn:active { background: var(--card-active); transform: scale(0.97); }
 
+        /* --- ISOLATED AZKAR ARABIC TYPOGRAPHY PANEL --- */
+        .azkar-typo-wrap { width: 100%; max-width: 540px; margin: 4px auto 12px auto; box-sizing: border-box; }
+        .azkar-typo-toggle {
+            width: 100%; background: var(--card-bg); color: var(--accent-gold);
+            border: 1px solid var(--border-soft); border-radius: 14px;
+            padding: 11px 16px; font-family: inherit; font-size: calc(16px * var(--global-font-scale, 1));
+            cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+            box-shadow: var(--card-shadow);
+        }
+        .azkar-typo-panel {
+            display: none; margin-top: 8px; padding: 14px; border-radius: 14px;
+            background: var(--card-bg); border: 1px solid var(--border-strong);
+            box-shadow: var(--card-shadow); text-align: start;
+        }
+        .azkar-typo-panel.open { display: block; }
+        .azkar-typo-note { font-size: calc(12.5px * var(--global-font-scale, 1)); color: var(--text-muted); margin-bottom: 10px; line-height: 1.5; }
+        .azkar-typo-row { margin-bottom: 10px; }
+        .azkar-typo-lbl { display: flex; justify-content: space-between; font-size: calc(14px * var(--global-font-scale, 1)); color: var(--accent-gold); margin-bottom: 4px; }
+        .azkar-typo-select, .azkar-typo-range { width: 100%; box-sizing: border-box; }
+        .azkar-typo-select {
+            padding: 8px 10px; border-radius: 9px; font-family: inherit; font-size: calc(14.5px * var(--global-font-scale, 1));
+            background: var(--arabic-bg); color: var(--text-primary); border: 1px solid var(--border-soft);
+        }
+        .azkar-typo-preview {
+            margin: 10px 0; padding: 14px 12px; border-radius: 10px; text-align: center;
+            background: var(--arabic-bg); border: 1px solid var(--border-soft); color: var(--text-primary);
+        }
+        .azkar-typo-reset {
+            width: 100%; padding: 8px 12px; border-radius: 10px; cursor: pointer; font-family: inherit; font-size: calc(14px * var(--global-font-scale, 1));
+            background: var(--btn-bg); color: var(--btn-text); border: 1px solid var(--border-strong);
+        }
     </style>
+    <link rel="stylesheet" href="css/theme_tokens.css" />
 </head>
 <body>
 
@@ -155,42 +236,42 @@
 
         <div class="fixed-header">
             <div class="header-box pwa-header-has-back">
-                <a href="index.html" class="pwa-top-back-btn" onclick="return DailyAzkarPWA.goBack('index.html', event)">
-                    <svg viewBox="0 0 24 24"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
-                    <span class="pwa-top-back-label">واپس</span>
-                </a>
-                <span class="pwa-header-title" id="page_title">روزانہ کے اذکار</span>
-                <span class="pwa-header-spacer" aria-hidden="true"></span>
-            </div>
+            <a href="index.html" class="pwa-top-back-btn" onclick="return DailyAzkarPWA.goBack('index.html', event)">
+                <svg viewBox="0 0 24 24"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+                <span class="pwa-top-back-label">واپس</span>
+            </a>
+            <span class="pwa-header-title" id="page_title">روزانہ کے اذکار</span>
+            <span class="pwa-header-spacer" aria-hidden="true"></span>
+        </div>
         </div>
 
         <div class="scrollable-content">
-            
+
             <div class="grid-container">
-                
+
                 <a href="morning.html" class="grid-item">
-                    <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#FF9800" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg></div>
+                    <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#E6C265" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg></div>
                     <span class="item-title" id="txt_morning">صبح کے اذکار</span>
                 </a>
 
                 <a href="evening.html" class="grid-item">
-                    <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#00796B" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></div>
+                    <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#E6C265" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></div>
                     <span class="item-title" id="txt_evening">شام کے اذکار</span>
                 </a>
 
                 <a href="sleeping.html" class="grid-item">
-                    <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#673AB7" stroke-width="2"><path d="M9 18v-6l9-2-9-2v-6l-7 3v13z"/></svg></div>
+                    <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#E6C265" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18v-6l9-2-9-2v-6l-7 3v13z"/></svg></div>
                     <span class="item-title" id="txt_sleep">سونے کے اذکار</span>
                 </a>
 
                 <a href="salah.html" class="grid-item">
-                    <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#C62828" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+                    <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#E6C265" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
                     <span class="item-title" id="txt_salah">نماز کے بعد</span>
                 </a>
 
                 <a href="jawami_dua.html" class="grid-item">
                     <div class="icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="#2e7d32" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="#E6C265" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"></path>
                             <path d="M14 4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"></path>
                             <path d="M10 4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"></path>
@@ -205,13 +286,41 @@
 
                 <a href="munasabat.html" class="grid-item">
                     <div class="icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="#3f51b5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="#E6C265" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
                         </svg>
                     </div>
                     <span class="item-title" id="txt_munasabat">روزمرہ کی دعائیں</span>
                 </a>
 
+            </div>
+
+            <div class="azkar-typo-wrap">
+                <button type="button" class="azkar-typo-toggle" onclick="toggleAzkarTypoPanel()">
+                    <span id="txt_typo_btn">عربی فونٹ اور سائز (اذکار)</span>
+                    <span id="typo_chevron">▾</span>
+                </button>
+                <div class="azkar-typo-panel" id="azkarTypoPanel">
+                    <div class="azkar-typo-note" id="txt_typo_note">یہ سیٹنگ صرف اذکار اور دعا کے صفحات پر لاگو ہوگی۔</div>
+                    <div class="azkar-typo-row">
+                        <label class="azkar-typo-lbl" for="azkarFontSelect"><span id="txt_typo_font_lbl">عربی فونٹ</span></label>
+                        <select id="azkarFontSelect" class="azkar-typo-select" onchange="onAzkarTypoChange()">
+                            <option value="amiri">Amiri (Default)</option>
+                            <option value="uthman">KFGQPC Uthman Taha Naskh</option>
+                            <option value="scheherazade">Scheherazade New</option>
+                            <option value="noto_naskh">Noto Naskh Arabic</option>
+                        </select>
+                    </div>
+                    <div class="azkar-typo-row">
+                        <div class="azkar-typo-lbl">
+                            <span id="txt_typo_size_lbl">عربی سائز</span>
+                            <span id="azkarSizeBadge">23px</span>
+                        </div>
+                        <input type="range" id="azkarSizeRange" class="azkar-typo-range" min="18" max="38" step="1" value="23" oninput="onAzkarTypoChange()" />
+                    </div>
+                    <div class="azkar-typo-preview" id="azkarFontPreview">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ۝ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ</div>
+                    <button type="button" class="azkar-typo-reset" id="btn_typo_reset" onclick="resetAzkarTypo()">ڈیفالٹ بحال کریں</button>
+                </div>
             </div>
 
             <a href="index.html" onclick="goBackSafe('index.html'); return false;" class="back-btn" id="btn_back">واپس جائیں</a>
@@ -221,8 +330,15 @@
 
     <script>
         function goBackSafe(fallbackUrl) {
-            if (window.DailyAzkarPWA) { return DailyAzkarPWA.goBack(fallbackUrl); }
+            if (window.DailyAzkarBridge && typeof window.DailyAzkarBridge.navigateBackTo === 'function') {
+                window.DailyAzkarBridge.navigateBackTo(fallbackUrl);
+                return false;
+            }
+            if (window.DailyAzkarPWA) {
+                return DailyAzkarPWA.goBack(fallbackUrl);
+            }
             window.location.href = fallbackUrl;
+            return false;
         }
 
         const translations = {
@@ -235,7 +351,12 @@
                 salah: "نماز کے بعد",
                 jawami: "جوامع الدعاء",
                 munasabat: "روزمرہ کی دعائیں",
-                back: "واپس جائیں"
+                back: "واپس جائیں",
+                typo_btn: "اذکار عربی فونٹ اور سائز",
+                typo_note: "صرف اذکار اور دعا کے صفحات کے لیے (باقی ایپ متاثر نہیں ہوگی)۔",
+                typo_font: "عربی خط",
+                typo_size: "عربی سائز",
+                typo_reset: "ڈیفالٹ بحال کریں"
             },
             ar: {
                 dir: "rtl",
@@ -246,7 +367,12 @@
                 salah: "أذكار بعد الصلاة",
                 jawami: "جوامع الدعاء",
                 munasabat: "أدعية المناسبات",
-                back: "رجوع"
+                back: "رجوع",
+                typo_btn: "خط وحجم الأذكار",
+                typo_note: "ينطبق على صفحات الأذكار والأدعية فقط دون تغيير بقية التطبيق.",
+                typo_font: "الخط العربي",
+                typo_size: "حجم الخط",
+                typo_reset: "إعادة للافتراضي"
             },
             en: {
                 dir: "ltr",
@@ -257,7 +383,12 @@
                 salah: "After Salah",
                 jawami: "Jawami' al-Dua",
                 munasabat: "Daily Occasions",
-                back: "Go Back"
+                back: "Go Back",
+                typo_btn: "Azkar Arabic Font & Size",
+                typo_note: "Applies only to the 6 Azkar & Dua reading pages.",
+                typo_font: "Arabic Font",
+                typo_size: "Arabic Size",
+                typo_reset: "Reset to Default"
             },
             bn: {
                 dir: "ltr",
@@ -268,7 +399,13 @@
                 salah: "সালাতের পর",
                 jawami: "জাওয়ামিউদ দুআ",
                 munasabat: "দৈনন্দিন দোয়া",
-                back: "ফিরে যান" },
+                back: "ফিরে যান",
+                typo_btn: "আজকার আরবি ফন্ট ও সাইজ",
+                typo_note: "শুধুমাত্র আজকার ও দোয়ার ৬টি পৃষ্ঠায় প্রযোজ্য।",
+                typo_font: "আরবি ফন্ট",
+                typo_size: "আরবি সাইজ",
+                typo_reset: "ডিফল্ট রিসেট"
+            },
             hi: {
                 dir: "ltr",
                 title: "दैनिक अज़कार",
@@ -278,7 +415,12 @@
                 salah: "नमाज़ के बाद",
                 jawami: "जवामिउद दुआ",
                 munasabat: "दैनिक अवसरों की दुआएँ",
-                back: "वापस जाएँ"
+                back: "वापस जाएँ",
+                typo_btn: "अज़कार अरबी फ़ॉन्ट व आकार",
+                typo_note: "यह केवल अज़कार और दुआ के 6 पृष्ठों पर लागू होगा।",
+                typo_font: "अरबी फ़ॉन्ट",
+                typo_size: "अरबी आकार",
+                typo_reset: "डिफ़ॉल्ट रीसेट करें"
             }
         };
 
@@ -287,11 +429,9 @@
             const data = translations[savedLang];
 
             if (data) {
-                // Apply Direction & Lang
                 document.documentElement.setAttribute("dir", data.dir);
                 document.documentElement.lang = savedLang;
 
-                // Apply Text
                 document.getElementById('page_title').innerText = data.title;
                 document.getElementById('txt_morning').innerText = data.morning;
                 document.getElementById('txt_evening').innerText = data.evening;
@@ -300,10 +440,45 @@
                 document.getElementById('txt_jawami').innerText = data.jawami;
                 document.getElementById('txt_munasabat').innerText = data.munasabat;
                 document.getElementById('btn_back').innerText = data.back;
+                document.getElementById('txt_typo_btn').innerText = data.typo_btn;
+                document.getElementById('txt_typo_note').innerText = data.typo_note;
+                document.getElementById('txt_typo_font_lbl').innerText = data.typo_font;
+                document.getElementById('txt_typo_size_lbl').innerText = data.typo_size;
+                document.getElementById('btn_typo_reset').innerText = data.typo_reset;
             }
+            syncAzkarTypoUi();
         }
 
-        // Run when page loads
+        function syncAzkarTypoUi() {
+            if (!window.AzkarTypography) return;
+            document.getElementById('azkarFontSelect').value = window.AzkarTypography.getFont();
+            const sz = window.AzkarTypography.getSize();
+            document.getElementById('azkarSizeRange').value = String(sz);
+            document.getElementById('azkarSizeBadge').innerText = sz + 'px';
+        }
+
+        function toggleAzkarTypoPanel() {
+            const p = document.getElementById('azkarTypoPanel');
+            const open = p.classList.toggle('open');
+            document.getElementById('typo_chevron').innerText = open ? '▴' : '▾';
+        }
+
+        function onAzkarTypoChange() {
+            if (!window.AzkarTypography) return;
+            const f = document.getElementById('azkarFontSelect').value;
+            const s = document.getElementById('azkarSizeRange').value;
+            const applied = window.AzkarTypography.setSettings(f, s, false);
+            document.getElementById('azkarSizeBadge').innerText = applied.size + 'px';
+        }
+
+        function resetAzkarTypo() {
+            if (!window.AzkarTypography) return;
+            const applied = window.AzkarTypography.reset();
+            document.getElementById('azkarFontSelect').value = applied.font;
+            document.getElementById('azkarSizeRange').value = String(applied.size);
+            document.getElementById('azkarSizeBadge').innerText = applied.size + 'px';
+        }
+
         window.onload = applyLanguage;
     </script>
 

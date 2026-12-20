@@ -2,6 +2,8 @@
 <html lang="ur" dir="rtl">
 <head>
     <meta charset="UTF-8">
+    <meta name="theme-color" content="#0A1F19">
+    <script src="js/daily_theme.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Daily Occasions Supplications</title>
     <link rel="manifest" href="manifest.json">
@@ -14,131 +16,296 @@
     <style>
         * { font-weight: normal !important; }
 
-        /* --- 1. FONTS SETUP --- */
+        /* --- 1. FONTS --- */
         @font-face { font-family: 'MyUrduFont'; src: url('fonts/jameel.ttf'); font-display: swap; }
         @font-face { font-family: 'Amiri'; src: url('fonts/amiri.ttf'); font-display: swap; }
         @font-face { font-family: 'TiroHindi'; src: url('fonts/tiro_hindi.ttf'); font-display: swap; }
         @font-face { font-family: 'TiroBangla'; src: url('fonts/tiro_bangla.ttf'); font-display: swap; }
-        
+
         :root {
-            /* 🌟 Notch bar ki height fix ki gayi hai 🌟 */
             --notch-height: calc(max(4px, env(safe-area-inset-top)) + 28px);
+            --bg-solid: #0F2821;
+            --bg-grad: linear-gradient(160deg, #14352B 0%, #0F2821 55%, #0C211B 100%);
+            --notch-bg: #133128;
+            --notch-border: rgba(226, 194, 112, 0.36);
+            --header-wrap-bg: linear-gradient(180deg, rgba(15, 40, 33, 0.98) 0%, rgba(15, 40, 33, 0.93) 100%);
+            --header-box-bg: linear-gradient(145deg, #194135, #133329);
+            --card-bg: linear-gradient(165deg, #173B30 0%, #123027 100%);
+            --card-done-bg: linear-gradient(165deg, #1D4A3B 0%, #15392D 100%);
+            --arabic-bg: #102B23;
+            --trans-bg: rgba(255, 255, 255, 0.055);
+            --inst-bg: rgba(226, 194, 112, 0.14);
+            --inst-text: #F2DF9F;
+            --text-primary: #F5F1E6;
+            --text-trans: #EBF3EF;
+            --text-muted: #C4DAD1;
+            --accent-gold: #E2C270;
+            --border-soft: rgba(226, 194, 112, 0.44);
+            --border-subtle: rgba(226, 194, 112, 0.18);
+            --border-strong: #E2C270;
+            --ref-bg: rgba(226, 194, 112, 0.16);
+            --btn-bg: linear-gradient(180deg, #1B4A3B 0%, #14372C 100%);
+            --btn-done-bg: linear-gradient(180deg, #E2C270 0%, #B68D2C 100%);
+            --btn-done-text: #0F2821;
+            --card-shadow: 0 6px 16px rgba(6, 20, 16, 0.28);
+        }
+
+        html[data-theme="light"] {
+            --bg-solid: #FAF7F0;
+            --bg-grad: linear-gradient(160deg, #FAF7F0 0%, #F5F1E6 60%, #EFEAE0 100%);
+            --notch-bg: #F3EFE4;
+            --notch-border: #D6DFD8;
+            --header-wrap-bg: linear-gradient(180deg, rgba(250, 247, 240, 0.98) 0%, rgba(250, 247, 240, 0.92) 100%);
+            --header-box-bg: linear-gradient(145deg, #FFFFFF, #F3EFE4);
+            --card-bg: #FFFFFF;
+            --card-done-bg: #F1F8F4;
+            --arabic-bg: #F3EFE4;
+            --trans-bg: #FAF7F0;
+            --inst-bg: #F8F3E4;
+            --inst-text: #7D580C;
+            --text-primary: #0B3B2E;
+            --text-trans: #1E2A26;
+            --text-muted: #4A5852;
+            --accent-gold: #8A6518;
+            --border-soft: #D6DFD8;
+            --border-subtle: #E6EAE7;
+            --border-strong: #B68D2C;
+            --ref-bg: #F3EFE4;
+            --btn-bg: linear-gradient(180deg, #FFFFFF 0%, #F3EFE4 100%);
+            --btn-done-bg: linear-gradient(180deg, #0B3B2E 0%, #145341 100%);
+            --btn-done-text: #FAF7F0;
+            --card-shadow: 0 4px 12px rgba(11, 59, 46, 0.08);
         }
 
         /* --- 2. MAIN LAYOUT SETTINGS --- */
         html, body {
             height: 100%; width: 100%; margin: 0; padding: 0;
-            overflow: hidden; 
-            background-color: #e8eaf6; /* Light Indigo Background */
+            overflow: hidden;
+            background-color: var(--bg-solid);
+            background-image: var(--bg-grad);
+            color: var(--text-primary);
         }
 
         /* --- DYNAMIC FONT & DIRECTION --- */
-        html[lang="ur"] body { font-family: 'MyUrduFont', sans-serif; direction: rtl; }
+        html[lang="ur"] body { font-family: 'MyUrduFont', 'Arial', sans-serif; direction: rtl; }
         html[lang="ar"] body { font-family: 'Amiri', serif; direction: rtl; }
-        html[lang="en"] body { font-family: 'MyUrduFont', sans-serif; direction: ltr; } 
+        html[lang="en"] body { font-family: 'MyUrduFont', 'Jameel Noori Nastaleeq', 'Jameel', sans-serif; direction: ltr; }
         html[lang="bn"] body { font-family: 'TiroBangla', 'Noto Sans Bengali', 'Noto Serif Bengali', 'Roboto', sans-serif; direction: ltr; }
         html[lang="hi"] body { font-family: 'TiroHindi', 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif; direction: ltr; }
 
         /* --- 3. SHOW/HIDE LOGIC --- */
-        .urdu, .english, .bangla, .hindi { display: none !important; }
+        .urdu, .english, .bangla, .lang-ar, .hindi { display: none !important; }
         html[lang="ur"] .urdu { display: block !important; }
         html[lang="en"] .english { display: block !important; }
         html[lang="bn"] .bangla { display: block !important; }
+        html[lang="ar"] .lang-ar { display: block !important; }
         html[lang="hi"] .hindi { display: block !important; }
 
-        /* 🌟 GLOBAL FIXED NOTCH BAR (Always Visible) 🌟 */
+        /* 🌟 GLOBAL FIXED NOTCH BAR 🌟 */
         .global-notch {
             position: fixed; top: 0; left: 0; width: 100%; height: var(--notch-height);
             display: flex; justify-content: space-between; align-items: center; padding: 0 14px; box-sizing: border-box;
-            background-color: #061F18; border-bottom: 1px solid rgba(212, 175, 55, 0.28); /* Dark Indigo Theme */
-            color: #e0f2f1; font-size: 13px; z-index: 500;
-            direction: ltr; box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+            background-color: var(--notch-bg); border-bottom: 1px solid var(--notch-border);
+            color: var(--text-primary); font-size: calc(13px * var(--global-font-scale, 1)); z-index: 500;
+            direction: ltr; box-shadow: 0 1px 3px rgba(0,0,0,0.16);
         }
-        .global-notch .ar-text { font-family: 'Amiri', serif; font-size: 16px; color: #E6C265; direction: rtl;}
-        .global-notch .en-text { font-family: inherit; color: #E6C265; letter-spacing: 1px; }
+        .global-notch .ar-text { font-family: 'Amiri', serif; font-size: calc(16px * var(--global-font-scale, 1)); color: var(--accent-gold); direction: rtl; }
+        .global-notch .en-text { font-family: 'MyUrduFont', 'Jameel Noori Nastaleeq', 'Jameel', sans-serif; color: var(--text-primary); letter-spacing: 0.6px; }
 
         /* --- APP CONTAINER --- */
         .app-container {
             display: flex; flex-direction: column;
             height: 100%; width: 100%;
             max-width: 800px; margin: 0 auto;
-            padding-top: var(--notch-height); /* Patti ke niche se shuru ho */
+            padding-top: var(--notch-height);
             box-sizing: border-box;
         }
 
         /* --- FIXED HEADER --- */
         .fixed-header {
-            flex: 0 0 auto; width: 100%; 
-            padding: 10px; box-sizing: border-box; z-index: 100;
-            background-color: #e8eaf6;
+            flex: 0 0 auto; width: 100%;
+            padding: 10px 14px 4px 14px; box-sizing: border-box; z-index: 100;
+            background: var(--header-wrap-bg);
         }
 
-        .header-box { 
-            background: #3f51b5; /* Indigo Color */
-            color: white; padding: 15px; 
-            border-radius: 10px; text-align: center; 
-            font-size: 22px; font-weight: normal; 
-            box-shadow: 0 4px 6px rgba(0,0,0,0.3); 
-            border: 1px solid #303f9f;
-            width: 100%; box-sizing: border-box; margin: 0; margin-bottom: 10px;
+        .header-box {
+            background: var(--header-box-bg);
+            color: var(--accent-gold); padding: 14px 16px;
+            border-radius: 14px; text-align: center;
+            font-size: calc(22px * var(--global-font-scale, 1)); font-weight: normal;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border-strong);
+            width: 100%; box-sizing: border-box; margin: 0 0 6px 0;
         }
 
         /* --- SCROLLABLE CONTENT --- */
         .scrollable-content {
             flex: 1; overflow-y: auto; width: 100%;
-            padding: 15px; box-sizing: border-box;
-            padding-bottom: 16px;
-            -webkit-overflow-scrolling: touch; 
+            padding: 14px; box-sizing: border-box;
+            padding-bottom: 24px;
+            -webkit-overflow-scrolling: touch;
             scrollbar-width: none; -ms-overflow-style: none;
         }
         .scrollable-content::-webkit-scrollbar { display: none; }
 
         /* --- CARD STYLES --- */
-        .card { 
-            background: #ffffff; padding: 20px; border-radius: 15px; 
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1); margin-bottom: 25px; 
-            text-align: center; border-bottom: 5px solid #3f51b5; 
+        .card {
+            background: var(--card-bg);
+            padding: 20px 18px; border-radius: 16px;
+            box-shadow: var(--card-shadow); margin-bottom: 20px;
+            text-align: center;
+            border: 1px solid var(--border-soft);
+            border-bottom: 3.5px solid var(--border-strong);
+            transition: background 0.3s ease, border-color 0.3s ease;
         }
-        
-        /* 🌟 UNDERLINE HATA DI GAYI HAI 🌟 */
-        .section-title { color: #d81b60; font-size: 24px; margin-bottom: 15px; font-weight: normal; }
-        
-        .arabic { 
-            font-family: 'Amiri', serif; 
-            font-size: 21px; 
-            font-weight: normal; 
-            color: #1a237e; 
-            line-height: 1.8; margin-bottom: 12px; 
-            background: #e8eaf6; padding: 12px; border-radius: 8px; 
-            direction: rtl; 
+        .card.completed {
+            background: var(--card-done-bg) !important;
+            border-color: var(--border-strong) !important;
         }
-        
+
+        .section-title {
+            color: var(--accent-gold); font-size: calc(21px * var(--global-font-scale, 1)); margin-bottom: 14px;
+            text-decoration: none; font-weight: normal;
+            padding-bottom: 8px; border-bottom: 1px solid var(--border-soft);
+        }
+
+        .arabic {
+            font-family: 'Amiri', serif;
+            font-size: 23px;
+            font-weight: normal;
+            color: var(--text-primary);
+            line-height: 1.9; margin-bottom: 14px;
+            background: var(--arabic-bg); padding: 16px 14px; border-radius: 12px;
+            border: 1px solid var(--border-soft);
+            direction: rtl;
+        }
+
         .arabic-clean {
-            font-family: 'Amiri', serif; 
-            font-size: 26px; 
-            font-weight: normal; 
-            color: #1a237e; 
-            line-height: 1.8; 
-            direction: rtl; 
+            font-family: 'Amiri', serif;
+            font-size: 25px;
+            font-weight: normal;
+            color: var(--text-primary);
+            line-height: 1.85;
+            direction: rtl;
             margin: 10px 0;
         }
 
-        /* 🌟 Dynamic Font for Instructions inside Arabic Block 🌟 */
+        .arabic-group {
+            background: var(--arabic-bg);
+            border: 1px solid var(--border-soft);
+            padding: 16px 14px;
+            border-radius: 12px;
+            margin-bottom: 14px;
+        }
+        .group-divider {
+            border: 0;
+            border-top: 1px dashed var(--border-soft);
+            margin: 14px 0;
+        }
+
+        .instruction-box {
+            background: var(--inst-bg);
+            color: var(--inst-text);
+            border: 1px solid var(--border-soft);
+            padding: 10px 14px;
+            border-radius: 10px;
+            margin-bottom: 14px;
+            line-height: 1.65;
+            font-weight: normal;
+        }
+        html[lang="ur"] .instruction-box { font-size: calc(18px * var(--global-font-scale, 1)); font-family: 'MyUrduFont', sans-serif; }
+        html[lang="ar"] .instruction-box { font-size: calc(18px * var(--global-font-scale, 1)); font-family: 'Amiri', serif; }
+        html[lang="en"] .instruction-box { font-size: calc(15.5px * var(--global-font-scale, 1)); font-family: 'MyUrduFont', 'Jameel Noori Nastaleeq', 'Jameel', sans-serif; }
+        html[lang="bn"] .instruction-box { font-size: calc(16.5px * var(--global-font-scale, 1)); font-family: 'TiroBangla', 'Noto Sans Bengali', 'Noto Serif Bengali', 'Roboto', sans-serif; }
+        html[lang="hi"] .instruction-box { font-size: calc(17px * var(--global-font-scale, 1)); font-family: 'TiroHindi', 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif; }
+
         .inst-text { font-family: 'MyUrduFont', sans-serif; font-weight: normal; }
+        .inst-label { font-size: calc(18px * var(--global-font-scale, 1)); color: var(--accent-gold); display: block; margin-bottom: 6px; }
         html[lang="ar"] .inst-text { font-family: 'Amiri', serif; font-weight: normal; }
-        html[lang="en"] .inst-text { font-family: 'MyUrduFont', sans-serif; font-weight: normal; }
-        html[lang="bn"] .inst-text { font-family: 'Noto Sans Bengali', 'Noto Serif Bengali', 'Roboto', sans-serif; font-weight: normal; }
-        html[lang="hi"] .inst-text { font-family: 'TiroHindi', 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif; font-weight: normal; }
+        html[lang="en"] .inst-text { font-family: 'MyUrduFont', 'Jameel Noori Nastaleeq', 'Jameel', sans-serif; font-weight: normal; font-size: calc(16px * var(--global-font-scale, 1)); }
+        html[lang="bn"] .inst-text { font-family: 'TiroBangla', 'Noto Sans Bengali', 'Noto Serif Bengali', 'Roboto', sans-serif; font-weight: normal; font-size: calc(17px * var(--global-font-scale, 1)); }
+        html[lang="hi"] .inst-text { font-family: 'TiroHindi', 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif; font-weight: normal; font-size: calc(17.5px * var(--global-font-scale, 1)); }
 
-        .urdu { font-family: 'MyUrduFont'; font-size: 18px; color: #212121; margin-bottom: 8px; line-height: 1.6; direction: rtl; }
-        .english { font-family: 'MyUrduFont', sans-serif; font-size: 18px; color: #424242; margin-bottom: 15px; direction: ltr; line-height: 1.5; background: #f5f5f5; padding: 10px; border-radius: 5px; }
-        .bangla { font-family: 'Noto Sans Bengali', 'Noto Serif Bengali', 'Roboto', sans-serif; font-size: 18px; color: #212121; margin-bottom: 15px; direction: ltr; line-height: 1.6; background: #f3e5f5; padding: 10px; border-radius: 5px; }
-        .hindi { font-family: 'TiroHindi', 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif; font-size: 18px; color: #263238; margin-bottom: 15px; direction: ltr; line-height: 1.75; background: #fffdf5; padding: 10px 12px; border-radius: 6px; border-left: 3px solid #D4AF37; }
+        .urdu {
+            font-family: 'MyUrduFont', sans-serif; font-size: calc(19px * var(--global-font-scale, 1)); color: var(--text-trans);
+            margin-bottom: 12px; line-height: 1.75; direction: rtl;
+            background: var(--trans-bg); padding: 10px 14px; border-radius: 10px;
+            border: 1px solid var(--border-subtle);
+        }
+        .english {
+            font-family: 'MyUrduFont', 'Jameel Noori Nastaleeq', 'Jameel', sans-serif; font-size: calc(16px * var(--global-font-scale, 1)); color: var(--text-trans);
+            margin-bottom: 12px; direction: ltr; line-height: 1.62;
+            background: var(--trans-bg); padding: 11px 14px; border-radius: 10px;
+            border-left: 3px solid var(--border-strong); text-align: left;
+        }
+        .bangla {
+            font-family: 'TiroBangla', 'Noto Sans Bengali', 'Noto Serif Bengali', 'Roboto', sans-serif; font-size: calc(17px * var(--global-font-scale, 1)); color: var(--text-trans);
+            margin-bottom: 12px; direction: ltr; line-height: 1.72;
+            background: var(--trans-bg); padding: 11px 14px; border-radius: 10px;
+            border-left: 3px solid var(--border-strong); text-align: left;
+        }
+        .hindi {
+            font-family: 'TiroHindi', 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif; font-size: calc(17.5px * var(--global-font-scale, 1)); color: var(--text-trans);
+            margin-bottom: 12px; direction: ltr; line-height: 1.75;
+            background: var(--trans-bg); padding: 11px 14px; border-radius: 10px;
+            border-left: 3px solid var(--border-strong); text-align: left;
+        }
+        .arabic-group .urdu, .arabic-group .english, .arabic-group .bangla, .arabic-group .hindi {
+            background: none !important;
+            border: none !important;
+            padding: 0 !important;
+            text-align: center !important;
+        }
 
-        .ref { font-size: 13px; color: #757575; display: block; margin-top: 15px; font-family: sans-serif; }
-        
-        .back-btn { display: block; background: #3f51b5; color: white; text-align: center; padding: 12px; border-radius: 8px; text-decoration: none; margin-top: 30px; font-size: 20px; font-family: inherit; }
+        .ref {
+            font-size: calc(12.5px * var(--global-font-scale, 1)); color: var(--accent-gold);
+            display: inline-block; margin: 4px auto 14px auto;
+            padding: 3px 12px; border-radius: 20px;
+            background: var(--ref-bg);
+            border: 1px solid var(--border-soft);
+            font-family: 'MyUrduFont', 'Jameel Noori Nastaleeq', 'Jameel', sans-serif; direction: ltr;
+        }
+
+        /* Counter Button */
+        .counter-btn {
+            font-family: inherit;
+            background: var(--btn-bg);
+            color: var(--accent-gold); border: 1.5px solid var(--border-strong);
+            padding: 9px 28px; border-radius: 30px; font-size: calc(19px * var(--global-font-scale, 1));
+            cursor: pointer; user-select: none; width: 82%; max-width: 320px; font-weight: normal;
+            transition: transform 0.15s ease, background 0.2s ease; -webkit-tap-highlight-color: transparent;
+            display: block; margin: 2px auto 6px auto;
+            box-shadow: var(--card-shadow);
+        }
+        .counter-btn:active { transform: scale(0.96); }
+        .counter-btn.btn-done {
+            background: var(--btn-done-bg) !important;
+            color: var(--btn-done-text) !important;
+            border-color: var(--border-strong) !important;
+        }
+
+        .read-full-btn {
+            display: block; width: 90%; margin: 10px auto;
+            font-family: inherit;
+            background: var(--btn-bg);
+            color: var(--accent-gold); border: 1px solid var(--border-strong);
+            padding: 12px; border-radius: 10px; font-size: calc(18px * var(--global-font-scale, 1));
+            text-decoration: none; box-shadow: var(--card-shadow);
+        }
+        .read-full-btn:active { transform: scale(0.98); }
+
+        .back-btn {
+            display: block;
+            background: var(--header-box-bg);
+            color: var(--accent-gold); border: 1px solid var(--border-strong);
+            text-align: center; padding: 12px; border-radius: 12px;
+            text-decoration: none; margin-top: 24px; font-size: calc(20px * var(--global-font-scale, 1)); font-family: inherit;
+            box-shadow: var(--card-shadow);
+        }
+        .back-btn:active { transform: scale(0.98); }
     </style>
+    <link rel="stylesheet" href="css/theme_tokens.css" />
+    <script src="js/azkar_typography.js"></script>
 </head>
 <body>
 
@@ -151,13 +318,13 @@
 
         <div class="fixed-header">
             <div class="header-box pwa-header-has-back">
-                <a href="azkar_menu.html" class="pwa-top-back-btn" onclick="return DailyAzkarPWA.goBack('azkar_menu.html', event)">
-                    <svg viewBox="0 0 24 24"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
-                    <span class="pwa-top-back-label">واپس</span>
-                </a>
-                <span class="pwa-header-title" id="pageTitle">مختلف مواقع کی دعائیں</span>
-                <span class="pwa-header-spacer" aria-hidden="true"></span>
-            </div>
+            <a href="azkar_menu.html" class="pwa-top-back-btn" onclick="return DailyAzkarPWA.goBack('azkar_menu.html', event)">
+                <svg viewBox="0 0 24 24"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+                <span class="pwa-top-back-label">واپس</span>
+            </a>
+            <span class="pwa-header-title" id="pageTitle">مختلف مواقع کی دعائیں</span>
+            <span class="pwa-header-spacer" aria-hidden="true"></span>
+        </div>
         </div>
 
         <div class="scrollable-content">
@@ -225,16 +392,16 @@
             <div class="card" id="card7">
                 <div class="section-title" id="t_before_meal">کھانا شروع کرنے کی دعا</div>
                 
-                <div style="background: #e8eaf6; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                <div class="arabic-group">
                     <div class="arabic-clean">بِسْمِ اللَّهِ</div>
                     <div class="urdu" style="background: none; padding: 0;">اللہ کے نام سے شروع کرتا ہوں۔</div>
                     <div class="english" style="background: none; padding: 0; margin-bottom: 0;">In the name of Allah.</div>
                     <div class="bangla" style="background: none; padding: 0; margin-bottom: 0;">আল্লাহর নামে শুরু করছি।</div>
                     <div class="hindi" style="background: none; border: none; padding: 0; margin-bottom: 0;">अल्लाह के नाम से प्रारंभ करता हूँ।</div>
                     
-                    <hr style="border: 0; border-top: 1px dashed #c5cae9; margin: 15px 0;">
+                    <hr class="group-divider">
                     
-                    <span id="lbl_forgot_meal" class="inst-text" style="font-size: 20px; color: #d81b60; display: block; margin-bottom: 5px;">(بھول جائیں تو یہ پڑھیں):</span>
+                    <span id="lbl_forgot_meal" class="inst-text inst-label">(بھول جائیں تو یہ پڑھیں):</span>
                     <div class="arabic-clean">بِسْمِ اللَّهِ فِي أَوَّلِهِ وَآخِرِهِ</div>
                     <div class="urdu" style="background: none; padding: 0; margin-bottom: 0;">اللہ کے نام سے اس کے شروع اور آخر میں۔</div>
                     <div class="english" style="background: none; padding: 0; margin-bottom: 0;">In the name of Allah, in its beginning and its end.</div>
@@ -368,26 +535,26 @@
             <div class="card" id="card20">
                 <div class="section-title" id="t_sneeze">چھینک آنے پر کیا کہیں؟</div>
                 
-                <div style="background: #e8eaf6; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
-                    <span id="lbl_sneeze_1" class="inst-text" style="font-size: 20px; color: #d81b60; display: block; margin-bottom: 5px;">چھینکنے والا کہے:</span>
+                <div class="arabic-group">
+                    <span id="lbl_sneeze_1" class="inst-text inst-label">چھینکنے والا کہے:</span>
                     <div class="arabic-clean">الْحَمْدُ لِلَّهِ</div>
                     <div class="urdu" style="background: none; padding: 0;">سب تعریفیں اللہ کے لیے ہیں۔</div>
                     <div class="english" style="background: none; padding: 0; margin-bottom: 0;">All praise is to Allah.</div>
                     <div class="bangla" style="background: none; padding: 0; margin-bottom: 0;">সমস্ত প্রশংসা আল্লাহর জন্য।</div>
                     <div class="hindi" style="background: none; border: none; padding: 0; margin-bottom: 0;">समस्त प्रशंसा अल्लाह के लिए है।</div>
                     
-                    <hr style="border: 0; border-top: 1px dashed #c5cae9; margin: 15px 0;">
+                    <hr class="group-divider">
                     
-                    <span id="lbl_reply_sneeze" class="inst-text" style="font-size: 20px; color: #d81b60; display: block; margin-bottom: 5px;">(جواب دینے والا کہے):</span>
+                    <span id="lbl_reply_sneeze" class="inst-text inst-label">(جواب دینے والا کہے):</span>
                     <div class="arabic-clean">يَرْحَمُكَ اللَّهُ</div>
                     <div class="urdu" style="background: none; padding: 0;">اللہ تم پر رحم کرے۔</div>
                     <div class="english" style="background: none; padding: 0; margin-bottom: 0;">May Allah have mercy upon you.</div>
                     <div class="bangla" style="background: none; padding: 0; margin-bottom: 0;">আল্লাহ আপনার ওপর রহম করুন।</div>
                     <div class="hindi" style="background: none; border: none; padding: 0; margin-bottom: 0;">अल्लाह तुम पर दया करे।</div>
                     
-                    <hr style="border: 0; border-top: 1px dashed #c5cae9; margin: 15px 0;">
+                    <hr class="group-divider">
                     
-                    <span id="lbl_sneezer_again" class="inst-text" style="font-size: 20px; color: #d81b60; display: block; margin-bottom: 5px;">(چھینکنے والا پھر کہے):</span>
+                    <span id="lbl_sneezer_again" class="inst-text inst-label">(چھینکنے والا پھر کہے):</span>
                     <div class="arabic-clean">يَهْدِيكُمُ اللَّهُ وَيُصْلِحُ بَالَكُمْ</div>
                     <div class="urdu" style="background: none; padding: 0; margin-bottom: 0;">اللہ تمہیں ہدایت دے اور تمہارا حال درست کرے۔</div>
                     <div class="english" style="background: none; padding: 0; margin-bottom: 0;">May Allah guide you and rectify your condition.</div>
@@ -405,8 +572,15 @@
 
     <script>
         function goBackSafe(fallbackUrl) {
-            if (window.DailyAzkarPWA) { return DailyAzkarPWA.goBack(fallbackUrl); }
+            if (window.DailyAzkarBridge && typeof window.DailyAzkarBridge.navigateBackTo === 'function') {
+                window.DailyAzkarBridge.navigateBackTo(fallbackUrl);
+                return false;
+            }
+            if (window.DailyAzkarPWA) {
+                return DailyAzkarPWA.goBack(fallbackUrl);
+            }
             window.location.href = fallbackUrl;
+            return false;
         }
 
         const uiText = {

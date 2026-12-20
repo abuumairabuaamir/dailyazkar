@@ -357,7 +357,7 @@
             }
         }
 
-        // Cached / Bhatkal prayer foreground reminders
+        // Cached / Bhatkal / India prayer foreground reminders
         var sched = null;
         var mId = parseInt(localStorage.getItem('prayerMethodId'), 10);
         if (mId === -101 && window.BHATKAL_SHAFI_DATA && window.BHATKAL_SHAFI_DATA.months) {
@@ -365,6 +365,42 @@
             var row = mObj && (mObj[String(now.getDate())] || ((now.getMonth() === 1 && now.getDate() === 29) ? mObj['28'] : null));
             if (row && row.length >= 6) {
                 sched = { fajr: parseHhMm(row[0]), dhuhr: parseHhMm(row[2]), asr: parseHhMm(row[3]), maghrib: parseHhMm(row[4]), isha: parseHhMm(row[5]) };
+            }
+        } else if ((mId === -102 || mId === -103) && window.IndiaPrayerAPI && typeof window.IndiaPrayerAPI.getTimes === 'function') {
+            var iLat = parseFloat(localStorage.getItem('savedLat'));
+            var iLon = parseFloat(localStorage.getItem('savedLon'));
+            var iAsr = parseInt(localStorage.getItem('asrSchool'), 10) === 0 ? 1 : 2;
+            if (isFinite(iLat) && isFinite(iLon)) {
+                var iRes = window.IndiaPrayerAPI.getTimes({
+                    mode: 'formula',
+                    date: new Date(now.getFullYear(), now.getMonth(), now.getDate()),
+                    lat: iLat,
+                    lng: iLon,
+                    utcOffset: 5.5,
+                    fajrAngle: mId === -103 ? 18.5 : 18.0,
+                    ishaAngle: mId === -103 ? null : 18.0,
+                    ishaMinutesAfterMaghrib: mId === -103 ? 90 : null,
+                    asrFactor: iAsr
+                });
+                if (iRes && iRes.ok && iRes.times) {
+                    var to24m = function (s12) {
+                        var mm = /^\s*(\d{1,2}):(\d{2})\s*(AM|PM)\s*$/i.exec(s12 || '');
+                        if (!mm) return null;
+                        var h = parseInt(mm[1], 10);
+                        var min = parseInt(mm[2], 10);
+                        var ap = mm[3].toUpperCase();
+                        if (ap === 'PM' && h !== 12) h += 12;
+                        if (ap === 'AM' && h === 12) h = 0;
+                        return h * 60 + min;
+                    };
+                    sched = {
+                        fajr: to24m(iRes.times.fajr),
+                        dhuhr: to24m(iRes.times.dhuhr),
+                        asr: to24m(iRes.times.asr),
+                        maghrib: to24m(iRes.times.maghrib),
+                        isha: to24m(iRes.times.isha)
+                    };
+                }
             }
         } else {
             try {

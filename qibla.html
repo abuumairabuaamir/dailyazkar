@@ -10,6 +10,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Daily Azkar">
     <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="stylesheet" href="css/theme_tokens.css" />
+    <script src="js/daily_theme.js"></script>
     <link rel="stylesheet" href="pwa.css">
     <script src="pwa.js"></script>
     <script src="prayer_engine.js"></script>
@@ -141,6 +143,25 @@
             background: rgba(212, 175, 55, 0.16); color: #E6C265;
             border: 1px solid rgba(212, 175, 55, 0.4); margin-bottom: 8px;
         }
+        html[data-theme] body { background-color: var(--bg-solid); background-image: var(--bg-grad); color: var(--text-primary); }
+        html[data-theme] .global-notch { background-color: var(--notch-bg); border-bottom-color: var(--notch-border); color: var(--text-primary); }
+        html[data-theme] .global-notch .ar-text { color: var(--accent-gold); }
+        html[data-theme] .global-notch .en-text { color: var(--text-primary); }
+        html[data-theme] .header-box { background: var(--header-box-bg); border-color: var(--border-strong); color: var(--accent-gold); }
+        html[data-theme="light"] .header-box { color: var(--text-primary); }
+        html[data-theme] .q-card { background: var(--card-bg); border-color: var(--border-soft); color: var(--text-primary); }
+        html[data-theme] .q-status { background: var(--card-alt-bg); border-color: var(--border-soft); color: var(--accent-gold); }
+        html[data-theme] .q-stat-box,
+        html[data-theme] .q-manual-box { background: var(--card-alt-bg); border-color: var(--border-soft); color: var(--text-primary); }
+        html[data-theme] .q-stat-val { color: var(--text-primary); }
+        html[data-theme] .q-stat-lbl,
+        html[data-theme] .q-manual-hint { color: var(--text-muted); }
+        html[data-theme] .q-note { background: var(--ref-bg); border-color: var(--border-soft); color: var(--text-trans); }
+        html[data-theme] .q-manual-title,
+        html[data-theme] .q-sensor-badge { color: var(--accent-gold); }
+        html[data-theme] .q-btn-gold { background: var(--btn-primary-bg); color: var(--btn-primary-text); border-color: var(--border-strong); }
+        html[data-theme] .q-btn-dark,
+        html[data-theme] .q-input { background: var(--arabic-bg); color: var(--text-primary); border-color: var(--border-soft); }
     </style>
 </head>
 <body>

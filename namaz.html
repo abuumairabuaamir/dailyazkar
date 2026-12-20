@@ -2,6 +2,7 @@
 <html lang="ur" dir="rtl">
 <head>
     <meta charset="UTF-8">
+    <meta name="theme-color" content="#0A1F19">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Method of Salah</title>
     <link rel="manifest" href="manifest.json">
@@ -35,7 +36,7 @@
         /* --- DYNAMIC FONT & DIRECTION --- */
         html[lang="ur"] body { font-family: 'MyUrduFont', sans-serif; direction: rtl; }
         html[lang="ar"] body { font-family: 'Amiri', serif; direction: rtl; }
-        html[lang="en"] body { font-family: 'MyUrduFont', sans-serif; direction: ltr; } 
+        html[lang="en"] body { font-family: 'MyUrduFont', 'Jameel Noori Nastaleeq', 'Jameel', sans-serif; direction: ltr; } 
         html[lang="bn"] body { font-family: 'TiroBangla', 'Noto Sans Bengali', 'Noto Serif Bengali', 'Roboto', sans-serif; direction: ltr; }
         html[lang="hi"] body { font-family: 'TiroHindi', 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif; direction: ltr; }
 
@@ -52,10 +53,10 @@
             position: fixed; top: 0; left: 0; width: 100%; height: var(--notch-height);
             display: flex; justify-content: space-between; align-items: center; padding: 0 14px; box-sizing: border-box;
             background-color: #061F18; border-bottom: 1px solid rgba(212, 175, 55, 0.28); /* Dark Sea Green Theme */
-            color: #e0f2f1; font-size: 13px; z-index: 500;
+            color: #e0f2f1; font-size: calc(13px * var(--global-font-scale, 1)); z-index: 500;
             direction: ltr; box-shadow: 0 1px 3px rgba(0,0,0,0.3);
         }
-        .global-notch .ar-text { font-family: 'Amiri', serif; font-size: 16px; color: #E6C265; direction: rtl;}
+        .global-notch .ar-text { font-family: 'Amiri', serif; font-size: calc(16px * var(--global-font-scale, 1)); color: #E6C265; direction: rtl;}
         .global-notch .en-text { font-family: inherit; color: #E6C265; letter-spacing: 1px; }
 
         /* --- APP CONTAINER --- */
@@ -77,7 +78,7 @@
         .header-box { 
             background: #006064; color: white; padding: 15px; 
             border-radius: 10px; text-align: center; 
-            font-size: 22px; font-weight: normal; 
+            font-size: calc(22px * var(--global-font-scale, 1)); font-weight: normal; 
             box-shadow: 0 4px 6px rgba(0,0,0,0.2); 
             border: 1px solid #004d40;
             width: 100%; box-sizing: border-box; margin: 0; margin-bottom: 10px;
@@ -101,34 +102,36 @@
         }
         html[lang="en"] .card, html[lang="bn"] .card, html[lang="hi"] .card { border-right: none; border-left: 6px solid #006064; }
         
-        .section-title { color: #006064; font-size: 20px; margin-bottom: 10px; border-bottom: 1px dashed #b2dfdb; padding-bottom: 5px; font-weight: normal; }
+        .section-title { color: #006064; font-size: calc(20px * var(--global-font-scale, 1)); margin-bottom: 10px; border-bottom: 1px dashed #b2dfdb; padding-bottom: 5px; font-weight: normal; }
         
-        .instruction { background: #e0f2f1; color: #004d40; padding: 10px; border-radius: 5px; font-size: 16px; margin-bottom: 10px; line-height: 1.6; }
+        .instruction { background: #e0f2f1; color: #004d40; padding: 10px; border-radius: 5px; font-size: calc(16px * var(--global-font-scale, 1)); margin-bottom: 10px; line-height: 1.6; }
         .instruction ul { padding-inline-start: 25px; margin: 5px 0; }
         
-        .note { font-size: 15px; color: #d32f2f; background: #ffebee; padding: 8px; border-radius: 5px; margin-top: 5px; margin-bottom: 10px; border: 1px solid #ffcdd2; font-weight: normal; }
+        .note { font-size: calc(15px * var(--global-font-scale, 1)); color: #d32f2f; background: #ffebee; padding: 8px; border-radius: 5px; margin-top: 5px; margin-bottom: 10px; border: 1px solid #ffcdd2; font-weight: normal; }
 
-        .arabic { font-family: 'Amiri', serif; font-size: 21px; color: #006064; line-height: 1.8; margin-bottom: 12px; font-weight: normal; text-align: center; background: #f0f4c3; padding: 12px; border-radius: 8px; direction: rtl; }
+        .arabic { font-family: 'Amiri', serif; font-size: calc(21px * var(--global-font-scale, 1)); color: #006064; line-height: 1.8; margin-bottom: 12px; font-weight: normal; text-align: center; background: #f0f4c3; padding: 12px; border-radius: 8px; direction: rtl; }
         
-        .translation { font-size: 17px; color: #333; margin-bottom: 15px; line-height: 1.6; }
+        .translation { font-size: calc(17px * var(--global-font-scale, 1)); color: #333; margin-bottom: 15px; line-height: 1.6; }
         
-        .ref { font-size: 13px; color: #757575; display: block; margin-top: 5px; text-align: left; direction: ltr; font-family: sans-serif; }
+        .ref { font-size: calc(13px * var(--global-font-scale, 1)); color: #757575; display: block; margin-top: 5px; text-align: left; direction: ltr; font-family: inherit; }
 
         /* 🌟 NEW: IN-BETWEEN BUTTON STYLE 🌟 */
         .azkar-link-btn {
             display: flex; align-items: center; justify-content: center; gap: 10px;
             background: linear-gradient(135deg, #00838F, #006064); color: white;
             padding: 15px; border-radius: 12px; text-decoration: none;
-            font-size: 20px; font-family: inherit; font-weight: normal;
+            font-size: calc(20px * var(--global-font-scale, 1)); font-family: inherit; font-weight: normal;
             box-shadow: 0 4px 6px rgba(0,0,0,0.2); margin-bottom: 25px;
             transition: transform 0.1s; border: 2px solid #004D40;
         }
         .azkar-link-btn:active { transform: scale(0.97); }
 
-        .back-btn { display: block; background: #006064; color: white; text-align: center; padding: 12px; border-radius: 8px; text-decoration: none; margin-top: 30px; font-size: 18px; font-family: inherit;}
+        .back-btn { display: block; background: #006064; color: white; text-align: center; padding: 12px; border-radius: 8px; text-decoration: none; margin-top: 30px; font-size: calc(18px * var(--global-font-scale, 1)); font-family: inherit;}
         
         hr { border:0; border-top:1px dashed #ccc; margin:10px 0; }
     </style>
+    <link rel="stylesheet" href="css/daily_theme.css" />
+    <script src="js/daily_theme.js"></script>
 </head>
 <body>
 
@@ -141,13 +144,13 @@
 
         <div class="fixed-header">
             <div class="header-box pwa-header-has-back">
-                <a href="index.html" class="pwa-top-back-btn" onclick="return DailyAzkarPWA.goBack('index.html', event)">
-                    <svg viewBox="0 0 24 24"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
-                    <span class="pwa-top-back-label">واپس</span>
-                </a>
-                <span class="pwa-header-title" id="pageTitle">نمازِ نبوی ﷺ (البانیؒ)</span>
-                <span class="pwa-header-spacer" aria-hidden="true"></span>
-            </div>
+            <a href="index.html" class="pwa-top-back-btn" onclick="return DailyAzkarPWA.goBack('index.html', event)">
+                <svg viewBox="0 0 24 24"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+                <span class="pwa-top-back-label">واپس</span>
+            </a>
+            <span class="pwa-header-title" id="pageTitle">نمازِ نبوی ﷺ (البانیؒ)</span>
+            <span class="pwa-header-spacer" aria-hidden="true"></span>
+        </div>
         </div>
 
         <div class="scrollable-content">
@@ -668,7 +671,7 @@
                 
                 <div class="lang-ur">
                     <div class="instruction">ان دونوں میں 5 بنیادی فرق ہیں:</div>
-                    <ul style="font-size: 16px; line-height: 1.8; color: #333;">
+                    <ul style="font-size: 16px; line-height: 1.8;">
                         <li><b>1. وقت:</b> قنوتِ وتر ایک مستقل سنت ہے، جبکہ قنوتِ نازلہ صرف مسلمانوں پر مصیبت یا جنگ کے وقت پڑھی جاتی ہے۔</li><hr>
                         <li><b>2. جگہ:</b> قنوتِ وتر رکوع سے پہلے، جبکہ قنوتِ نازلہ رکوع کے بعد پڑھی جاتی ہے۔</li><hr>
                         <li><b>3. ہاتھ اٹھانا:</b> قنوتِ وتر میں ہاتھ نہیں اٹھائے جاتے (سینے پر بندھے رہتے ہیں)، جبکہ قنوتِ نازلہ میں ہاتھ اٹھا کر دعا کی جاتی ہے۔</li><hr>
@@ -679,7 +682,7 @@
                 
                 <div class="lang-en">
                     <div class="instruction">There are 5 main differences between the two:</div>
-                    <ul style="font-size: 15px; line-height: 1.8; color: #333;">
+                    <ul style="font-size: 15px; line-height: 1.8;">
                         <li><b>1. Timing:</b> Qunut Witr is a regular Sunnah, while Nazilah is only during calamities/war.</li><hr>
                         <li><b>2. Position:</b> Qunut Witr is before Ruku, Nazilah is after Ruku.</li><hr>
                         <li><b>3. Hands:</b> In Qunut Witr, hands are kept folded on the chest. In Nazilah, hands are raised for dua.</li><hr>
@@ -690,7 +693,7 @@
 
                 <div class="lang-bn">
                     <div class="instruction">এ দুটির মধ্যে ৫টি মূল পার্থক্য রয়েছে:</div>
-                    <ul style="font-size: 15px; line-height: 1.8; color: #333;">
+                    <ul style="font-size: 15px; line-height: 1.8;">
                         <li><b>১. সময়:</b> কুনুতে বিতর হলো নিয়মিত সুন্নত, আর কুনুতে নাযেলা কেবল বিপদ বা যুদ্ধের সময় পড়া হয়।</li><hr>
                         <li><b>২. স্থান:</b> কুনুতে বিতর রুকুর আগে, আর কুনুতে নাযেলা রুকুর পরে পড়া হয়।</li><hr>
                         <li><b>৩. হাত তোলা:</b> কুনুতে বিতরে হাত তোলা হয় না (বুকের ওপর বাঁধা থাকে), আর নাযেলায় হাত তুলে দোয়া করা হয়।</li><hr>
@@ -701,7 +704,7 @@
 
                 <div class="lang-ar">
                     <div class="instruction">بينهما 5 فروق أساسية:</div>
-                    <ul style="font-size: 16px; line-height: 1.8; color: #333;">
+                    <ul style="font-size: 16px; line-height: 1.8;">
                         <li><b>1. الوقت:</b> قنوت الوتر سنة راتبة، وقنوت النوازل يشرع عند نزول نازلة أو مصيبة بالمسلمين.</li><hr>
                         <li><b>2. المحل:</b> قنوت الوتر قبل الركوع، وقنوت النوازل بعد الركوع.</li><hr>
                         <li><b>3. رفع اليدين:</b> في قنوت الوتر لا ترفع اليدين (تبقى مقبوضة)، أما النوازل فترفع فيها اليدان.</li><hr>
@@ -711,7 +714,7 @@
                 </div>
                 <div class="lang-hi">
                     <div class="instruction">इन दोनों में 5 मुख्य अंतर हैं:</div>
-                    <ul style="font-size: 15px; line-height: 1.8; color: #333;">
+                    <ul style="font-size: 15px; line-height: 1.8;">
                         <li><b>1. समय:</b> क़ुनूत-ए-वित्र नियमित सुन्नत है, जबकि क़ुनूत-ए-नाज़िला केवल समुदाय पर कठिन आपदा या संकट के समय पढ़ी जाती है।</li><hr>
                         <li><b>2. स्थान:</b> क़ुनूत-ए-वित्र रुकू से पहले, जबकि क़ुनूत-ए-नाज़िला रुकू के बाद पढ़ी जाती है।</li><hr>
                         <li><b>3. हाथ उठाना:</b> क़ुनूत-ए-वित्र में हाथ सीने पर बँधे रहते हैं; क़ुनूत-ए-नाज़िला में हाथ उठाकर दुआ की जाती है।</li><hr>
@@ -760,8 +763,15 @@
 
     <script>
         function goBackSafe(fallbackUrl) {
-            if (window.DailyAzkarPWA) { return DailyAzkarPWA.goBack(fallbackUrl); }
+            if (window.DailyAzkarBridge && typeof window.DailyAzkarBridge.navigateBackTo === 'function') {
+                window.DailyAzkarBridge.navigateBackTo(fallbackUrl);
+                return false;
+            }
+            if (window.DailyAzkarPWA) {
+                return DailyAzkarPWA.goBack(fallbackUrl);
+            }
             window.location.href = fallbackUrl;
+            return false;
         }
 
         const uiText = {

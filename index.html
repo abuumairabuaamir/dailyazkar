@@ -2,18 +2,9 @@
 <html lang="ur" dir="rtl">
 <head>
     <meta charset="UTF-8">
+    <meta name="theme-color" content="#0A1F19">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Daily Azkar & Quran - Abu Umair | 15 Line, Namaz, Zakat</title>
-    <meta name="description" content="Daily Azkar by Abu Umair. Mukammal Quran (15 Line, Madani & Malik Saud Mushaf), Azkar, Namaz ka tariqa, Hajj, Umrah, Zakat Calculator, aur Sadaqatul Fitr.">
-    <meta name="keywords" content="Daily Azkar app, Abu Umair, Mukammal Quran, 15 line Quran, Madani Mushaf, Mushaf Malik Saud, Namaz ka tariqa, Hajj, Umrah, Zakat calculator, Sadaqatul Fitr, Eidain ke masail, Islamic app, Urdu azkar, wazaif">
-    <meta name="robots" content="index, follow">
-    <link rel="canonical" href="https://dailyazkar.abuumair.in/">
-
-    <meta property="og:title" content="Daily Azkar & Quran - Abu Umair">
-    <meta property="og:description" content="Mukammal Quran (15 Line, Madani Mushaf), Azkar, Namaz, Hajj, Umrah, aur Zakat Calculator padhein aur istemal karein.">
-    <meta property="og:url" content="https://dailyazkar.abuumair.in/">
-    <meta property="og:type" content="website">
-
+    <title>Islamic Azkar App</title>
     <link rel="manifest" href="manifest.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -21,6 +12,8 @@
     <link rel="apple-touch-icon" href="icon-192.png">
     <link rel="stylesheet" href="pwa.css">
     <script src="pwa.js"></script>
+    <link rel="stylesheet" href="css/theme_tokens.css" />
+    <script src="js/daily_theme.js"></script>
     <style>
         /* --- 1. FONTS --- */
         @font-face { font-family: 'MyUrduFont'; src: url('fonts/jameel.ttf'); font-display: swap; }
@@ -34,8 +27,8 @@
         html, body {
             height: 100%; width: 100%; margin: 0; padding: 0;
             overflow: hidden;
-            background-color: #061F18;
-            background-image: linear-gradient(160deg, #092B21 0%, #061F18 55%, #041510 100%);
+            background-color: #0F2821;
+            background-image: linear-gradient(160deg, #14352B 0%, #0F2821 55%, #0C211B 100%);
             background-repeat: no-repeat;
             background-position: center center;
             background-attachment: fixed;
@@ -43,152 +36,460 @@
         }
 
         html[lang="ur"] body { font-family: 'MyUrduFont', sans-serif; }
-        html[lang="en"] body { font-family: 'MyUrduFont', sans-serif; }
+        html[lang="en"] body,
+        html[lang="en"] button,
+        html[lang="en"] select,
+        html[lang="en"] input,
+        html[lang="en"] .hero-clock { font-family: 'MyUrduFont', 'Jameel Noori Nastaleeq', 'Jameel', sans-serif; }
         html[lang="ar"] body { font-family: 'Amiri', serif; }
         html[lang="bn"] body { font-family: 'TiroBangla', 'Noto Sans Bengali', 'Noto Serif Bengali', 'Roboto', sans-serif; }
         html[lang="hi"] body { font-family: 'TiroHindi', 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif; line-height: 1.5; }
         html[lang="hi"] .date-value.ar-date { font-family: 'TiroHindi', 'Noto Serif Devanagari', serif; }
 
-        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at top center, rgba(212, 175, 55, 0.08), rgba(6, 31, 24, 0.88) 65%); z-index: -1; }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at top center, rgba(226, 194, 112, 0.08), rgba(15, 40, 33, 0.82) 65%); z-index: -1; }
 
         .app-container {
             display: flex; flex-direction: column;
             height: 100%; width: 100%; max-width: 800px; margin: 0 auto;
         }
 
-        /* --- 3: COMPACT TOP BRAND STRIP --- */
+        /* --- 3: ROYAL ISLAMIC TOP HEADER STRIP --- */
         .notch-bar {
             display: flex; justify-content: space-between; align-items: center;
-            padding: 4px 14px 5px 14px;
-            background-color: #061F18;
-            border-bottom: 1px solid rgba(212, 175, 55, 0.25);
-            color: #D5E8E0; font-size: 14px; z-index: 10;
+            padding: 6px 14px 6px 14px;
+            background-color: #062C25;
+            background-image:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath d='M18 2l4.5 11.5L34 18l-11.5 4.5L18 34l-4.5-11.5L2 18l11.5-4.5z' fill='none' stroke='%23D6B66D' stroke-width='0.8' stroke-opacity='0.08'/%3E%3C/svg%3E"),
+                linear-gradient(180deg, #073B30 0%, #062C25 100%);
+            border-bottom: 1px solid rgba(214, 182, 109, 0.42);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+            color: #F6F0E2; font-size: calc(14px * var(--global-font-scale, 1)); z-index: 10;
             direction: ltr;
         }
-        .notch-bar .ar-text { font-family: 'Amiri', serif; font-size: 16px; color: #E6C265; direction: rtl; }
-        .notch-bar .en-text { font-family: inherit; letter-spacing: 0.5px; color: #E6C265; font-size: 15px; }
+        .brand-left { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+        .brand-right { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+        .header-settings-btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 28px; min-height: 28px; padding: 0; border-radius: 50%; flex-shrink: 0;
+            background: rgba(214, 182, 109, 0.14);
+            border: 1px solid rgba(214, 182, 109, 0.55);
+            color: #E6C265; cursor: pointer;
+            transition: transform 0.12s ease, background-color 0.15s ease;
+        }
+        .header-settings-btn:active { transform: scale(0.92); background: rgba(214, 182, 109, 0.28); }
+        .brand-emblem {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 28px; height: 28px; aspect-ratio: 1 / 1; padding: 0; border-radius: 50%; flex-shrink: 0;
+            overflow: hidden;
+            background: #073B30;
+            border: 1px solid rgba(214, 182, 109, 0.85);
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+            box-sizing: border-box;
+        }
+        .brand-logo-img {
+            width: 100%; height: 100%;
+            object-fit: contain;
+            transform: scale(1.12);
+            transform-origin: center center;
+            display: block;
+        }
+        .notch-bar .ar-text { font-family: 'Amiri', serif; font-size: calc(16.5px * var(--global-font-scale, 1)); color: #D6B66D; direction: rtl; line-height: 1.2; }
+        .notch-bar .en-text { font-family: inherit; letter-spacing: 0.45px; color: #F6F0E2; font-size: calc(15px * var(--global-font-scale, 1)); line-height: 1.2; }
 
-        /* --- UPPER COMPASS & REMINDERS STRIP --- */
-        .upper-quick-bar {
-            display: flex; gap: 8px; margin-bottom: 8px; width: 100%; box-sizing: border-box;
+        /* --- COMPACT UTILITY STRIP (QIBLA + LANGUAGE) --- */
+        .compact-utility-bar {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+            margin-bottom: 9px; width: 100%; box-sizing: border-box;
         }
-        .upper-pill-btn {
-            flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;
-            padding: 7px 10px; border-radius: 12px; text-decoration: none;
+        .utility-pill {
+            display: flex; align-items: center; justify-content: center; gap: 7px;
+            min-height: 36px; padding: 6px 10px; border-radius: 12px; text-decoration: none;
             background: linear-gradient(145deg, #0D362A, #08241B);
-            border: 1px solid rgba(212, 175, 55, 0.65);
-            color: #FAF6EA; font-size: 15px;
-            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
-            transition: transform 0.1s;
+            border: 1px solid rgba(212, 175, 55, 0.58);
+            color: #FAF6EA; font-size: calc(14.5px * var(--global-font-scale, 1)); box-sizing: border-box;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3); cursor: pointer;
+            transition: transform 0.1s ease, border-color 0.15s ease;
         }
-        .upper-pill-btn:active { transform: scale(0.97); }
-        .upper-pill-btn svg { width: 19px; height: 19px; flex-shrink: 0; }
+        .utility-pill:active { transform: scale(0.97); }
+        .utility-pill svg { width: 17px; min-height: 17px; flex-shrink: 0; }
+        .utility-lang-pill { position: relative; padding-inline: 10px; }
+        .lang-select-compact {
+            background: transparent; color: #FAF6EA; border: none; font-size: calc(14.5px * var(--global-font-scale, 1));
+            font-family: inherit; outline: none; cursor: pointer; text-align: center;
+            appearance: none; -webkit-appearance: none; padding-inline-end: 2px;
+        }
+        .lang-select-compact option { background: #0A2E23; color: #FAF6EA; }
+        .utility-caret { color: #D6B66D; font-size: calc(11px * var(--global-font-scale, 1)); line-height: 1; pointer-events: none; flex-shrink: 0; }
 
         /* --- FIXED HEADER --- */
         .fixed-header {
-            flex: 0 0 auto; width: 100%; padding: 6px 10px 0 10px;
+            flex: 0 0 auto; width: 100%; padding: 6px 10px 4px 10px;
             box-sizing: border-box; z-index: 10;
         }
 
         .scrollable-content {
             flex: 1; min-height: 0; overflow-y: auto; width: 100%;
-            padding: 4px 10px 24px 10px; box-sizing: border-box;
+            padding: 3px 10px 24px 10px; box-sizing: border-box;
             -webkit-overflow-scrolling: touch; 
             scrollbar-width: none; -ms-overflow-style: none;
         }
         .scrollable-content::-webkit-scrollbar { display: none; }
 
-        /* --- PRAYER STRIP --- */
+        /* --- CLICKABLE PRAYER STRIP --- */
         .prayer-strip {
-            display: flex; justify-content: space-between;
-            background: linear-gradient(145deg, rgba(16, 61, 47, 0.92), rgba(9, 39, 30, 0.95));
-            padding: 7px 6px; border-radius: 12px; margin-bottom: 9px;
-            border: 1px solid rgba(212, 175, 55, 0.38);
-            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            display: flex; flex-direction: column;
+            background: linear-gradient(145deg, rgba(16, 61, 47, 0.94), rgba(9, 39, 30, 0.97));
+            padding: 6px 8px 7px 8px; border-radius: 13px; margin-bottom: 8px;
+            border: 1px solid rgba(212, 175, 55, 0.52);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.32);
+            cursor: pointer; transition: transform 0.12s ease, border-color 0.15s ease;
         }
-        .prayer-item { display: flex; flex-direction: column; align-items: center; width: 16%; }
-        .p-name { color: #B9D5CA; font-size: 14px; margin-bottom: 1px; line-height: 1.25; white-space: nowrap; }
-        .p-time { color: #F0D57A; font-size: 15px; direction: ltr; }
+        .prayer-strip:active { transform: scale(0.985); border-color: #E6C265; }
+        .prayer-strip-head {
+            display: flex; align-items: center; justify-content: space-between; gap: 6px;
+            padding-bottom: 4px; margin-bottom: 5px;
+            border-bottom: 1px dashed rgba(212, 175, 55, 0.25);
+        }
+        .prayer-strip-title {
+            display: inline-flex; flex-wrap: wrap; align-items: center; gap: 3px 5px; min-width: 0;
+            color: #E6C265; font-size: calc(12px * var(--global-font-scale, 1)); line-height: 1.25;
+            white-space: normal;
+        }
+        .prayer-strip-sub { color: #B9D5CA; font-size: calc(11px * var(--global-font-scale, 1)); opacity: 0.9; }
+        .prayer-strip-caret { color: #D6B66D; font-size: calc(10.5px * var(--global-font-scale, 1)); flex-shrink: 0; }
+        .prayer-strip-next {
+            background: rgba(212, 175, 55, 0.16); border: 1px solid rgba(230, 194, 101, 0.55);
+            color: #F0D57A; border-radius: 12px; padding: 1px 8px;
+            font-size: calc(11.5px * var(--global-font-scale, 1)); line-height: 1.35; white-space: nowrap; direction: ltr; flex-shrink: 0;
+        }
+        .prayer-strip-slots {
+            display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 3px; width: 100%; align-items: stretch;
+        }
+        .prayer-item {
+            display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+            min-width: 0; padding: 4px 2px; border-radius: 9px; border: 1px solid transparent;
+            box-sizing: border-box; transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+        }
+        .p-name {
+            color: #B9D5CA; font-size: clamp(9.5px, 2.5vw, 12.5px); margin-bottom: 2px;
+            line-height: 1.18; text-align: center; white-space: normal; word-break: keep-all;
+        }
+        .p-time { color: #F0D57A; font-size: clamp(12.5px, 3.2vw, 14.5px); direction: ltr; font-variant-numeric: tabular-nums; }
         .hanafi-label { color: #E6C265; }
+        .prayer-item.is-asr-active {
+            background: rgba(226, 194, 112, 0.14);
+            border-color: rgba(226, 194, 112, 0.58);
+        }
+        .prayer-item.is-asr-active .p-name { color: #E2C270; }
+        .prayer-item.is-asr-active .p-time { color: #F5F1E6; }
+        .prayer-item.is-asr-muted { opacity: 0.7; }
 
-        /* --- ISLAMIC DOME HERO SECTION --- */
+        .pt-asr-strip {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+            padding: 4px; margin-bottom: 8px; border-radius: 10px;
+            background: #072219; border: 1px solid rgba(212, 175, 55, 0.45);
+        }
+        .pt-asr-strip.is-disabled { opacity: 0.55; pointer-events: none; }
+        .pt-asr-opt {
+            border: 1px solid transparent; border-radius: 8px; padding: 8px 6px;
+            background: transparent; color: #C4DAD1; font-size: calc(13px * var(--global-font-scale, 1)); line-height: 1.25;
+            font-family: inherit; cursor: pointer; text-align: center;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+        .pt-asr-opt.active {
+            background: linear-gradient(135deg, #E2C270, #B68D2C);
+            color: #0F2821; border-color: #F5F1E6;
+        }
+
+        /* --- ROYAL ISLAMIC DASHBOARD HERO SECTION --- */
         .islamic-hero {
-            display: flex; justify-content: space-between; align-items: stretch;
-            margin-bottom: 6px; width: 100%; box-sizing: border-box; gap: 8px;
+            display: flex; flex-direction: column;
+            margin-bottom: 3px; width: 100%; box-sizing: border-box; gap: 6px;
         }
-        
+
+        .royal-date-banner {
+            display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+            align-items: stretch; gap: 4px; width: 100%; box-sizing: border-box;
+            background-color: #073B30;
+            background-image:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l4 10 10 4-10 4-4 10-4-10L2 16l10-4z' fill='none' stroke='%23D6B66D' stroke-width='0.75' stroke-opacity='0.06'/%3E%3C/svg%3E"),
+                linear-gradient(155deg, rgba(11, 73, 58, 0.96), rgba(6, 44, 37, 0.98));
+            border-radius: 14px;
+            padding: 6px 7px;
+            border: 1px solid rgba(214, 182, 109, 0.46);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32), inset 0 0 0 1px rgba(214, 182, 109, 0.12);
+        }
+
+        .date-top-row {
+            grid-column: 1 / -1;
+            display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+            align-items: center; gap: 4px; width: 100%;
+            padding-bottom: 2px;
+        }
         .side-date-col {
-            display: flex; flex-direction: column; justify-content: center; align-items: center;
-            flex: 1; 
-            background: rgba(10, 42, 33, 0.88); border-radius: 12px;
-            padding: 6px 5px; border: 1px solid rgba(212, 175, 55, 0.32); box-shadow: 0 3px 8px rgba(0,0,0,0.3);
-            box-sizing: border-box; overflow: hidden; 
+            display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+            min-width: 0; padding: 1px 2px; box-sizing: border-box; overflow: hidden;
         }
-        .date-title { color: #C5DDD3; font-size: 13px; margin-bottom: 4px; text-align: center; border-bottom: 1px solid rgba(212, 175, 55, 0.25); padding-bottom: 2px; width: 90%; }
-        .date-value { color: #FAF6EA; font-size: 14px; text-align: center; line-height: 1.35; }
-        .date-value.ar-date { font-family: 'Amiri', serif; color: #F0D57A; font-size: 14px; }
+        .date-title {
+            color: #D6B66D; font-size: calc(11px * var(--global-font-scale, 1)); margin: 0 auto; text-align: center;
+            border-bottom: 1px solid rgba(214, 182, 109, 0.25); padding-bottom: 1px;
+            width: 92%; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .date-value {
+            color: #F6F0E2; font-size: calc(12px * var(--global-font-scale, 1)); text-align: center; line-height: 1.3;
+            word-break: break-word;
+        }
+        .date-value.ar-date { font-family: 'Amiri', serif; color: #F6F0E2; font-size: calc(12.5px * var(--global-font-scale, 1)); }
+        html[lang="hi"] .date-title,
+        html[lang="hi"] .date-value,
+        html[lang="bn"] .date-title,
+        html[lang="bn"] .date-value { line-height: 1.42; }
+
+        .date-center-ornament {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 2px; padding: 1px 2px; min-width: 18px;
+        }
+        .date-center-line {
+            width: 1px; height: 10px;
+            background: linear-gradient(180deg, rgba(214,182,109,0), rgba(185,154,86,0.75), rgba(214,182,109,0));
+        }
+        .hero-clock {
+            font-family: 'MyUrduFont', 'Jameel Noori Nastaleeq', 'Jameel', serif;
+            font-weight: normal;
+            font-variant-numeric: tabular-nums;
+            font-size: 1.375rem; line-height: 1.05; color: #F0D57A;
+            padding: 2px 7px; border-radius: 9px; white-space: nowrap; text-align: center;
+            background: rgba(4, 21, 16, 0.55);
+            border: 1px solid rgba(214, 182, 109, 0.38);
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25);
+        }
 
         .mini-ramadan {
-            margin-top: 6px; padding-top: 5px; border-top: 1px dashed rgba(212, 175, 55, 0.35);
-            width: 100%; text-align: center;
+            margin-top: 3px; padding-top: 3px; border-top: 1px dashed rgba(214, 182, 109, 0.3);
+            width: 100%; display: inline-flex; align-items: baseline; justify-content: center; gap: 4px;
+            flex-wrap: wrap;
         }
-        
-        .mini-r-title { color: #E6C265; font-size: 14px; display: block; margin-bottom: 1px; }
-        .mini-r-time { color: #FAF6EA; font-size: 14px; direction: ltr; display: block; }
+        .mini-r-title { color: #D6B66D; font-size: calc(11.5px * var(--global-font-scale, 1)); line-height: 1.25; }
+        .mini-r-time { color: #F6F0E2; font-size: calc(12px * var(--global-font-scale, 1)); direction: ltr; line-height: 1.25; }
+
+        .hero-city-row {
+            grid-column: 1 / -1;
+            display: flex; align-items: center; justify-content: center; gap: 5px;
+            margin: 2px auto 0 auto; padding: 3px 10px 2px 10px;
+            border: none; border-top: 1px solid rgba(214, 182, 109, 0.2);
+            width: 100%; background: transparent; font-family: inherit;
+            color: #D6B66D; font-size: calc(11.5px * var(--global-font-scale, 1)); line-height: 1.3; text-align: center;
+            cursor: pointer; transition: opacity 0.15s ease;
+        }
+        .hero-city-row:active { opacity: 0.78; }
+        .hero-city-name {
+            max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            color: #EDE4D1;
+        }
 
         .dome-box {
-            flex: 2; 
-            border-radius: 50px 50px 12px 12px; 
-            background-color: #FCFBF7;
-            background-image: 
-                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M0 20L20 0l20 20-20 20z' fill='none' stroke='%230F3D2E' stroke-width='1' stroke-opacity='0.10'/%3E%3Cpath d='M10 10h20v20H10z' fill='none' stroke='%23D4AF37' stroke-width='1' stroke-opacity='0.14' transform='rotate(45 20 20)'/%3E%3Ccircle cx='20' cy='20' r='5' fill='%230F3D2E' fill-opacity='0.06'/%3E%3C/svg%3E"),
-                linear-gradient(155deg, rgba(252,251,247,0.96), rgba(241,236,222,0.96));
-            border: 2px solid #D4AF37; 
-            box-shadow: 0 8px 18px rgba(0,0,0,0.42);
-            padding: 10px 8px; text-align: center; box-sizing: border-box;
-            display: flex; flex-direction: column; justify-content: center;
+            width: 100%;
+            border-radius: 24px 24px 14px 14px;
+            background-color: #F6F0E2;
+            background-image:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M0 24L24 0l24 24-24 24z' fill='none' stroke='%23073B30' stroke-width='0.9' stroke-opacity='0.055'/%3E%3Cpath d='M12 12h24v24H12z' fill='none' stroke='%23B99A56' stroke-width='0.9' stroke-opacity='0.08' transform='rotate(45 24 24)'/%3E%3Ccircle cx='24' cy='24' r='4.5' fill='none' stroke='%23073B30' stroke-width='0.8' stroke-opacity='0.05'/%3E%3C/svg%3E"),
+                linear-gradient(160deg, rgba(246, 240, 226, 0.98), rgba(237, 228, 209, 0.97));
+            border: 1.5px solid #B99A56;
+            border-top: 3px solid #B68D2C;
+            box-shadow: 0 8px 20px rgba(3, 20, 15, 0.34), inset 0 2px 0 rgba(214, 182, 109, 0.48), inset 0 0 0 1px rgba(214, 182, 109, 0.24);
+            padding: 8px 11px 8px 11px; text-align: center; box-sizing: border-box;
+            display: flex; flex-direction: column; justify-content: flex-start;
+            position: relative;
         }
-        .embed-header { color: #8A6518; font-size: 13.5px; margin-bottom: 4px; border-bottom: 1px dashed rgba(212, 175, 55, 0.55); padding-bottom: 2px; display: flex; justify-content: space-between; align-items: center; gap: 4px; }
-        .embed-arabic { font-family: 'Amiri', serif; font-size: 16.5px; color: #0B3A2C; line-height: 1.48; margin-bottom: 4px; direction: rtl; }
-        .embed-trans { font-size: 13.5px; color: #2F3E38; line-height: 1.38; margin-bottom: 3px; }
-        .embed-ref { font-size: 12px; color: #5D7068; direction: ltr; }
+        .dome-box[data-kind="hadith"] {
+            border-radius: 14px;
+            background-color: #EFF3EF;
+            background-image:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M0 20h40M20 0v40' fill='none' stroke='%230B493A' stroke-width='0.55' stroke-opacity='0.045'/%3E%3C/svg%3E"),
+                linear-gradient(165deg, rgba(247, 250, 247, 0.99), rgba(233, 240, 235, 0.98));
+            border: 1.5px solid #2A6351;
+            border-top: 3px solid #0B3B2E;
+            box-shadow: 0 7px 18px rgba(3, 20, 15, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 0 0 1px rgba(11, 73, 58, 0.14);
+        }
+        .dome-box[data-kind="dua"] {
+            border-radius: 26px 26px 18px 18px;
+            background-color: #FAF6EB;
+            background-image:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='14' fill='none' stroke='%23B99A56' stroke-width='0.8' stroke-opacity='0.075'/%3E%3Ccircle cx='24' cy='24' r='5' fill='none' stroke='%23073B30' stroke-width='0.8' stroke-opacity='0.05'/%3E%3C/svg%3E"),
+                linear-gradient(160deg, rgba(252, 249, 240, 0.99), rgba(242, 234, 212, 0.98));
+            border: 1.5px solid #C8A559;
+            border-bottom: 3px solid #B68D2C;
+            box-shadow: 0 7px 18px rgba(3, 20, 15, 0.28), inset 0 0 0 2px rgba(214, 182, 109, 0.22);
+        }
+
         .daily-tabs-bar {
             display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px;
-            width: 100%; padding: 0 10px; margin: 8px 0 6px 0; box-sizing: border-box;
+            width: 100%; padding: 3px; margin: 0 0 7px 0; box-sizing: border-box;
+            background: rgba(7, 59, 48, 0.07);
+            border: 1px solid rgba(185, 154, 86, 0.38);
+            border-radius: 13px;
         }
         .daily-tab-btn {
-            width: 100%; min-width: 0; height: 24px; padding: 0 3px; border-radius: 12px;
-            font-size: clamp(9.5px, 2.5vw, 11px); line-height: 1.1; font-family: inherit;
-            border: 1px solid rgba(212, 175, 55, 0.45); background: rgba(15, 61, 46, 0.06); color: #1F352D;
+            width: 100%; min-width: 0; min-height: 27px; padding: 3px 5px; border-radius: 10px;
+            font-size: clamp(10.5px, 2.7vw, 12px); line-height: 1.3; font-family: inherit;
+            border: 1px solid transparent; background: transparent; color: #173A30;
             cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
-            gap: 2px; white-space: nowrap; overflow: hidden; box-sizing: border-box;
+            gap: 4px; white-space: nowrap; overflow: hidden; box-sizing: border-box;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
         }
-        .daily-tab-btn.active { background: #0F3D2E; color: #F7E39A; border-color: #D4AF37; font-weight: 600; }
+        .daily-tab-btn.active {
+            background: linear-gradient(160deg, #0B493A, #073B30);
+            color: #F6F0E2; border-color: #B99A56;
+            box-shadow: 0 2px 5px rgba(6, 44, 37, 0.25);
+        }
+        .daily-tab-icon { width: 12px; height: 12px; flex-shrink: 0; opacity: 0.78; }
+        .daily-tab-btn.active .daily-tab-icon { color: #D6B66D; opacity: 1; }
         .daily-tab-check {
-            color: #1C7C54; font-family: sans-serif; font-size: 9.5px; font-weight: bold;
+            color: #0B6B46; font-family: sans-serif; font-size: calc(10px * var(--global-font-scale, 1));
             line-height: 1; display: inline-flex; align-items: center; flex-shrink: 0;
         }
         .daily-tab-check:empty { display: none; }
-        .daily-tab-btn.active .daily-tab-check { color: #8AE3B2; }
-        @media (max-width: 390px) {
-            .daily-tabs-bar { padding: 0 8px; gap: 3px; margin: 7px 0 5px 0; }
-            .daily-tab-btn { height: 22px; padding: 0 2px; font-size: 9px; gap: 1.5px; }
-            .daily-tab-check { font-size: 8.5px; }
+        .daily-tab-btn.active .daily-tab-check { color: #D6B66D; }
+
+        .embed-header {
+            color: #826527; font-size: calc(12.5px * var(--global-font-scale, 1)); margin-bottom: 5px;
+            border-bottom: 1px solid rgba(185, 154, 86, 0.38); padding-bottom: 4px;
+            display: flex; justify-content: space-between; align-items: center; gap: 6px;
         }
+        .embed-title-wrap {
+            display: inline-flex; align-items: center; gap: 6px; min-width: 0;
+            color: #073B30;
+        }
+        .embed-kind-badge {
+            width: 22px; min-height: 22px; border-radius: 7px; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: rgba(214, 182, 109, 0.22); border: 1px solid rgba(185, 154, 86, 0.48);
+            color: #073B30;
+        }
+        .dome-box[data-kind="hadith"] .embed-kind-badge {
+            background: rgba(7, 59, 48, 0.1); border-color: rgba(7, 59, 48, 0.28);
+        }
+        .dome-box[data-kind="dua"] .embed-kind-badge {
+            background: rgba(214, 182, 109, 0.26); border-color: rgba(185, 154, 86, 0.55);
+        }
+        html[lang="en"] #embedType {
+            text-transform: uppercase; letter-spacing: 0.65px; font-size: calc(11.5px * var(--global-font-scale, 1)); color: #7C5E22;
+        }
+        html:not([lang="en"]) #embedType { font-size: calc(13.5px * var(--global-font-scale, 1)); color: #7C5E22; line-height: 1.35; }
+        .daily-day-pill {
+            font-size: calc(11px * var(--global-font-scale, 1)); color: #173A30; direction: ltr; flex-shrink: 0;
+            background: rgba(214, 182, 109, 0.2); border: 1px solid rgba(185, 154, 86, 0.42);
+            border-radius: 10px; padding: 1px 8px; line-height: 1.4;
+        }
+
+        .embed-body-scroll {
+            max-height: min(24vh, 178px); overflow-y: auto; overflow-x: hidden;
+            padding: 2px 3px; box-sizing: border-box;
+            scrollbar-width: thin; scrollbar-color: rgba(185, 154, 86, 0.55) transparent;
+        }
+        .embed-body-scroll::-webkit-scrollbar { width: 3px; }
+        .embed-body-scroll::-webkit-scrollbar-thumb { background: rgba(185, 154, 86, 0.55); border-radius: 4px; }
+
+        .dome-box[data-kind="hadith"] .embed-body-scroll {
+            border-inline-start: 3px solid #1E5D4B;
+            padding-inline-start: 10px;
+            text-align: center;
+        }
+        .dome-box[data-kind="dua"] .embed-body-scroll {
+            padding: 4px 10px;
+            border-radius: 12px;
+            background: rgba(182, 141, 44, 0.055);
+        }
+
+        .embed-arabic {
+            font-family: 'Amiri', serif; font-size: calc(17.5px * var(--global-font-scale, 1)); color: #073B30;
+            line-height: 1.56; margin: 1px 0 4px 0; direction: rtl; text-align: center;
+        }
+        .dome-box[data-kind="hadith"] .embed-arabic { font-size: calc(16px * var(--global-font-scale, 1)); line-height: 1.52; }
+        .dome-box[data-kind="dua"] .embed-arabic { font-size: calc(17px * var(--global-font-scale, 1)); line-height: 1.62; color: #094032; }
+
+        .embed-ornament-divider {
+            display: flex; align-items: center; justify-content: center; gap: 7px;
+            margin: 3px auto 4px auto; width: 76%;
+        }
+        .embed-ornament-line {
+            flex: 1; height: 1px;
+            background: linear-gradient(90deg, rgba(185, 154, 86, 0), rgba(185, 154, 86, 0.65), rgba(185, 154, 86, 0));
+        }
+        .embed-ornament-glyph {
+            color: #B99A56; font-size: calc(11px * var(--global-font-scale, 1)); line-height: 1; flex-shrink: 0;
+        }
+        .dome-box[data-kind="hadith"] .embed-ornament-line {
+            background: linear-gradient(90deg, rgba(30, 93, 75, 0), rgba(30, 93, 75, 0.45), rgba(30, 93, 75, 0));
+        }
+        .dome-box[data-kind="hadith"] .embed-ornament-glyph { color: #1E5D4B; }
+
+        .embed-trans {
+            font-size: calc(13px * var(--global-font-scale, 1)); color: #173A30; line-height: 1.44; margin: 0 0 5px 0;
+        }
+        html[lang="hi"] .embed-trans, html[lang="bn"] .embed-trans { line-height: 1.5; }
+
+        .embed-ref {
+            display: inline-block; font-size: calc(11.5px * var(--global-font-scale, 1)); color: #6B521E; direction: ltr;
+            background: rgba(214, 182, 109, 0.16);
+            border: 1px solid rgba(185, 154, 86, 0.42);
+            border-radius: 10px; padding: 1px 9px; line-height: 1.4;
+        }
+        .dome-box[data-kind="hadith"] .embed-ref {
+            background: rgba(11, 73, 58, 0.09);
+            border-color: rgba(11, 73, 58, 0.3);
+            border-radius: 6px;
+            color: #0B3B2E;
+        }
+        .dome-box[data-kind="dua"] .embed-ref {
+            background: rgba(214, 182, 109, 0.22);
+            border-color: rgba(182, 141, 44, 0.5);
+            border-radius: 12px;
+        }
+
+        @media (max-width: 390px) {
+            .royal-date-banner { padding: 5px 6px; gap: 3px; }
+            .date-top-row { gap: 3px; }
+            .date-center-ornament { min-width: 16px; padding: 1px; }
+            .hero-clock { font-size: 1.35rem; padding: 1.5px 5px; }
+            .date-value { font-size: calc(11px * var(--global-font-scale, 1)); }
+            .date-value.ar-date { font-size: calc(11.5px * var(--global-font-scale, 1)); }
+            .prayer-strip-sub { font-size: calc(10px * var(--global-font-scale, 1)); }
+            .daily-tabs-bar { gap: 3px; margin-bottom: 6px; padding: 2.5px; }
+            .daily-tab-btn { min-height: 26px; padding: 3px 3px; font-size: calc(10.5px * var(--global-font-scale, 1)); gap: 3px; }
+            .daily-tab-icon { width: 11px; height: 11px; }
+            .daily-tab-check { font-size: calc(9px * var(--global-font-scale, 1)); }
+            .embed-arabic { font-size: calc(16.5px * var(--global-font-scale, 1)); }
+            .embed-trans { font-size: calc(12.5px * var(--global-font-scale, 1)); }
+        }
+
         .daily-actions-bar {
-            display: flex; align-items: center; justify-content: space-between; gap: 5px;
-            margin-top: 6px; padding-top: 5px; border-top: 1px dashed rgba(212, 175, 55, 0.45);
+            display: flex; align-items: center; justify-content: space-between; gap: 6px;
+            margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(185, 154, 86, 0.35);
         }
         .daily-mark-btn {
-            flex: 1; padding: 4px 6px; border-radius: 14px; font-size: 11px; font-family: inherit; cursor: pointer;
-            border: 1px solid rgba(15, 61, 46, 0.35); background: rgba(15, 61, 46, 0.08); color: #0F3D2E;
-            display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap;
+            flex: 1; min-height: 30px; padding: 4px 10px; border-radius: 11px;
+            font-size: calc(12px * var(--global-font-scale, 1)); line-height: 1.3; font-family: inherit; cursor: pointer;
+            border: 1px solid rgba(7, 59, 48, 0.32); background: rgba(7, 59, 48, 0.07); color: #073B30;
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
         }
-        .daily-mark-btn.is-read { background: #0F3D2E; color: #F7E39A; border-color: #D4AF37; }
+        .daily-mark-btn.is-read {
+            background: linear-gradient(160deg, #0B493A, #073B30);
+            color: #F6F0E2; border-color: #B99A56;
+        }
+        .daily-frac-pill {
+            direction: ltr; font-size: calc(11px * var(--global-font-scale, 1)); padding: 1px 6px; border-radius: 8px;
+            background: rgba(7, 59, 48, 0.12); color: #073B30;
+        }
+        .daily-mark-btn.is-read .daily-frac-pill {
+            background: rgba(214, 182, 109, 0.22); color: #D6B66D;
+        }
         .daily-ring-btn {
-            padding: 2px 7px 2px 5px; border-radius: 14px; font-size: 11px; font-family: inherit; cursor: pointer;
-            border: 1px solid rgba(212, 175, 55, 0.65); background: rgba(212, 175, 55, 0.14); color: #0F3D2E;
-            display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; white-space: nowrap; direction: ltr;
+            min-height: 30px; padding: 3px 9px 3px 6px; border-radius: 11px;
+            font-size: calc(11.5px * var(--global-font-scale, 1)); font-family: inherit; cursor: pointer;
+            border: 1px solid rgba(185, 154, 86, 0.58); background: rgba(214, 182, 109, 0.18); color: #173A30;
+            display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; white-space: nowrap; direction: ltr;
         }
         .daily-ring-svg { width: 20px; height: 20px; transform: rotate(-90deg); display: block; }
         .dp-hero-ring { position: relative; width: 136px; height: 136px; margin: 6px auto 10px auto; }
@@ -196,65 +497,17 @@
         .dp-hero-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; direction: ltr; }
         .dp-stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; }
         .dp-stat-card { background: #F5F2E8; border: 1px solid rgba(212, 175, 55, 0.45); border-radius: 10px; padding: 7px 5px; text-align: center; }
-        .dp-stat-val { font-size: 17px; font-weight: bold; color: #0F3D2E; display: block; direction: ltr; }
-        .dp-stat-lbl { font-size: 11.5px; color: #5D7068; display: block; margin-top: 2px; }
+        .dp-stat-val { font-size: calc(17px * var(--global-font-scale, 1)); font-weight: bold; color: #0F3D2E; display: block; direction: ltr; }
+        .dp-stat-lbl { font-size: calc(11.5px * var(--global-font-scale, 1)); color: #5D7068; display: block; margin-top: 2px; }
         .dp-check-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 10px; }
         .dp-check-row {
             display: flex; align-items: center; justify-content: space-between; gap: 8px;
             background: #FFFFFF; border: 1px solid #DDD6C1; border-radius: 10px; padding: 8px 10px; cursor: pointer;
         }
         .dp-check-row.done { background: #ECF7F1; border-color: #2E8B57; }
-        .dp-check-pill { font-size: 12px; padding: 2px 8px; border-radius: 10px; border: 1px solid #C5BCA0; color: #5D7068; background: #FCFBF7; flex-shrink: 0; }
+        .dp-check-pill { font-size: calc(12px * var(--global-font-scale, 1)); padding: 2px 8px; border-radius: 10px; border: 1px solid #C5BCA0; color: #5D7068; background: #FCFBF7; flex-shrink: 0; }
         .dp-check-row.done .dp-check-pill { background: #0F3D2E; color: #F7E39A; border-color: #D4AF37; }
-        .dp-info-note { font-size: 12px; color: #4A5A53; background: #F5F2E8; border: 1px dashed rgba(212, 175, 55, 0.55); border-radius: 9px; padding: 8px 10px; line-height: 1.45; }
-
-        /* --- CONTROL STRIP --- */
-        .control-strip {
-            display: flex; justify-content: space-between; align-items: center;
-            background: linear-gradient(90deg, #0D362A, #124536);
-            border-radius: 25px; margin-bottom: 8px; width: 100%; box-sizing: border-box;
-            border: 1px solid rgba(212, 175, 55, 0.5); box-shadow: 0 4px 10px rgba(0,0,0,0.28);
-        }
-        .ctrl-item {
-            flex: 1; text-align: center; padding: 6px 5px; color: #FAF6EA;
-            font-size: 15px; border-left: 1px solid rgba(212, 175, 55, 0.25);
-            display: flex; justify-content: center; align-items: center; gap: 6px;
-        }
-        html[dir="rtl"] .ctrl-item { border-left: none; border-right: 1px solid rgba(212, 175, 55, 0.25); }
-        .ctrl-item:first-child { border: none !important; }
-        
-        .ctrl-item.loc-item { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #E6C265; display: block; cursor: pointer;}
-        .lang-select-transparent {
-            background: transparent; color: #FAF6EA; border: none; font-size: 15px; 
-            font-family: inherit; width: auto; text-align: center; outline: none; cursor: pointer; flex-grow: 1;
-        }
-        .lang-select-transparent option { background: #0A2E23; color: #FAF6EA; }
-
-        /* --- PLAY STORE PROMO BOX (Browser Mode Only) --- */
-        .playstore-box {
-            background: linear-gradient(145deg, rgba(16, 61, 47, 0.94), rgba(9, 39, 30, 0.96));
-            margin: 0 0 10px 0; padding: 12px; border-radius: 12px;
-            text-align: center; border: 1px solid rgba(212, 175, 55, 0.45);
-            box-shadow: 0 4px 10px rgba(0,0,0,0.28);
-        }
-        .ps-title { font-size: 14.5px; color: #FAF6EA; margin-bottom: 10px; line-height: 1.45; }
-        .play-btn {
-            display: inline-flex; align-items: center; background-color: #000;
-            color: #fff !important; padding: 8px 16px; border-radius: 10px; text-decoration: none !important;
-            border: 1px solid rgba(255,255,255,0.22);
-            box-shadow: 0 4px 8px rgba(0,0,0,0.3); transition: transform 0.2s;
-        }
-        .play-btn:active { transform: scale(0.95); }
-        .play-icon { width: 24px; height: 24px; margin-inline-end: 10px; }
-        .ps-text-group { text-align: left; display: flex; flex-direction: column; line-height: 1.1; }
-        .ps-get-it { font-size: 10px; font-family: sans-serif; text-transform: uppercase; letter-spacing: 0.5px; }
-        .ps-google { font-size: 16px; font-family: sans-serif; }
-        .lang-ur, .lang-en, .lang-ar, .lang-bn, .lang-hi { display: none; }
-        html[lang="ur"] .lang-ur { display: block; }
-        html[lang="en"] .lang-en { display: block; }
-        html[lang="ar"] .lang-ar { display: block; }
-        html[lang="bn"] .lang-bn { display: block; }
-        html[lang="hi"] .lang-hi { display: block; }
+        .dp-info-note { font-size: calc(12px * var(--global-font-scale, 1)); color: #4A5A53; background: #F5F2E8; border: 1px dashed rgba(212, 175, 55, 0.55); border-radius: 9px; padding: 8px 10px; line-height: 1.45; }
 
         /* --- MENU BUTTONS GRID --- */
         .button-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
@@ -266,28 +519,9 @@
         }
         .menu-button:active { transform: scale(0.96); }
         .icon svg { width: 26px; height: 26px; margin-bottom: 4px; }
-        .button-text { color: #0F3D2E !important; font-size: 16px; flex-grow: 1; margin: 0; padding: 0; text-align: center !important; line-height: 1.3; }
+        .button-text { color: #0F3D2E !important; font-size: calc(16px * var(--global-font-scale, 1)); flex-grow: 1; margin: 0; padding: 0; text-align: center !important; line-height: 1.3; }
         .btn-azkar { background: linear-gradient(155deg, #FFFDF5, #F7EED3); border: 1.5px solid #D4AF37; }
         .btn-azkar .button-text { color: #7C5A12 !important; }
-
-        /* PROMINENT PRAYER TIMES HERO BUTTON */
-        .btn-prayer-hero {
-            grid-column: 1 / -1;
-            display: flex; flex-direction: row; align-items: center; justify-content: space-between;
-            padding: 10px 14px; gap: 10px;
-            background: linear-gradient(145deg, #0E3B2D 0%, #072219 100%);
-            border: 1.5px solid #D4AF37; border-radius: 13px;
-            box-shadow: 0 5px 14px rgba(0, 0, 0, 0.35);
-            text-decoration: none; cursor: pointer;
-        }
-        .btn-prayer-hero:active { transform: scale(0.98); }
-        .hero-btn-start { display: flex; align-items: center; gap: 10px; min-width: 0; }
-        .hero-btn-icon { width: 32px; height: 32px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: rgba(212, 175, 55, 0.14); border: 1px solid rgba(212, 175, 55, 0.55); border-radius: 9px; }
-        .hero-btn-icon svg { width: 20px; height: 20px; margin: 0; }
-        .hero-btn-text { display: flex; flex-direction: column; min-width: 0; text-align: start; }
-        .hero-btn-title { color: #FAF6EA; font-size: 16.5px; line-height: 1.25; }
-        .hero-btn-sub { color: #B9D5CA; font-size: 12.5px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .hero-btn-badge { background: rgba(212, 175, 55, 0.18); border: 1px solid rgba(230, 194, 101, 0.65); color: #E6C265; border-radius: 18px; padding: 4px 10px; font-size: 13px; white-space: nowrap; direction: ltr; }
 
         /* FULL-SCREEN FEATURE VIEWS (PRAYER TIMES & ISLAMIC CALENDAR) */
         .feature-view {
@@ -308,14 +542,14 @@
         .fv-back-btn {
             background: rgba(212, 175, 55, 0.14); color: #E6C265;
             border: 1px solid rgba(212, 175, 55, 0.55); border-radius: 9px;
-            padding: 6px 12px; font-size: 15px; font-family: inherit; cursor: pointer;
+            padding: 6px 12px; font-size: calc(15px * var(--global-font-scale, 1)); font-family: inherit; cursor: pointer;
             display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
         }
         .fv-back-btn:active { transform: scale(0.96); }
-        .fv-title { color: #FAF6EA; font-size: 18px; text-align: center; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .fv-title { color: #FAF6EA; font-size: calc(18px * var(--global-font-scale, 1)); text-align: center; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .fv-action-pill {
             background: #0D362A; color: #E6C265; border: 1px solid rgba(212, 175, 55, 0.5);
-            border-radius: 9px; padding: 6px 10px; font-size: 13.5px; font-family: inherit;
+            border-radius: 9px; padding: 6px 10px; font-size: calc(13.5px * var(--global-font-scale, 1)); font-family: inherit;
             cursor: pointer; flex-shrink: 0; white-space: nowrap;
         }
         .fv-body {
@@ -335,21 +569,21 @@
             padding: 11px 12px; margin-bottom: 10px; color: #0F3D2E;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
         }
-        .fv-sec-title { color: #E6C265; font-size: 15.5px; margin-bottom: 8px; border-bottom: 1px dashed rgba(212, 175, 55, 0.35); padding-bottom: 4px; }
+        .fv-sec-title { color: #E6C265; font-size: calc(15.5px * var(--global-font-scale, 1)); margin-bottom: 8px; border-bottom: 1px dashed rgba(212, 175, 55, 0.35); padding-bottom: 4px; }
 
         /* PRAYER TIMES VIEW STYLES */
         .pt-hero-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-        .pt-dates-col { font-size: 13.5px; color: #D5E8E0; line-height: 1.45; }
-        .pt-dates-col .pt-hijri-txt { color: #E6C265; font-family: 'Amiri', serif; font-size: 15px; }
+        .pt-dates-col { font-size: calc(13.5px * var(--global-font-scale, 1)); color: #D5E8E0; line-height: 1.45; }
+        .pt-dates-col .pt-hijri-txt { color: #E6C265; font-family: 'Amiri', serif; font-size: calc(15px * var(--global-font-scale, 1)); }
         html[lang="hi"] .pt-dates-col .pt-hijri-txt { font-family: 'TiroHindi', serif; }
         html[lang="bn"] .pt-dates-col .pt-hijri-txt { font-family: 'TiroBangla', serif; }
         .pt-countdown-box {
             background: rgba(6, 31, 24, 0.72); border: 1px solid rgba(212, 175, 55, 0.55);
             border-radius: 11px; padding: 8px 12px; text-align: center; min-width: 145px;
         }
-        .pt-cd-label { font-size: 12.5px; color: #B9D5CA; display: block; }
-        .pt-cd-next { font-size: 15px; color: #E6C265; display: block; margin-top: 2px; }
-        .pt-cd-timer { font-size: 18px; color: #FAF6EA; direction: ltr; display: block; margin-top: 2px; letter-spacing: 0.5px; }
+        .pt-cd-label { font-size: calc(12.5px * var(--global-font-scale, 1)); color: #B9D5CA; display: block; }
+        .pt-cd-next { font-size: calc(15px * var(--global-font-scale, 1)); color: #E6C265; display: block; margin-top: 2px; }
+        .pt-cd-timer { font-size: calc(18px * var(--global-font-scale, 1)); color: #FAF6EA; direction: ltr; display: block; margin-top: 2px; letter-spacing: 0.5px; }
 
         .fv-tabs {
             display: flex; gap: 6px; background: #072219; padding: 4px; border-radius: 11px;
@@ -357,7 +591,7 @@
         }
         .fv-tab-btn {
             flex: 1; background: transparent; color: #B9D5CA; border: none; border-radius: 8px;
-            padding: 8px 6px; font-size: 14.5px; font-family: inherit; cursor: pointer;
+            padding: 8px 6px; font-size: calc(14.5px * var(--global-font-scale, 1)); font-family: inherit; cursor: pointer;
         }
         .fv-tab-btn.active {
             background: linear-gradient(135deg, #E6C265, #D4AF37); color: #061F18;
@@ -371,9 +605,9 @@
         .pt-slot-card.is-sunrise { background: rgba(212, 175, 55, 0.08); border-style: dashed; }
         .pt-slot-card.is-current { border: 1.5px solid #68C69A; background: rgba(22, 76, 57, 0.95); }
         .pt-slot-card.is-next { border: 1.5px solid #E6C265; background: rgba(212, 175, 55, 0.16); }
-        .pt-slot-name { font-size: 15px; color: #FAF6EA; display: flex; flex-direction: column; }
-        .pt-slot-tag { font-size: 11.5px; color: #E6C265; margin-top: 1px; }
-        .pt-slot-time { font-size: 17px; color: #F0D57A; direction: ltr; }
+        .pt-slot-name { font-size: calc(15px * var(--global-font-scale, 1)); color: #FAF6EA; display: flex; flex-direction: column; }
+        .pt-slot-tag { font-size: calc(11.5px * var(--global-font-scale, 1)); color: #E6C265; margin-top: 1px; }
+        .pt-slot-time { font-size: calc(17px * var(--global-font-scale, 1)); color: #F0D57A; direction: ltr; }
 
         .pt-month-nav {
             display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -381,11 +615,11 @@
         }
         .pt-nav-btn {
             background: #0D362A; color: #E6C265; border: 1px solid rgba(212, 175, 55, 0.5);
-            border-radius: 8px; padding: 6px 11px; font-size: 14px; font-family: inherit; cursor: pointer;
+            border-radius: 8px; padding: 6px 11px; font-size: calc(14px * var(--global-font-scale, 1)); font-family: inherit; cursor: pointer;
         }
-        .pt-month-title { color: #FAF6EA; font-size: 15.5px; text-align: center; flex: 1; }
+        .pt-month-title { color: #FAF6EA; font-size: calc(15.5px * var(--global-font-scale, 1)); text-align: center; flex: 1; }
         .pt-table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid rgba(212, 175, 55, 0.32); }
-        .pt-table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: center; background: rgba(7, 30, 23, 0.95); }
+        .pt-table { width: 100%; border-collapse: collapse; font-size: calc(13px * var(--global-font-scale, 1)); text-align: center; background: rgba(7, 30, 23, 0.95); }
         .pt-table th { background: #0C3629; color: #E6C265; padding: 7px 5px; border-bottom: 1px solid rgba(212, 175, 55, 0.4); white-space: nowrap; }
         .pt-table td { padding: 6px 5px; color: #EAF2EE; border-bottom: 1px solid rgba(212, 175, 55, 0.14); white-space: nowrap; }
         .pt-table td.tm-cell { direction: ltr; color: #F0D57A; }
@@ -395,26 +629,26 @@
 
         .fv-inline-select {
             width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(212, 175, 55, 0.45);
-            background: #072219; color: #FAF6EA; font-size: 14.5px; font-family: inherit; margin-bottom: 8px;
+            background: #072219; color: #FAF6EA; font-size: calc(14.5px * var(--global-font-scale, 1)); font-family: inherit; margin-bottom: 8px;
             box-sizing: border-box;
         }
         .fv-row-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
         .fv-btn-gold {
             background: linear-gradient(135deg, #E6C265, #D4AF37); color: #061F18;
-            border: none; border-radius: 8px; padding: 8px 12px; font-size: 14px; font-family: inherit; cursor: pointer; flex: 1;
+            border: none; border-radius: 8px; padding: 8px 12px; font-size: calc(14px * var(--global-font-scale, 1)); font-family: inherit; cursor: pointer; flex: 1;
         }
         .fv-btn-dark {
             background: #0D362A; color: #FAF6EA; border: 1px solid rgba(212, 175, 55, 0.5);
-            border-radius: 8px; padding: 8px 12px; font-size: 14px; font-family: inherit; cursor: pointer; flex: 1;
+            border-radius: 8px; padding: 8px 12px; font-size: calc(14px * var(--global-font-scale, 1)); font-family: inherit; cursor: pointer; flex: 1;
         }
         .fv-disclaimer {
             background: rgba(212, 175, 55, 0.12); border: 1px dashed rgba(230, 194, 101, 0.65);
-            border-radius: 9px; padding: 8px 10px; color: #F5E6B3; font-size: 13px; line-height: 1.45; margin-bottom: 10px;
+            border-radius: 9px; padding: 8px 10px; color: #F5E6B3; font-size: calc(13px * var(--global-font-scale, 1)); line-height: 1.45; margin-bottom: 10px;
         }
 
         /* ISLAMIC CALENDAR VIEW STYLES */
         .cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 5px; text-align: center; }
-        .cal-wday { font-size: 12.5px; color: #E6C265; padding: 4px 0; }
+        .cal-wday { font-size: calc(12.5px * var(--global-font-scale, 1)); color: #E6C265; padding: 4px 0; }
         .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
         .cal-cell {
             background: rgba(8, 33, 25, 0.92); border: 1px solid rgba(212, 175, 55, 0.24);
@@ -424,8 +658,8 @@
         .cal-cell.is-empty { background: transparent; border-color: transparent; cursor: default; }
         .cal-cell.is-today { border: 1.5px solid #E6C265; background: rgba(212, 175, 55, 0.2); }
         .cal-cell.is-selected { border: 1.5px solid #68C69A; background: rgba(25, 86, 65, 0.95); }
-        .cal-hnum { font-size: 15px; color: #FAF6EA; line-height: 1.2; direction: ltr; }
-        .cal-gnum { font-size: 10.5px; color: #B9D5CA; line-height: 1.15; direction: ltr; margin-top: 2px; }
+        .cal-hnum { font-size: calc(15px * var(--global-font-scale, 1)); color: #FAF6EA; line-height: 1.2; direction: ltr; }
+        .cal-gnum { font-size: calc(10.5px * var(--global-font-scale, 1)); color: #B9D5CA; line-height: 1.15; direction: ltr; margin-top: 2px; }
         .cal-ev-dot { width: 5px; height: 5px; border-radius: 50%; background: #E6C265; margin-top: 2px; }
 
         .ev-item {
@@ -433,9 +667,9 @@
             border-radius: 10px; padding: 9px 11px; margin-bottom: 8px;
         }
         .ev-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 3px; }
-        .ev-name { color: #E6C265; font-size: 15.5px; }
-        .ev-dates { color: #B9D5CA; font-size: 12.5px; }
-        .ev-desc { color: #EAF2EE; font-size: 13.5px; line-height: 1.45; }
+        .ev-name { color: #E6C265; font-size: calc(15.5px * var(--global-font-scale, 1)); }
+        .ev-dates { color: #B9D5CA; font-size: calc(12.5px * var(--global-font-scale, 1)); }
+        .ev-desc { color: #EAF2EE; font-size: calc(13.5px * var(--global-font-scale, 1)); line-height: 1.45; }
 
         /* MODALS */
         .modal { 
@@ -454,22 +688,22 @@
         }
         
         html[dir="ltr"] .modal-content { text-align: left; }
-        .modal-title { font-size: 19px; color: #0F3D2E; border-bottom: 1px solid rgba(212, 175, 55, 0.45); padding-bottom: 6px; margin-bottom: 14px; text-align: center; }
+        .modal-title { font-size: calc(19px * var(--global-font-scale, 1)); color: #0F3D2E; border-bottom: 1px solid rgba(212, 175, 55, 0.45); padding-bottom: 6px; margin-bottom: 14px; text-align: center; }
         .setting-group { margin-bottom: 12px; background: #F5F2E8; padding: 10px; border-radius: 10px; border: 1px solid rgba(212, 175, 55, 0.35); }
-        .setting-label { font-size: 16px; color: #0F3D2E; display: block; margin-bottom: 5px; }
+        .setting-label { font-size: calc(16px * var(--global-font-scale, 1)); color: #0F3D2E; display: block; margin-bottom: 5px; }
         .adj-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: center; }
-        .adj-item { display: flex; justify-content: space-between; align-items: center; background: #FCFBF7; padding: 5px 10px; border-radius: 6px; border: 1px solid #DDD6C1; font-size: 15px; }
-        .adj-item input, .setting-group select { width: 64px; padding: 5px; border-radius: 5px; border: 1px solid #C5BCA0; text-align: center; font-size: 14px; font-family: inherit; background: #FFF; }
+        .adj-item { display: flex; justify-content: space-between; align-items: center; background: #FCFBF7; padding: 5px 10px; border-radius: 6px; border: 1px solid #DDD6C1; font-size: calc(15px * var(--global-font-scale, 1)); }
+        .adj-item input, .setting-group select { width: 64px; padding: 5px; border-radius: 5px; border: 1px solid #C5BCA0; text-align: center; font-size: calc(14px * var(--global-font-scale, 1)); font-family: inherit; background: #FFF; }
         .setting-group select.full-select { width: 100%; text-align: start; padding: 7px 8px; }
         .custom-angle-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 6px; }
-        .custom-angle-row input { width: 100%; box-sizing: border-box; padding: 5px; border-radius: 5px; border: 1px solid #C5BCA0; text-align: center; font-size: 13px; background: #FFF; }
-        .hijri-note-box { margin-top: 6px; padding: 7px 8px; border-radius: 6px; background: rgba(15,61,46,0.08); border: 1px dashed #C5BCA0; font-size: 12.5px; color: #2D4A3E; line-height: 1.45; }
-        .manual-loc-input { width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #C5BCA0; box-sizing: border-box; font-size: 16px; font-family: inherit; margin-bottom: 6px; background: #FFF; }
-        .btn-loc { background: #104535; color: #FAF6EA; padding: 8px 12px; border: 1px solid rgba(212, 175, 55, 0.45); border-radius: 8px; cursor: pointer; font-size: 15px; width: 100%; font-family: inherit; }
+        .custom-angle-row input { width: 100%; box-sizing: border-box; padding: 5px; border-radius: 5px; border: 1px solid #C5BCA0; text-align: center; font-size: calc(13px * var(--global-font-scale, 1)); background: #FFF; }
+        .hijri-note-box { margin-top: 6px; padding: 7px 8px; border-radius: 6px; background: rgba(15,61,46,0.08); border: 1px dashed #C5BCA0; font-size: calc(12.5px * var(--global-font-scale, 1)); color: #2D4A3E; line-height: 1.45; }
+        .manual-loc-input { width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #C5BCA0; box-sizing: border-box; font-size: calc(16px * var(--global-font-scale, 1)); font-family: inherit; margin-bottom: 6px; background: #FFF; }
+        .btn-loc { background: #104535; color: #FAF6EA; padding: 8px 12px; border: 1px solid rgba(212, 175, 55, 0.45); border-radius: 8px; cursor: pointer; font-size: calc(15px * var(--global-font-scale, 1)); width: 100%; font-family: inherit; }
         .btn-loc:active { opacity: 0.85; }
         .modal-buttons { display: flex; justify-content: space-between; margin-top: 16px; gap: 10px; }
-        .btn-save { background: #0F3D2E; color: #FAF6EA; padding: 8px 16px; border: 1px solid #D4AF37; border-radius: 8px; cursor: pointer; font-family: inherit; font-size: 16px; flex: 1; }
-        .btn-close { background: #7D2D2D; color: #FAF6EA; padding: 8px 16px; border: none; border-radius: 8px; cursor: pointer; font-family: inherit; font-size: 16px; flex: 1; }
+        .btn-save { background: #0F3D2E; color: #FAF6EA; padding: 8px 16px; border: 1px solid #D4AF37; border-radius: 8px; cursor: pointer; font-family: inherit; font-size: calc(16px * var(--global-font-scale, 1)); flex: 1; }
+        .btn-close { background: #7D2D2D; color: #FAF6EA; padding: 8px 16px; border: none; border-radius: 8px; cursor: pointer; font-family: inherit; font-size: calc(16px * var(--global-font-scale, 1)); flex: 1; }
 
         /* ONBOARDING MODAL STYLES */
         #onboardingModal { padding: 16px 0; } 
@@ -477,24 +711,33 @@
             background: #FCFBF7; border: 2px solid #D4AF37; text-align: center; direction: ltr; font-family: inherit;
             max-height: 90vh; overflow-y: auto; margin: auto;
         }
-        .ob-title { color: #0F3D2E; font-size: 20px; margin-bottom: 8px; }
-        .ob-desc { color: #3D4F47; font-size: 16px; margin-bottom: 16px; line-height: 1.5; }
+        .ob-title { color: #0F3D2E; font-size: calc(20px * var(--global-font-scale, 1)); margin-bottom: 8px; }
+        .ob-desc { color: #3D4F47; font-size: calc(16px * var(--global-font-scale, 1)); margin-bottom: 16px; line-height: 1.5; }
         .ob-step { display: none; }
         .ob-step.active { display: block; }
-        .ob-select { width: 100%; padding: 11px; font-size: 16px; border-radius: 8px; border: 1px solid #C5BCA0; margin-bottom: 14px; background: #F5F2E8; font-family: inherit; }
-        .ob-btn-next { background: #8A6518; color: #FAF6EA; padding: 11px; width: 100%; border: none; border-radius: 8px; font-size: 16px; font-family: inherit; cursor: pointer; }
-        .ob-btn-start { background: #0F3D2E; color: #FAF6EA; padding: 11px; width: 100%; border: 1px solid #D4AF37; border-radius: 8px; font-size: 16px; font-family: inherit; cursor: pointer; }
+        .ob-select { width: 100%; padding: 11px; font-size: calc(16px * var(--global-font-scale, 1)); border-radius: 8px; border: 1px solid #C5BCA0; margin-bottom: 14px; background: #F5F2E8; font-family: inherit; }
+        .ob-btn-next { background: #8A6518; color: #FAF6EA; padding: 11px; width: 100%; border: none; border-radius: 8px; font-size: calc(16px * var(--global-font-scale, 1)); font-family: inherit; cursor: pointer; }
+        .ob-btn-start { background: #0F3D2E; color: #FAF6EA; padding: 11px; width: 100%; border: 1px solid #D4AF37; border-radius: 8px; font-size: calc(16px * var(--global-font-scale, 1)); font-family: inherit; cursor: pointer; }
         
         /* SMALL-HEIGHT PORTRAIT RESPONSIVE COMPACTING */
         @media screen and (max-height: 660px) {
-            .fixed-header { padding: 4px 10px 0 10px; }
-            .islamic-hero { margin-bottom: 4px; gap: 6px; }
-            .side-date-col { padding: 4px; }
-            .date-title { font-size: 12px; margin-bottom: 2px; }
-            .date-value { font-size: 12.5px; line-height: 1.25; }
-            .dome-box { padding: 6px 6px; border-radius: 36px 36px 12px 12px; }
-            .embed-arabic { font-size: 15px; line-height: 1.38; margin-bottom: 3px; }
-            .embed-trans { font-size: 12.5px; line-height: 1.3; }
+            .notch-bar { padding: 4px 12px; }
+            .brand-emblem { width: 25px; height: 25px; aspect-ratio: 1 / 1; padding: 0; border-radius: 50%; }
+            .fixed-header { padding: 4px 10px 3px 10px; }
+            .islamic-hero { margin-bottom: 3px; gap: 4px; }
+            .royal-date-banner { padding: 4px 8px; }
+            .date-title { font-size: calc(10.5px * var(--global-font-scale, 1)); margin-bottom: 1px; }
+            .date-value { font-size: calc(11.5px * var(--global-font-scale, 1)); line-height: 1.24; }
+            .date-value.ar-date { font-size: calc(12px * var(--global-font-scale, 1)); }
+            .mini-ramadan { margin-top: 2px; padding-top: 2px; }
+            .dome-box { padding: 6px 9px; border-radius: 18px 18px 12px 12px; }
+            .daily-tabs-bar { margin-bottom: 5px; }
+            .daily-tab-btn { min-height: 24px; padding: 2px 4px; }
+            .embed-body-scroll { max-height: 128px; }
+            .embed-arabic { font-size: calc(15.5px * var(--global-font-scale, 1)); line-height: 1.42; margin-bottom: 3px; }
+            .embed-trans { font-size: calc(12px * var(--global-font-scale, 1)); line-height: 1.34; margin-bottom: 3px; }
+            .daily-actions-bar { margin-top: 4px; padding-top: 4px; }
+            .daily-mark-btn, .daily-ring-btn { min-height: 27px; font-size: calc(11px * var(--global-font-scale, 1)); }
         }
 
         /* LANDSCAPE & ULTRA-SHORT VIEWPORT SCROLL FIX */
@@ -514,6 +757,577 @@
             .fixed-header { flex: none; }
             .scrollable-content { overflow-y: visible; padding-bottom: 24px; }
         }
+
+        /* --- DAY (LIGHT) & SOFT NIGHT (DARK) THEME OVERRIDES --- */
+        .hero-city-pin { flex-shrink: 0; color: #DFBE6A; }
+        .hero-city-caret { color: #DFBE6A; font-size: calc(10px * var(--global-font-scale, 1)); }
+        .dp-hero-pct { font-size: calc(24px * var(--global-font-scale, 1)); color: #F4EFE2; }
+        .dp-hero-frac { font-size: calc(13px * var(--global-font-scale, 1)); color: #DFBE6A; }
+        .dp-hero-year { font-size: calc(11px * var(--global-font-scale, 1)); color: #B7CFC6; }
+        .dp-row-title { font-size: calc(14px * var(--global-font-scale, 1)); color: #F4EFE2; }
+        .dp-row-ref { font-size: calc(11.5px * var(--global-font-scale, 1)); color: #B7CFC6; direction: ltr; text-align: start; }
+        .dp-cycle-note { margin-top: 4px; color: #DFBE6A; }
+
+        html[data-theme="dark"] .notch-bar {
+            background-color: #133128;
+            background-image:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath d='M18 2l4.5 11.5L34 18l-11.5 4.5L18 34l-4.5-11.5L2 18l11.5-4.5z' fill='none' stroke='%23E2C270' stroke-width='0.8' stroke-opacity='0.08'/%3E%3C/svg%3E"),
+                linear-gradient(180deg, #173B30 0%, #133128 100%);
+            border-bottom-color: rgba(226, 194, 112, 0.36);
+            color: #F5F1E6;
+        }
+        html[data-theme="dark"] .royal-date-banner {
+            background-color: #15372D;
+            background-image:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l4 10 10 4-10 4-4 10-4-10L2 16l10-4z' fill='none' stroke='%23E2C270' stroke-width='0.75' stroke-opacity='0.06'/%3E%3C/svg%3E"),
+                linear-gradient(155deg, rgba(25, 65, 53, 0.96), rgba(18, 48, 39, 0.98));
+            border-color: rgba(226, 194, 112, 0.44);
+        }
+        html[data-theme="dark"] .hero-clock { background: rgba(15, 40, 33, 0.62); color: #E2C270; border-color: rgba(226, 194, 112, 0.4); }
+        html[data-theme="dark"] .date-value,
+        html[data-theme="dark"] .date-value.ar-date,
+        html[data-theme="dark"] .mini-r-time,
+        html[data-theme="dark"] .hero-city-name { color: #F5F1E6; }
+        html[data-theme="dark"] .date-title,
+        html[data-theme="dark"] .mini-r-title { color: #E2C270; }
+        html[data-theme="dark"] .prayer-strip {
+            background: linear-gradient(145deg, rgba(23, 59, 48, 0.96), rgba(17, 46, 37, 0.98));
+            border-color: rgba(226, 194, 112, 0.46);
+        }
+        html[data-theme="dark"] .prayer-strip-title,
+        html[data-theme="dark"] .hanafi-label,
+        html[data-theme="dark"] .p-time,
+        html[data-theme="dark"] .prayer-strip-next { color: #E2C270; }
+        html[data-theme="dark"] .p-name,
+        html[data-theme="dark"] .prayer-strip-sub { color: #C4DAD1; }
+        html[data-theme="dark"] .utility-pill {
+            background: linear-gradient(145deg, #194135, #133329);
+            border-color: rgba(226, 194, 112, 0.48);
+            color: #F5F1E6;
+        }
+        html[data-theme="dark"] .dome-box {
+            background-color: #133128;
+            background-image:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M0 24L24 0l24 24-24 24z' fill='none' stroke='%23E2C270' stroke-width='0.9' stroke-opacity='0.055'/%3E%3C/svg%3E"),
+                linear-gradient(160deg, #183E33, #112C24);
+            border-color: rgba(226, 194, 112, 0.52);
+            border-top: 3px solid #DFBE6A;
+            box-shadow: 0 8px 20px rgba(6, 20, 16, 0.34);
+        }
+        html[data-theme="dark"] .dome-box[data-kind="hadith"] {
+            border-radius: 14px;
+            background-color: #102D29;
+            background-image:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M0 20h40M20 0v40' fill='none' stroke='%238AE6B7' stroke-width='0.55' stroke-opacity='0.04'/%3E%3C/svg%3E"),
+                linear-gradient(165deg, #153933, #0F2B26);
+            border-color: rgba(138, 230, 183, 0.38);
+            border-top: 3px solid #68C69A;
+        }
+        html[data-theme="dark"] .dome-box[data-kind="dua"] {
+            border-radius: 26px 26px 18px 18px;
+            background-color: #173B2E;
+            background-image: linear-gradient(160deg, #1D4939, #133227);
+            border-color: rgba(226, 194, 112, 0.56);
+            border-bottom: 3px solid #DFBE6A;
+            box-shadow: 0 8px 20px rgba(6, 20, 16, 0.34), inset 0 0 0 2px rgba(226, 194, 112, 0.14);
+        }
+        html[data-theme="dark"] .daily-tabs-bar { background: rgba(15, 40, 33, 0.58); border-color: rgba(226, 194, 112, 0.36); }
+        html[data-theme="dark"] .daily-tab-btn { color: #C4DAD1; }
+        html[data-theme="dark"] .daily-tab-btn.active { background: linear-gradient(160deg, #215746, #174033); color: #F5F1E6; border-color: #E2C270; }
+        html[data-theme="dark"] .daily-tab-check { color: #8AE6B7; }
+        html[data-theme="dark"] .daily-tab-btn.active .daily-tab-check { color: #E2C270; }
+        html[data-theme="dark"] .embed-header { border-bottom-color: rgba(226, 194, 112, 0.28); }
+        html[data-theme="dark"] .embed-title-wrap,
+        html[data-theme="dark"] #embedType { color: #E2C270 !important; }
+        html[data-theme="dark"] .dome-box[data-kind="hadith"] #embedType { color: #9DE5C0 !important; }
+        html[data-theme="dark"] .embed-kind-badge { background: rgba(226, 194, 112, 0.15); border-color: rgba(226, 194, 112, 0.42); color: #E2C270; }
+        html[data-theme="dark"] .dome-box[data-kind="hadith"] .embed-kind-badge { background: rgba(104, 198, 154, 0.16); border-color: rgba(104, 198, 154, 0.42); color: #9DE5C0; }
+        html[data-theme="dark"] .daily-day-pill { color: #F5F1E6; background: rgba(226, 194, 112, 0.16); border-color: rgba(226, 194, 112, 0.38); }
+        html[data-theme="dark"] .dome-box[data-kind="hadith"] .embed-body-scroll { border-inline-start-color: #68C69A; }
+        html[data-theme="dark"] .dome-box[data-kind="dua"] .embed-body-scroll { background: rgba(226, 194, 112, 0.06); }
+        html[data-theme="dark"] .dome-box[data-kind="hadith"] .embed-ornament-line { background: linear-gradient(90deg, rgba(104, 198, 154, 0), rgba(104, 198, 154, 0.45), rgba(104, 198, 154, 0)); }
+        html[data-theme="dark"] .dome-box[data-kind="hadith"] .embed-ornament-glyph { color: #68C69A; }
+        html[data-theme="dark"] .embed-arabic,
+        html[data-theme="dark"] .dome-box[data-kind="dua"] .embed-arabic { color: #F5F1E6; }
+        html[data-theme="dark"] .embed-trans { color: #E4EFEA; }
+        html[data-theme="dark"] .embed-ref { background: rgba(226, 194, 112, 0.14); border-color: rgba(226, 194, 112, 0.36); color: #E2C270; }
+        html[data-theme="dark"] .dome-box[data-kind="hadith"] .embed-ref { background: rgba(104, 198, 154, 0.13); border-color: rgba(104, 198, 154, 0.38); color: #A6E8C7; }
+        html[data-theme="dark"] .dome-box[data-kind="dua"] .embed-ref { background: rgba(226, 194, 112, 0.17); border-color: rgba(226, 194, 112, 0.44); color: #F0D57A; }
+        html[data-theme="dark"] .daily-actions-bar { border-top-color: rgba(226, 194, 112, 0.25); }
+        html[data-theme="dark"] .daily-mark-btn { background: rgba(226, 194, 112, 0.14); border-color: rgba(226, 194, 112, 0.44); color: #F5F1E6; }
+        html[data-theme="dark"] .daily-mark-btn.is-read { background: linear-gradient(160deg, #E2C270, #B68D2C); color: #0F2821; border-color: #F5F1E6; }
+        html[data-theme="dark"] .daily-frac-pill { background: rgba(15, 40, 33, 0.58); color: #E2C270; }
+        html[data-theme="dark"] .daily-mark-btn.is-read .daily-frac-pill { background: rgba(15, 40, 33, 0.18); color: #0F2821; }
+        html[data-theme="dark"] .daily-ring-btn { background: rgba(15, 40, 33, 0.56); border-color: rgba(226, 194, 112, 0.45); color: #F5F1E6; }
+        html[data-theme="dark"] #dailyMiniRingArc { stroke: #E2C270; }
+
+        html[data-theme="dark"] .menu-button {
+            background: linear-gradient(155deg, #173B30, #123027);
+            border-color: rgba(226, 194, 112, 0.44);
+            box-shadow: 0 4px 12px rgba(6, 20, 16, 0.28);
+        }
+        html[data-theme="dark"] .btn-azkar {
+            background: linear-gradient(155deg, #1F4C3E, #163A2F);
+            border-color: #E2C270;
+        }
+        html[data-theme="dark"] .menu-button .button-text { color: #F5F1E6 !important; }
+        html[data-theme="dark"] .btn-azkar .button-text { color: #E2C270 !important; }
+        html[data-theme="dark"] .menu-button .icon svg[stroke="#0F3D2E"],
+        html[data-theme="dark"] .menu-button .icon svg [stroke="#0F3D2E"] { stroke: #E2C270; }
+        html[data-theme="dark"] .menu-button .icon svg [fill="#0F3D2E"] { fill: #E2C270; }
+
+        html[data-theme="dark"] .modal-content,
+        html[data-theme="dark"] #onboardingModal .modal-content {
+            background-color: #15372D; color: #F5F1E6; border-color: #E2C270;
+        }
+        html[data-theme="dark"] .modal-title,
+        html[data-theme="dark"] .ob-title { color: #E2C270; }
+        html[data-theme="dark"] .ob-desc { color: #C4DAD1; }
+        html[data-theme="dark"] .setting-group,
+        html[data-theme="dark"] .dp-stat-card,
+        html[data-theme="dark"] .dp-info-note,
+        html[data-theme="dark"] .ob-select { background: #102B23; border-color: rgba(226, 194, 112, 0.36); color: #F5F1E6; }
+        html[data-theme="dark"] .setting-label { color: #E2C270; }
+        html[data-theme="dark"] .adj-item,
+        html[data-theme="dark"] .dp-check-row { background: #183E32; border-color: rgba(226, 194, 112, 0.32); color: #F5F1E6; }
+        html[data-theme="dark"] .dp-check-row.done { background: #1F5142; border-color: #8AE6B7; }
+        html[data-theme="dark"] .dp-check-pill { background: #102B23; border-color: rgba(226, 194, 112, 0.42); color: #C4DAD1; }
+        html[data-theme="dark"] .dp-check-row.done .dp-check-pill { background: #E2C270; color: #0F2821; border-color: #F5F1E6; }
+        html[data-theme="dark"] .dp-stat-val { color: #F5F1E6; }
+        html[data-theme="dark"] .dp-stat-lbl { color: #C4DAD1; }
+        html[data-theme="dark"] .adj-item input,
+        html[data-theme="dark"] .setting-group select,
+        html[data-theme="dark"] .custom-angle-row input,
+        html[data-theme="dark"] .manual-loc-input { background: #102B23; color: #F5F1E6; border-color: rgba(226, 194, 112, 0.46); }
+        html[data-theme="dark"] .hijri-note-box { background: rgba(226, 194, 112, 0.12); border-color: rgba(226, 194, 112, 0.36); color: #C4DAD1; }
+        html[data-theme="dark"] .feature-view { background: linear-gradient(160deg, #14352B 0%, #0F2821 55%, #0C211B 100%); }
+        html[data-theme="dark"] .fv-topbar { background: #133128; border-bottom-color: rgba(226, 194, 112, 0.36); }
+        html[data-theme="dark"] .fv-card { background: linear-gradient(155deg, rgba(23, 59, 48, 0.96), rgba(18, 48, 39, 0.98)); }
+
+        /* === DAY (LIGHT) PALETTE OVERRIDES === */
+        html[data-theme="light"] body {
+            background-color: #FAF7F0;
+            background-image: linear-gradient(160deg, #FAF7F0 0%, #F5F1E6 60%, #EFEAE0 100%);
+            color: #1E2A26;
+        }
+        html[data-theme="light"] .overlay {
+            background: radial-gradient(circle at top center, rgba(182, 141, 44, 0.08), rgba(250, 247, 240, 0.85) 68%);
+        }
+        html[data-theme="light"] .notch-bar {
+            background-color: #F3EFE4;
+            background-image: linear-gradient(180deg, #FAF7F0 0%, #F3EFE4 100%);
+            border-bottom: 1px solid #D6DFD8;
+            box-shadow: 0 2px 8px rgba(11, 59, 46, 0.07);
+            color: #0B3B2E;
+        }
+        html[data-theme="light"] .notch-bar .en-text { color: #0B3B2E; }
+        html[data-theme="light"] .notch-bar .ar-text { color: #8A6518; }
+        html[data-theme="light"] .brand-emblem { background: #FFFFFF; border-color: #B68D2C; box-shadow: 0 1px 4px rgba(11, 59, 46, 0.15); }
+        html[data-theme="light"] .header-settings-btn {
+            background: #FFFFFF; border-color: #B68D2C; color: #0B3B2E;
+        }
+        html[data-theme="light"] .header-settings-btn:active { background: #EFE9DA; }
+
+        html[data-theme="light"] .royal-date-banner {
+            background-color: #FFFFFF;
+            background-image:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l4 10 10 4-10 4-4 10-4-10L2 16l10-4z' fill='none' stroke='%23B68D2C' stroke-width='0.75' stroke-opacity='0.09'/%3E%3C/svg%3E"),
+                linear-gradient(155deg, #FFFFFF, #F3EFE4);
+            border: 1px solid #B68D2C;
+            box-shadow: 0 4px 12px rgba(11, 59, 46, 0.08);
+        }
+        html[data-theme="light"] .date-title { color: #8A6518; border-bottom-color: rgba(182, 141, 44, 0.3); }
+        html[data-theme="light"] .date-value,
+        html[data-theme="light"] .date-value.ar-date { color: #0B3B2E; }
+        html[data-theme="light"] .hero-clock {
+            background: #F3EFE4; color: #0B3B2E; border-color: #B68D2C;
+            box-shadow: inset 0 1px 2px rgba(11, 59, 46, 0.08);
+        }
+        html[data-theme="light"] .date-center-line { background: linear-gradient(180deg, rgba(182,141,44,0), rgba(182,141,44,0.65), rgba(182,141,44,0)); }
+        html[data-theme="light"] .mini-ramadan { border-top-color: rgba(182, 141, 44, 0.3); }
+        html[data-theme="light"] .mini-r-title { color: #8A6518; }
+        html[data-theme="light"] .mini-r-time { color: #0B3B2E; }
+        html[data-theme="light"] .hero-city-row { border-top-color: #D6DFD8; color: #4A5852; }
+        html[data-theme="light"] .hero-city-name { color: #0B3B2E; }
+        html[data-theme="light"] .hero-city-pin,
+        html[data-theme="light"] .hero-city-caret { color: #8A6518; }
+
+        html[data-theme="light"] .dome-box {
+            background-color: #FFFFFF;
+            background-image: linear-gradient(160deg, #FFFFFF, #F3EFE4);
+            border: 1.5px solid #B68D2C;
+            border-top: 3px solid #B68D2C;
+            box-shadow: 0 5px 14px rgba(11, 59, 46, 0.08);
+        }
+        html[data-theme="light"] .dome-box[data-kind="hadith"] {
+            border-radius: 14px;
+            background-color: #F2F6F3;
+            background-image: linear-gradient(165deg, #FAFCFB, #EBF2EE);
+            border: 1.5px solid #2A6351;
+            border-top: 3px solid #0B3B2E;
+        }
+        html[data-theme="light"] .dome-box[data-kind="dua"] {
+            border-radius: 26px 26px 18px 18px;
+            background-color: #FFFFFF;
+            background-image: linear-gradient(160deg, #FFFDF8, #F5EEDB);
+            border: 1.5px solid #C8A559;
+            border-bottom: 3px solid #B68D2C;
+        }
+        html[data-theme="light"] .dome-box[data-kind="hadith"] #embedType { color: #0B3B2E !important; }
+        html[data-theme="light"] .dome-box[data-kind="hadith"] .embed-ref {
+            background: rgba(11, 59, 46, 0.09); border-color: rgba(11, 59, 46, 0.3); color: #0B3B2E;
+        }
+        html[data-theme="light"] .daily-tabs-bar { background: #F3EFE4; border-color: #D6DFD8; }
+        html[data-theme="light"] .daily-tab-btn { color: #4A5852; }
+        html[data-theme="light"] .daily-tab-btn.active { background: linear-gradient(160deg, #0B3B2E, #12503F); color: #FAF7F0; border-color: #B68D2C; }
+        html[data-theme="light"] .embed-arabic { color: #0B3B2E; }
+        html[data-theme="light"] .embed-trans { color: #1E2A26; }
+        html[data-theme="light"] .embed-ref { background: #F3EFE4; border-color: #B68D2C; color: #8A6518; }
+        html[data-theme="light"] .daily-day-pill { background: #F3EFE4; border-color: #B68D2C; color: #0B3B2E; }
+        html[data-theme="light"] .daily-ring-btn { background: #F3EFE4; border-color: #B68D2C; color: #0B3B2E; }
+
+        html[data-theme="light"] .prayer-strip {
+            background: linear-gradient(155deg, #FFFFFF, #F3EFE4);
+            border: 1px solid #B68D2C;
+            box-shadow: 0 4px 12px rgba(11, 59, 46, 0.08);
+        }
+        html[data-theme="light"] .prayer-strip-head { border-bottom-color: #D6DFD8; }
+        html[data-theme="light"] .prayer-strip-title { color: #0B3B2E; }
+        html[data-theme="light"] .prayer-strip-title svg { stroke: #8A6518; }
+        html[data-theme="light"] .prayer-strip-sub,
+        html[data-theme="light"] .p-name { color: #4A5852; }
+        html[data-theme="light"] .prayer-strip-caret,
+        html[data-theme="light"] .hanafi-label { color: #8A6518; }
+        html[data-theme="light"] .p-time { color: #0B3B2E; }
+        html[data-theme="light"] .prayer-strip-next {
+            background: #F3EFE4; border-color: #B68D2C; color: #0B3B2E;
+        }
+        html[data-theme="light"] .prayer-item.is-asr-active {
+            background: #FBF4DF; border-color: #B68D2C;
+        }
+        html[data-theme="light"] .prayer-item.is-asr-active .p-name { color: #8A6518; }
+        html[data-theme="light"] .prayer-item.is-asr-active .p-time { color: #0B3B2E; }
+        html[data-theme="light"] .pt-asr-strip {
+            background: #F3EFE4; border-color: #B68D2C;
+        }
+        html[data-theme="light"] .pt-asr-opt { color: #4A5852; }
+        html[data-theme="light"] .pt-asr-opt.active {
+            background: #0B3B2E; color: #FAF7F0; border-color: #B68D2C;
+        }
+
+        html[data-theme="light"] .utility-pill {
+            background: linear-gradient(145deg, #FFFFFF, #F3EFE4);
+            border: 1px solid #B68D2C;
+            color: #0B3B2E;
+            box-shadow: 0 3px 8px rgba(11, 59, 46, 0.08);
+        }
+        html[data-theme="light"] .utility-pill svg { stroke: #8A6518; }
+        html[data-theme="light"] .utility-pill svg polygon { fill: #8A6518; }
+        html[data-theme="light"] .lang-select-compact { color: #0B3B2E; }
+        html[data-theme="light"] .lang-select-compact option { background: #FAF7F0; color: #0B3B2E; }
+        html[data-theme="light"] .utility-caret { color: #8A6518; }
+
+        html[data-theme="light"] .menu-button {
+            background: linear-gradient(155deg, #FFFFFF, #F3EFE4);
+            border: 1px solid #D6DFD8;
+            box-shadow: 0 3px 10px rgba(11, 59, 46, 0.07);
+        }
+        html[data-theme="light"] .btn-azkar {
+            background: linear-gradient(155deg, #FFFDF7, #F5EEDB);
+            border: 1.5px solid #B68D2C;
+        }
+        html[data-theme="light"] .menu-button .button-text { color: #0B3B2E !important; }
+        html[data-theme="light"] .btn-azkar .button-text { color: #8A6518 !important; }
+
+        html[data-theme="light"] .feature-view {
+            background: linear-gradient(160deg, #FAF7F0 0%, #F5F1E6 60%, #EFEAE0 100%);
+        }
+        html[data-theme="light"] .fv-topbar {
+            background: #F3EFE4; border-bottom-color: #D6DFD8;
+            box-shadow: 0 2px 8px rgba(11, 59, 46, 0.08);
+        }
+        html[data-theme="light"] .fv-title { color: #0B3B2E; }
+        html[data-theme="light"] .fv-back-btn,
+        html[data-theme="light"] .fv-action-pill {
+            background: #FFFFFF; color: #0B3B2E; border-color: #B68D2C;
+        }
+        html[data-theme="light"] .fv-card {
+            background: #FFFFFF; border: 1px solid #D6DFD8; color: #1E2A26;
+            box-shadow: 0 4px 10px rgba(11, 59, 46, 0.06);
+        }
+        html[data-theme="light"] .fv-card-light {
+            background: #F3EFE4; border: 1px solid #B68D2C; color: #0B3B2E;
+        }
+        html[data-theme="light"] .fv-sec-title { color: #8A6518; border-bottom-color: #D6DFD8; }
+        html[data-theme="light"] .pt-dates-col,
+        html[data-theme="light"] .pt-cd-label,
+        html[data-theme="light"] .cal-gnum,
+        html[data-theme="light"] .ev-dates { color: #4A5852; }
+        html[data-theme="light"] .pt-dates-col .pt-hijri-txt,
+        html[data-theme="light"] .pt-cd-next,
+        html[data-theme="light"] .pt-slot-tag,
+        html[data-theme="light"] .cal-wday,
+        html[data-theme="light"] .ev-name { color: #8A6518; }
+        html[data-theme="light"] .pt-countdown-box { background: #F3EFE4; border-color: #B68D2C; }
+        html[data-theme="light"] .pt-cd-timer,
+        html[data-theme="light"] .pt-slot-name,
+        html[data-theme="light"] .pt-slot-time,
+        html[data-theme="light"] .pt-month-title,
+        html[data-theme="light"] .cal-hnum,
+        html[data-theme="light"] .ev-desc { color: #0B3B2E; }
+        html[data-theme="light"] .fv-tabs { background: #F3EFE4; border-color: #D6DFD8; }
+        html[data-theme="light"] .fv-tab-btn { color: #4A5852; }
+        html[data-theme="light"] .fv-tab-btn.active { background: #0B3B2E; color: #FAF7F0; }
+        html[data-theme="light"] .pt-slot-card { background: #FFFFFF; border-color: #D6DFD8; }
+        html[data-theme="light"] .pt-slot-card.is-sunrise { background: #F3EFE4; border-color: #D6DFD8; }
+        html[data-theme="light"] .pt-slot-card.is-current { background: #EBF5EF; border-color: #2E8B57; }
+        html[data-theme="light"] .pt-slot-card.is-next { background: #FBF5E4; border-color: #B68D2C; }
+        html[data-theme="light"] .pt-nav-btn,
+        html[data-theme="light"] .fv-btn-dark,
+        html[data-theme="light"] .fv-inline-select { background: #FAF7F0; color: #0B3B2E; border-color: #B68D2C; }
+        html[data-theme="light"] .pt-table-wrap { border-color: #D6DFD8; }
+        html[data-theme="light"] .pt-table { background: #FFFFFF; }
+        html[data-theme="light"] .pt-table th { background: #F3EFE4; color: #0B3B2E; border-bottom-color: #B68D2C; }
+        html[data-theme="light"] .pt-table td { color: #1E2A26; border-bottom-color: #E8ECE9; }
+        html[data-theme="light"] .pt-table td.tm-cell { color: #0B3B2E; }
+        html[data-theme="light"] .pt-table tr.is-today { background: #FBF3DC; }
+        html[data-theme="light"] .pt-table tr.is-today td { color: #0B3B2E; }
+        html[data-theme="light"] .fv-disclaimer { background: #FFF8E6; border-color: #B68D2C; color: #5C4410; }
+        html[data-theme="light"] .cal-cell,
+        html[data-theme="light"] .ev-item { background: #FFFFFF; border-color: #D6DFD8; }
+        html[data-theme="light"] .cal-cell.is-empty { background: transparent; border-color: transparent; }
+        html[data-theme="light"] .cal-cell.is-today { background: #FBF3DC; border-color: #B68D2C; }
+        html[data-theme="light"] .cal-cell.is-selected { background: #EBF5EF; border-color: #0B3B2E; }
+        html[data-theme="light"] .cal-ev-dot { background: #B68D2C; }
+
+        html[data-theme="light"] .modal-content,
+        html[data-theme="light"] #onboardingModal .modal-content { background-color: #FAF7F0; color: #1E2A26; border-color: #B68D2C; }
+        html[data-theme="light"] .modal-title,
+        html[data-theme="light"] .setting-label,
+        html[data-theme="light"] .ob-title { color: #0B3B2E; }
+        html[data-theme="light"] .ob-desc,
+        html[data-theme="light"] .dp-stat-lbl,
+        html[data-theme="light"] .dp-row-ref { color: #4A5852; }
+        html[data-theme="light"] .dp-hero-pct,
+        html[data-theme="light"] .dp-stat-val,
+        html[data-theme="light"] .dp-row-title { color: #0B3B2E; }
+        html[data-theme="light"] .dp-hero-frac,
+        html[data-theme="light"] .dp-cycle-note { color: #8A6518; }
+        html[data-theme="light"] .dp-hero-year { color: #4A5852; }
+        html[data-theme="light"] .setting-group,
+        html[data-theme="light"] .dp-stat-card,
+        html[data-theme="light"] .dp-info-note { background: #F3EFE4; border-color: #D6DFD8; color: #1E2A26; }
+        html[data-theme="light"] .adj-item,
+        html[data-theme="light"] .dp-check-row { background: #FFFFFF; border-color: #D6DFD8; color: #1E2A26; }
+        html[data-theme="light"] .dp-check-row.done { background: #ECF7F1; border-color: #2E8B57; }
+    
+        /* --- DARK MODE CONTRAST HARDENING --- */
+        html[data-theme="dark"] .fv-card-light,
+        html[data-theme="dark"] .pt-slot-card {
+            background: #173B30;
+            border-color: rgba(226, 194, 112, 0.45);
+            color: #F5F1E6;
+        }
+        html[data-theme="dark"] .pt-slot-name,
+        html[data-theme="dark"] .pt-slot-time,
+        html[data-theme="dark"] .pt-month-title,
+        html[data-theme="dark"] .cal-hnum,
+        html[data-theme="dark"] .ev-desc,
+        html[data-theme="dark"] .dp-row-title {
+            color: #F5F1E6;
+        }
+        html[data-theme="dark"] .pt-slot-tag,
+        html[data-theme="dark"] .cal-wday,
+        html[data-theme="dark"] .ev-name,
+        html[data-theme="dark"] .fv-sec-title {
+            color: #E2C270;
+        }
+        html[data-theme="dark"] .pt-dates-col,
+        html[data-theme="dark"] .pt-cd-label,
+        html[data-theme="dark"] .cal-gnum,
+        html[data-theme="dark"] .ev-dates,
+        html[data-theme="dark"] .dp-row-ref {
+            color: #C4DAD1;
+        }
+        html[data-theme="dark"] .pt-countdown-box,
+        html[data-theme="dark"] .pt-nav-btn,
+        html[data-theme="dark"] .fv-btn-dark,
+        html[data-theme="dark"] .fv-inline-select {
+            background: #102B23;
+            color: #F5F1E6;
+            border-color: rgba(226, 194, 112, 0.46);
+        }
+        html[data-theme="dark"] .pt-table {
+            background: #123027;
+        }
+        html[data-theme="dark"] .pt-table th {
+            background: #194135;
+            color: #E2C270;
+            border-bottom-color: rgba(226, 194, 112, 0.45);
+        }
+        html[data-theme="dark"] .pt-table td {
+            color: #F5F1E6;
+            border-bottom-color: rgba(226, 194, 112, 0.16);
+        }
+        html[data-theme="dark"] .pt-table td.tm-cell,
+        html[data-theme="dark"] .pt-cd-timer {
+            color: #F0D57A;
+        }
+        html[data-theme="dark"] .fv-disclaimer {
+            background: rgba(226, 194, 112, 0.14);
+            border-color: rgba(226, 194, 112, 0.52);
+            color: #F5E8C0;
+        }
+        html[data-theme="dark"] .cal-cell,
+        html[data-theme="dark"] .ev-item {
+            background: #15372D;
+            border-color: rgba(226, 194, 112, 0.34);
+        }
+        html[data-theme="dark"] .cal-cell.is-empty {
+            background: transparent;
+            border-color: transparent;
+        }
+        html[data-theme="dark"] #ob_or_lbl,
+        html[data-theme="dark"] #set_or_lbl { color: #B9D5CA !important; }
+        html[data-theme="dark"] #loc_search_status,
+        html[data-theme="dark"] #ob_loc_status { color: #F59B95 !important; }
+        html[data-theme="dark"] #pt_loc_label,
+        html[data-theme="dark"] #pt_loc_status { color: #E2C270 !important; }
+        html[data-theme="dark"] #ic_greg_span { color: #B9D5CA !important; }
+        html[data-theme="dark"] #ic_method_status { color: #D5E8E0 !important; }
+        html[data-theme="dark"] #ic_selected_info {
+            background: rgba(10, 31, 25, 0.85) !important;
+            border-color: rgba(226, 194, 112, 0.44) !important;
+            color: #F5F1E6 !important;
+        }
+        html[data-theme="dark"] #btn_open_reminders {
+            background: linear-gradient(135deg, #E2C270, #B68D2C) !important;
+            color: #0F2821 !important;
+        }
+
+        html[data-theme="light"] #ob_or_lbl,
+        html[data-theme="light"] #set_or_lbl { color: #4A5852 !important; }
+        html[data-theme="light"] #loc_search_status,
+        html[data-theme="light"] #ob_loc_status { color: #B71C1C !important; }
+        html[data-theme="light"] #pt_loc_label,
+        html[data-theme="light"] #pt_loc_status { color: #8A6518 !important; }
+        html[data-theme="light"] #ic_greg_span,
+        html[data-theme="light"] #ic_method_status { color: #4A5852 !important; }
+        html[data-theme="light"] #ic_selected_info {
+            background: #F3EFE4 !important;
+            border-color: #B68D2C !important;
+            color: #0B3B2E !important;
+        }
+        html[data-theme="light"] #btn_open_reminders {
+            background: #0B3B2E !important;
+            color: #FAF7F0 !important;
+        }
+
+        /* === UNIFIED VARIABLE-DRIVEN OVERRIDES ACROSS ALL 6 PALETTES === */
+        html[data-theme] body { background-color: var(--bg-solid); background-image: var(--bg-grad); color: var(--text-primary); }
+        html[data-theme] .notch-bar { background-color: var(--notch-bg); background-image: none; border-bottom-color: var(--notch-border); color: var(--text-primary); }
+        html[data-theme] .notch-bar .en-text { color: var(--text-primary); }
+        html[data-theme] .notch-bar .ar-text { color: var(--accent-gold); }
+        html[data-theme] .header-settings-btn { background: var(--card-bg); border-color: var(--border-strong); color: var(--text-primary); }
+        html[data-theme] .royal-date-banner,
+        html[data-theme] .prayer-strip,
+        html[data-theme] .utility-pill,
+        html[data-theme] .menu-button,
+        html[data-theme] .fv-card,
+        html[data-theme] .pt-slot-card,
+        html[data-theme] .cal-cell,
+        html[data-theme] .ev-item { background-color: var(--card-bg); background-image: none; border-color: var(--border-soft); color: var(--text-primary); }
+        html[data-theme] .cal-cell.is-empty { background: transparent; border-color: transparent; }
+        html[data-theme] .btn-azkar { background: var(--card-alt-bg); border-color: var(--border-strong); }
+        html[data-theme] .hero-clock,
+        html[data-theme] .prayer-strip-next,
+        html[data-theme] .pt-asr-strip,
+        html[data-theme] .pt-countdown-box,
+        html[data-theme] .setting-group,
+        html[data-theme] .dp-stat-card,
+        html[data-theme] .dp-info-note,
+        html[data-theme] .daily-tabs-bar,
+        html[data-theme] .fv-tabs { background: var(--card-alt-bg); border-color: var(--border-soft); color: var(--text-primary); }
+        html[data-theme] .dome-box { background: var(--card-bg); border-color: var(--border-strong); border-top: 3px solid var(--accent-gold); color: var(--text-primary); }
+        html[data-theme] .dome-box[data-kind="hadith"] { background: var(--card-alt-bg); border-color: var(--border-strong); }
+        html[data-theme] .dome-box[data-kind="dua"] { background: var(--card-bg); border-color: var(--border-strong); border-bottom: 3px solid var(--accent-secondary); }
+        html[data-theme] .date-title,
+        html[data-theme] .mini-r-title,
+        html[data-theme] .prayer-strip-caret,
+        html[data-theme] .hanafi-label,
+        html[data-theme] .pt-slot-tag,
+        html[data-theme] .cal-wday,
+        html[data-theme] .ev-name,
+        html[data-theme] .fv-sec-title,
+        html[data-theme] .setting-label,
+        html[data-theme] .modal-title,
+        html[data-theme] .ob-title,
+        html[data-theme] .btn-azkar .button-text,
+        html[data-theme] .embed-ref,
+        html[data-theme] .pt-dates-col .pt-hijri-txt,
+        html[data-theme] #pt_loc_label,
+        html[data-theme] #pt_loc_status { color: var(--accent-gold) !important; }
+        html[data-theme] .date-value,
+        html[data-theme] .date-value.ar-date,
+        html[data-theme] .mini-r-time,
+        html[data-theme] .hero-city-name,
+        html[data-theme] .prayer-strip-title,
+        html[data-theme] .p-time,
+        html[data-theme] .embed-arabic,
+        html[data-theme] .menu-button .button-text,
+        html[data-theme] .fv-title,
+        html[data-theme] .pt-slot-name,
+        html[data-theme] .pt-slot-time,
+        html[data-theme] .pt-cd-timer,
+        html[data-theme] .pt-month-title,
+        html[data-theme] .cal-hnum,
+        html[data-theme] .ev-desc { color: var(--text-primary) !important; }
+        html[data-theme] .p-name,
+        html[data-theme] .prayer-strip-sub,
+        html[data-theme] .embed-trans,
+        html[data-theme] .pt-dates-col,
+        html[data-theme] .pt-cd-label,
+        html[data-theme] .cal-gnum,
+        html[data-theme] .ev-dates,
+        html[data-theme] .ob-desc,
+        html[data-theme] .dp-stat-lbl,
+        html[data-theme] .dp-row-ref { color: var(--text-muted) !important; }
+        html[data-theme] .embed-trans { color: var(--text-trans) !important; }
+        html[data-theme] .feature-view { background: var(--bg-grad); }
+        html[data-theme] .fv-topbar { background: var(--notch-bg); border-bottom-color: var(--notch-border); }
+        html[data-theme] .fv-back-btn,
+        html[data-theme] .fv-action-pill,
+        html[data-theme] .pt-nav-btn,
+        html[data-theme] .fv-btn-dark,
+        html[data-theme] .fv-inline-select,
+        html[data-theme] .adj-item input,
+        html[data-theme] .setting-group select,
+        html[data-theme] .custom-angle-row input,
+        html[data-theme] .manual-loc-input,
+        html[data-theme] .ob-select { background: var(--arabic-bg); color: var(--text-primary); border-color: var(--border-soft); }
+        html[data-theme] .daily-tab-btn.active,
+        html[data-theme] .fv-tab-btn.active,
+        html[data-theme] .pt-asr-opt.active,
+        html[data-theme] .daily-mark-btn.is-read,
+        html[data-theme] #btn_open_reminders,
+        html[data-theme] .btn-save,
+        html[data-theme] .ob-btn-next,
+        html[data-theme] .ob-btn-start { background: var(--btn-primary-bg) !important; color: var(--btn-primary-text) !important; border-color: var(--border-strong) !important; }
+        html[data-theme] .btn-loc { background: var(--btn-bg) !important; color: var(--btn-text) !important; border-color: var(--border-strong) !important; }
+        html[data-theme] .modal-content,
+        html[data-theme] #onboardingModal .modal-content { background: var(--card-bg); color: var(--text-primary); border-color: var(--border-strong); }
+        html[data-theme] .adj-item,
+        html[data-theme] .dp-check-row { background: var(--card-bg); border-color: var(--border-soft); color: var(--text-primary); }
+        html[data-theme] .pt-table { background: var(--card-bg); }
+        html[data-theme] .pt-table th { background: var(--card-alt-bg); color: var(--accent-gold); border-bottom-color: var(--border-strong); }
+        html[data-theme] .pt-table td { color: var(--text-primary); border-bottom-color: var(--border-subtle); }
+        html[data-theme] .pt-table tr.is-today { background: var(--ref-bg); }
+        html[data-theme] #ic_selected_info { background: var(--card-alt-bg) !important; border-color: var(--border-soft) !important; color: var(--text-primary) !important; }
+        html[data-theme] .fv-disclaimer,
+        html[data-theme] .hijri-note-box { background: var(--ref-bg); border-color: var(--border-soft); color: var(--text-trans); }
+        html[data-theme] #loc_search_status,
+        html[data-theme] #ob_loc_status { color: var(--text-danger) !important; }
+
     </style>
     <script src="data/daily_365.js"></script>
 </head>
@@ -541,12 +1355,12 @@
                 <div class="ob-title" id="ob_title_loc">Set Location / إعداد الموقع</div>
                 <div class="ob-desc" id="ob_desc_loc">Find your location to get accurate prayer times:<br><span style="font-family:'Amiri',serif;" dir="rtl">حدد موقعك لمعرفة أوقات الصلاة:</span></div>
                 
-                <button class="btn-loc" id="ob_gps_btn" style="padding: 12px; font-size: 16px; background: #1976D2; margin-bottom: 15px;" onclick="autoDetectLocation(true)">📍 Auto Detect (GPS) / تحديد تلقائي</button>
+                <button class="btn-loc" id="ob_gps_btn" style="padding: 12px; font-size: 16px; margin-bottom: 15px;" onclick="autoDetectLocation(true)">📍 Auto Detect (GPS) / تحديد تلقائي</button>
                 
-                <div id="ob_or_lbl" style="margin: 10px 0; color: #757575; font-weight: normal;">OR / أو</div>
+                <div id="ob_or_lbl" style="margin: 10px 0; font-weight: normal;">OR / أو</div>
 
                 <input type="text" id="ob_city_input" class="manual-loc-input" placeholder="City Name (e.g. Mecca, London)" style="padding: 12px; text-align: center;">
-                <button class="btn-loc" id="ob_search_btn" style="padding: 10px; font-size: 16px; background: #00897b;" onclick="searchObLocation()">🔍 Search / بحث</button>
+                <button class="btn-loc" id="ob_search_btn" style="padding: 10px; font-size: 16px;" onclick="searchObLocation()">🔍 Search / بحث</button>
                 
                 <div id="ob_loc_status" style="font-size: 14px; margin-top: 10px; color: #d32f2f; font-weight: normal;"></div>
 
@@ -560,54 +1374,116 @@
     <div class="app-container" id="mainAppUI" style="display: none;">
         
         <div class="notch-bar">
-            <span class="en-text">Daily Azkar</span>
-            <span class="ar-text">الأذكار اليومية</span>
+            <div class="brand-left">
+                <span class="brand-emblem">
+                    <img src="my_logo.png" alt="Daily Azkar" class="brand-logo-img">
+                </span>
+                <span class="en-text">Daily Azkar</span>
+            </div>
+            <div class="brand-right">
+                <span class="ar-text">الأذكار اليومية</span>
+                <button type="button" class="header-settings-btn" id="themeToggleBtn" onclick="toggleThemeMode()" title="Day / Night Theme" aria-label="Toggle Day or Night Theme">
+                    <svg id="themeToggleIcon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+                </button>
+                <button type="button" class="header-settings-btn" id="gearSettingsBtn" onclick="openCompleteSettings()" title="Settings" aria-label="Settings">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                </button>
+            </div>
         </div>
 
         <div class="fixed-header">
             <div class="islamic-hero">
-                <div class="side-date-col">
-                    <span class="date-title" id="lbl_greg_title">عیسوی تاریخ</span>
-                    <span class="date-value" id="dateUr">...</span>
-                    
-                    <div class="mini-ramadan">
-                        <span class="mini-r-title" id="lbl_sehr">ختمِ سحر</span>
-                        <span class="mini-r-time" id="sehrTime">--:--</span>
+                <div class="royal-date-banner">
+                    <div class="date-top-row">
+                        <span class="date-title" id="lbl_greg_title">عیسوی تاریخ</span>
+                        <span id="digitalClock" class="hero-clock" dir="ltr">00:00:00</span>
+                        <span class="date-title" id="lbl_hijri_title">ہجری تاریخ</span>
                     </div>
+
+                    <div class="side-date-col">
+                        <span class="date-value" id="dateUr">...</span>
+                        <div class="mini-ramadan">
+                            <span class="mini-r-title" id="lbl_sehr">ختمِ سحر</span>
+                            <span class="mini-r-time" id="sehrTime">--:--</span>
+                        </div>
+                    </div>
+
+                    <div class="date-center-ornament" aria-hidden="true">
+                        <span class="date-center-line"></span>
+                        <svg viewBox="0 0 20 20" width="13" height="13">
+                            <path d="M10 1.5l2.1 5.4L17.5 9l-5.4 2.1L10 16.5l-2.1-5.4L2.5 9l5.4-2.1z" fill="none" stroke="#D6B66D" stroke-width="1.3"/>
+                            <circle cx="10" cy="9" r="2" fill="#D6B66D"/>
+                        </svg>
+                        <span class="date-center-line"></span>
+                    </div>
+
+                    <div class="side-date-col">
+                        <span class="date-value ar-date" id="dateAr">...</span>
+                        <div class="mini-ramadan">
+                            <span class="mini-r-title" id="lbl_iftar">افطار</span>
+                            <span class="mini-r-time" id="iftarTime">--:--</span>
+                        </div>
+                    </div>
+
+                    <button type="button" class="hero-city-row" id="heroCityRow" onclick="openSettings()" aria-label="Change Location">
+                        <svg class="hero-city-pin" viewBox="0 0 16 16" width="11" height="11" aria-hidden="true">
+                            <path fill="currentColor" d="M8 1.5A4.25 4.25 0 0 0 3.75 5.75c0 2.94 3.46 7.5 3.92 8.08a.42.42 0 0 0 .66 0c.46-.58 3.92-5.14 3.92-8.08A4.25 4.25 0 0 0 8 1.5zm0 5.75a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/>
+                        </svg>
+                        <span class="hero-city-name" id="cityName">تلاش جاری...</span>
+                        <span class="hero-city-caret" aria-hidden="true">▾</span>
+                    </button>
                 </div>
 
-                <div class="dome-box" id="dailyEmbedBox">
+                <div class="dome-box" id="dailyEmbedBox" data-kind="ayah">
                     <div class="daily-tabs-bar" role="tablist">
-                        <button type="button" class="daily-tab-btn active" id="dtab_ayah" onclick="switchDailyTab('ayah')"><span id="dtab_lbl_ayah">آیت</span><span class="daily-tab-check" id="dtab_chk_ayah"></span></button>
-                        <button type="button" class="daily-tab-btn" id="dtab_hadith" onclick="switchDailyTab('hadith')"><span id="dtab_lbl_hadith">حدیث</span><span class="daily-tab-check" id="dtab_chk_hadith"></span></button>
-                        <button type="button" class="daily-tab-btn" id="dtab_dua" onclick="switchDailyTab('dua')"><span id="dtab_lbl_dua">دعا</span><span class="daily-tab-check" id="dtab_chk_dua"></span></button>
+                        <button type="button" class="daily-tab-btn active" id="dtab_ayah" onclick="switchDailyTab('ayah')">
+                            <svg class="daily-tab-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" d="M8 3.5C6.5 2.5 3.8 2.4 2 3v9.2c1.8-.6 4.5-.5 6 .5 1.5-1 4.2-1.1 6-.5V3c-1.8-.6-4.5-.5-6 .5zM8 3.5v9.2"/></svg>
+                            <span id="dtab_lbl_ayah">آیت</span>
+                            <span class="daily-tab-check" id="dtab_chk_ayah"></span>
+                        </button>
+                        <button type="button" class="daily-tab-btn" id="dtab_hadith" onclick="switchDailyTab('hadith')">
+                            <svg class="daily-tab-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" d="M4 2.5h8.5v11H4a1.5 1.5 0 0 1-1.5-1.5V4A1.5 1.5 0 0 1 4 2.5zm2 3.2h4.5M6 8.3h4.5M6 10.9h3"/></svg>
+                            <span id="dtab_lbl_hadith">حدیث</span>
+                            <span class="daily-tab-check" id="dtab_chk_hadith"></span>
+                        </button>
+                        <button type="button" class="daily-tab-btn" id="dtab_dua" onclick="switchDailyTab('dua')">
+                            <svg class="daily-tab-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" d="M3.2 9.8c0-1.6 1.5-3.3 3-4.6.6-.5 1.2 0 1 .9L6.4 9M12.8 9.8c0-1.6-1.5-3.3-3-4.6-.6-.5-1.2 0-1 .9L9.6 9M3.2 9.8v2.7h4.2v-2.7M12.8 9.8v2.7H8.6v-2.7"/></svg>
+                            <span id="dtab_lbl_dua">دعا</span>
+                            <span class="daily-tab-check" id="dtab_chk_dua"></span>
+                        </button>
                     </div>
-                    <div class="embed-header"><span id="embedType">آج کی آیت</span><span id="dailyDayBadge" style="font-size:11px; color:#5D7068; direction:ltr;">1/365</span></div>
-                    <div class="embed-arabic" id="embedArabic" dir="rtl">فَٱذْكُرُونِىٓ أَذْكُرْكُمْ...</div>
-                    <div class="embed-trans" id="embedTrans">...</div>
-                    <div class="embed-ref" id="embedRef">(البقرة: 152)</div>
+                    <div class="embed-header">
+                        <span class="embed-title-wrap">
+                            <span class="embed-kind-badge" id="embedKindIcon" aria-hidden="true"></span>
+                            <span id="embedType">آج کی آیت</span>
+                        </span>
+                        <span class="daily-day-pill" id="dailyDayBadge">1/365</span>
+                    </div>
+                    <div class="embed-body-scroll">
+                        <div class="embed-arabic" id="embedArabic" dir="rtl">فَٱذْكُرُونِىٓ أَذْكُرْكُمْ...</div>
+                        <div class="embed-ornament-divider" aria-hidden="true">
+                            <span class="embed-ornament-line"></span>
+                            <span class="embed-ornament-glyph" id="embedOrnamentGlyph">◈</span>
+                            <span class="embed-ornament-line"></span>
+                        </div>
+                        <div class="embed-trans" id="embedTrans">...</div>
+                        <div class="embed-ref" id="embedRef">(البقرة: 152)</div>
+                    </div>
                     <div class="daily-actions-bar">
                         <button type="button" class="daily-mark-btn" id="dailyMarkReadBtn" onclick="toggleCurrentDailyRead()">
                             <span id="dailyMarkReadText">پڑھ لیا</span>
-                            <span id="dailyTodayFraction" style="direction:ltr; font-size:10.5px; opacity:0.9;">0/3</span>
+                            <span class="daily-frac-pill" id="dailyTodayFraction">0/3</span>
                         </button>
                         <button type="button" class="daily-ring-btn" id="dailyProgressTrigger" onclick="openDailyProgressModal()">
                             <svg class="daily-ring-svg" viewBox="0 0 24 24" aria-hidden="true">
-                                <circle cx="12" cy="12" r="9.5" fill="none" stroke="rgba(15,61,46,0.18)" stroke-width="2.8"></circle>
-                                <circle id="dailyMiniRingArc" cx="12" cy="12" r="9.5" fill="none" stroke="#0F3D2E" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="59.69" stroke-dashoffset="59.69"></circle>
+                                <circle cx="12" cy="12" r="9.5" fill="none" stroke="rgba(7,59,48,0.18)" stroke-width="2.8"></circle>
+                                <circle id="dailyMiniRingArc" cx="12" cy="12" r="9.5" fill="none" stroke="#073B30" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="59.69" stroke-dashoffset="59.69"></circle>
                             </svg>
                             <span id="dailyMiniRingText">0/365</span>
                         </button>
-                    </div>
-                </div>
-
-                <div class="side-date-col">
-                    <span class="date-title" id="lbl_hijri_title">ہجری تاریخ</span>
-                    <span class="date-value ar-date" id="dateAr">...</span>
-                    
-                    <div class="mini-ramadan">
-                        <span class="mini-r-title" id="lbl_iftar">افطار</span>
-                        <span class="mini-r-time" id="iftarTime">--:--</span>
                     </div>
                 </div>
             </div>
@@ -615,49 +1491,55 @@
 
         <div class="scrollable-content">
 
-            <div class="prayer-strip">
-                <div class="prayer-item" id="slot_fajr"><span class="p-name" id="lbl_fajr">فجر</span><span class="p-time" id="t-fajr">--:--</span></div>
-                <div class="prayer-item" id="slot_dhuhr"><span class="p-name" id="lbl_dhuhr">ظہر</span><span class="p-time" id="t-dhuhr">--:--</span></div>
-                <div class="prayer-item" id="slot_asr"><span class="p-name" id="lbl_asr">عصر</span><span class="p-time" id="t-asr-shafi">--:--</span></div>
-                <div class="prayer-item" id="slot_asr_h"><span class="p-name hanafi-label" id="lbl_asr_h">عصر حنفی</span><span class="p-time" id="t-asr-hanafi">--:--</span></div>
-                <div class="prayer-item" id="slot_maghrib"><span class="p-name" id="lbl_maghrib">مغرب</span><span class="p-time" id="t-maghrib">--:--</span></div>
-                <div class="prayer-item" id="slot_isha"><span class="p-name" id="lbl_isha">عشاء</span><span class="p-time" id="t-isha">--:--</span></div>
+            <div class="prayer-strip" role="button" tabindex="0" onclick="openPrayerTimesView(); return false;" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openPrayerTimesView();}">
+                <div class="prayer-strip-head">
+                    <span class="prayer-strip-title">
+                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#E6C265" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                        </svg>
+                        <span id="btn_prayer_times">اوقاتِ نماز</span>
+                        <span class="prayer-strip-sub" id="btn_prayer_times_sub">یومیہ، ہفتہ وار اور ماہانہ جدول</span>
+                        <span class="prayer-strip-caret" aria-hidden="true">▾</span>
+                    </span>
+                    <span class="prayer-strip-next" id="heroNextPrayerBadge">--:--</span>
+                </div>
+                <div class="prayer-strip-slots">
+                    <div class="prayer-item" id="slot_fajr"><span class="p-name" id="lbl_fajr">فجر</span><span class="p-time" id="t-fajr">--:--</span></div>
+                    <div class="prayer-item" id="slot_dhuhr"><span class="p-name" id="lbl_dhuhr">ظہر</span><span class="p-time" id="t-dhuhr">--:--</span></div>
+                    <div class="prayer-item" id="slot_asr"><span class="p-name" id="lbl_asr">عصر</span><span class="p-time" id="t-asr-shafi">--:--</span></div>
+                    <div class="prayer-item" id="slot_asr_h"><span class="p-name hanafi-label" id="lbl_asr_h">عصر حنفی</span><span class="p-time" id="t-asr-hanafi">--:--</span></div>
+                    <div class="prayer-item" id="slot_maghrib"><span class="p-name" id="lbl_maghrib">مغرب</span><span class="p-time" id="t-maghrib">--:--</span></div>
+                    <div class="prayer-item" id="slot_isha"><span class="p-name" id="lbl_isha">عشاء</span><span class="p-time" id="t-isha">--:--</span></div>
+                </div>
             </div>
 
-            <div class="upper-quick-bar">
-                <a href="javascript:void(0)" onclick="openNativeQibla(); return false;" class="upper-pill-btn">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="#E6C265" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="#E6C265"></polygon></svg>
+            <div class="compact-utility-bar">
+                <a href="javascript:void(0)" onclick="openNativeQibla(); return false;" class="utility-pill">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#E6C265" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="#E6C265"></polygon></svg>
                     <span id="btn_qibla">قبلہ نما</span>
                 </a>
-                <a href="javascript:void(0)" onclick="openNativeReminders('notifications'); return false;" class="upper-pill-btn">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="#E6C265" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
-                    <span id="btn_reminders">اذکار الرٹس</span>
-                </a>
-            </div>
-
-            <div class="control-strip">
-                <div class="ctrl-item loc-item" onclick="openSettings()" id="cityName">تلاش جاری...</div>
-                
-                <div class="ctrl-item">
-                    <span id="digitalClock" style="direction: ltr; display: inline-block; font-weight: normal; font-size: 15px;">00:00:00</span>
-                </div>
-                
-                <div class="ctrl-item">
-                    <span id="gearSettingsBtn" onclick="openCompleteSettings()" style="cursor: pointer; font-size: 18px;" title="Settings">⚙️</span>
-                    
-                    <select id="languageSelector" class="lang-select-transparent" onchange="changeLanguage(this.value)">
+                <label class="utility-pill utility-lang-pill" for="languageSelector">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#E6C265" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9.5"></circle>
+                        <line x1="2.5" y1="12" x2="21.5" y2="12"></line>
+                        <path d="M12 2.5a14.5 14.5 0 0 1 3.8 9.5A14.5 14.5 0 0 1 12 21.5 14.5 14.5 0 0 1 8.2 12 14.5 14.5 0 0 1 12 2.5z"></path>
+                    </svg>
+                    <select id="languageSelector" class="lang-select-compact" onchange="changeLanguage(this.value)">
                         <option value="ur">اردو</option>
                         <option value="ar">العربية</option>
                         <option value="en">English</option>
                         <option value="bn">বাংলা</option>
                         <option value="hi">हिन्दी</option>
                     </select>
-                </div>
+                    <span class="utility-caret" aria-hidden="true">▾</span>
+                </label>
             </div>
-
             <div id="installActionRow" class="pwa-install-row pwa-browser-only">
                 <button type="button" class="pwa-install-btn" id="btnInstallAndroid" onclick="DailyAzkarPWA.openInstallModal('android')">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="#E6C265" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M5 10v7a1 1 0 0 0 1 1h1v3h2v-3h6v3h2v-3h1a1 1 0 0 0 1-1v-7H5z"></path>
                         <path d="M5 10a7 7 0 0 1 14 0"></path>
                         <line x1="8.5" y1="3.5" x2="10" y2="5.5"></line>
@@ -666,7 +1548,7 @@
                     <span id="lblInstallAndroid">Android App</span>
                 </button>
                 <button type="button" class="pwa-install-btn" id="btnInstallIphone" onclick="DailyAzkarPWA.openInstallModal('iphone')">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="#E6C265" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <rect x="6.5" y="2.5" width="11" height="19" rx="2.4"></rect>
                         <line x1="10.5" y1="18.5" x2="13.5" y2="18.5"></line>
                     </svg>
@@ -674,22 +1556,9 @@
                 </button>
             </div>
 
+
+
             <div class="button-grid">
-                <a href="javascript:void(0)" onclick="openPrayerTimesView(); return false;" class="btn-prayer-hero" id="menu_prayer_times">
-                    <div class="hero-btn-start">
-                        <div class="hero-btn-icon">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="#E6C265" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="12" cy="12" r="9"></circle>
-                                <polyline points="12 7 12 12 15.5 14"></polyline>
-                            </svg>
-                        </div>
-                        <div class="hero-btn-text">
-                            <span class="hero-btn-title" id="btn_prayer_times">اوقاتِ نماز</span>
-                            <span class="hero-btn-sub" id="btn_prayer_times_sub">یومیہ، ہفتہ وار اور ماہانہ جدول</span>
-                        </div>
-                    </div>
-                    <span class="hero-btn-badge" id="heroNextPrayerBadge">--:--</span>
-                </a>
 
                 <a href="azkar_menu.html" class="menu-button btn-azkar">
                     <div class="icon"><svg viewBox="0 0 24 24" fill="#C99D28"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
@@ -809,9 +1678,9 @@
                     <circle id="dp_hero_arc" cx="60" cy="60" r="50" fill="none" stroke="#C99D28" stroke-width="11" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16"></circle>
                 </svg>
                 <div class="dp-hero-center">
-                    <span id="dp_hero_pct" style="font-size:24px; font-weight:bold; color:#0F3D2E;">0%</span>
-                    <span id="dp_hero_frac" style="font-size:13px; color:#8A6518;">0 / 365</span>
-                    <span id="dp_hero_year" style="font-size:11px; color:#5D7068;">2026</span>
+                    <span id="dp_hero_pct" class="dp-hero-pct">0%</span>
+                    <span id="dp_hero_frac" class="dp-hero-frac">0 / 365</span>
+                    <span id="dp_hero_year" class="dp-hero-year">2026</span>
                 </div>
             </div>
             <div class="dp-stats-grid">
@@ -836,11 +1705,11 @@
                 
                 <button class="btn-loc" style="margin-bottom: 10px;" id="btn_auto_loc" onclick="autoDetectLocation(false)">📍 موجودہ لوکیشن (GPS)</button>
                 
-                <div id="set_or_lbl" style="text-align:center; margin: 5px 0; font-size:15px; color:#555;">یا (OR)</div>
+                <div id="set_or_lbl" style="text-align:center; margin: 5px 0; font-size:15px;">یا (OR)</div>
 
                 <input type="text" id="manual_city_input" class="manual-loc-input" placeholder="مثلاً: Lucknow, Makkah">
                 <button class="btn-loc" id="btn_search_loc" onclick="searchManualLocation()">شہر تلاش کریں</button>
-                <div id="loc_search_status" style="font-size: 15px; margin-top: 5px; color: #b71c1c; text-align: center;"></div>
+                <div id="loc_search_status" style="font-size: 15px; margin-top: 5px; text-align: center;"></div>
             </div>
 
             <div class="setting-group">
@@ -865,6 +1734,8 @@
                 <span class="setting-label" id="mod_calc_method_lbl">اوقاتِ نماز کا حسابی طریقہ:</span>
                 <select id="adj_prayer_method" class="full-select" style="margin-bottom: 8px;" onchange="toggleCustomAngles()">
                     <option value="-101">Bhatkal Shafi (Nadvi Chart) — Fixed Local Timetable</option>
+                    <option value="-102">India Standard (18°)</option>
+                    <option value="-103">India Extended (18.5° / +90m)</option>
                     <option value="1">University of Islamic Sciences, Karachi</option>
                     <option value="2">Islamic Society of North America (ISNA)</option>
                     <option value="3">Muslim World League (MWL)</option>
@@ -917,7 +1788,40 @@
                 </div>
             </div>
             <div class="setting-group">
-                <button class="btn-loc" style="background: #8A6518; margin: 0;" id="btn_open_reminders" onclick="openNativeReminders()">🔔 اذکار اور نماز یاددہانی سیٹنگز</button>
+                <span class="setting-label" id="mod_theme_lbl">تھیم (دن / رات):</span>
+                <select id="adj_theme_mode" class="full-select" style="margin-bottom: 8px;" onchange="onSettingsThemeChanged(this.value)">
+                    <option value="dark">Night (Dark)</option>
+                    <option value="light">Day (Light)</option>
+                    <option value="system">Auto (System)</option>
+                </select>
+                <span class="setting-label" id="mod_palette_lbl">اسلامی کلر تھیم (Palette):</span>
+                <select id="adj_theme_palette" class="full-select" onchange="onSettingsPaletteChanged(this.value)">
+                    <option value="royal_emerald">Royal Emerald + Antique Gold</option>
+                    <option value="deep_forest">Deep Forest Green + Warm Ivory</option>
+                    <option value="midnight_navy">Midnight Navy + Champagne Gold</option>
+                    <option value="burgundy_gold">Burgundy + Soft Gold</option>
+                    <option value="charcoal_emerald">Charcoal + Emerald</option>
+                    <option value="sandstone_olive">Sandstone + Olive</option>
+                </select>
+            </div>
+            <div class="setting-group">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+                    <span class="setting-label" id="mod_global_font_lbl" style="margin:0;">Global App Font Size</span>
+                    <span id="adj_global_font_val" style="color:var(--accent-gold);font-size:12px;">100%</span>
+                </div>
+                <select id="adj_global_font_preset" class="full-select" style="margin-bottom:8px;" onchange="onGlobalFontPresetChanged(this.value)">
+                    <option value="0.85">Extra Small (85%)</option>
+                    <option value="0.92">Small (92%)</option>
+                    <option value="1">Medium — Default (100%)</option>
+                    <option value="1.15">Large (115%)</option>
+                    <option value="1.3">Extra Large (130%)</option>
+                </select>
+                <input id="adj_global_font_slider" type="range" min="80" max="135" step="1" value="100" style="width:100%;accent-color:var(--accent-gold);margin-bottom:6px;" oninput="onGlobalFontSliderInput(this.value)">
+                <div id="globalFontPreviewBox" style="padding:8px 10px;border-radius:8px;border:1px solid var(--border-soft);background:var(--card-alt-bg);color:var(--text-primary);margin-bottom:6px;line-height:1.45;">Live text preview across cards, buttons &amp; prayer times.</div>
+                <button type="button" id="btn_reset_global_font" onclick="resetGlobalFontSize()" style="width:100%;padding:7px 10px;border-radius:8px;border:1px solid var(--border-soft);background:var(--btn-bg);color:var(--accent-gold);cursor:pointer;">Reset to Default (Medium)</button>
+            </div>
+            <div class="setting-group">
+                <button class="btn-loc" style="margin: 0;" id="btn_open_reminders" onclick="openNativeReminders()">🔔 اذکار اور نماز یاددہانی سیٹنگز</button>
             </div>
             <div class="modal-buttons">
                 <button class="btn-save" id="mod_save" onclick="saveSettings()">محفوظ کریں</button>
@@ -925,14 +1829,13 @@
             </div>
         </div>
     </div>
-
     <!-- ANDROID & IPHONE INSTALL POPUPS (Browser Mode Only) -->
     <div id="androidInstallModal" class="pwa-install-modal-backdrop pwa-browser-only" role="dialog" aria-modal="true" aria-labelledby="androidModalTitle" onclick="if (event.target === this) DailyAzkarPWA.closeInstallModal('android')">
         <div class="pwa-install-modal">
             <div class="pwa-install-modal-head">
                 <div class="pwa-install-modal-titlewrap">
                     <span class="pwa-install-modal-badge" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="#E6C265" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M5 10v7a1 1 0 0 0 1 1h1v3h2v-3h6v3h2v-3h1a1 1 0 0 0 1-1v-7H5z"></path>
                             <path d="M5 10a7 7 0 0 1 14 0"></path>
                             <line x1="8.5" y1="3.5" x2="10" y2="5.5"></line>
@@ -967,11 +1870,11 @@
             <div class="pwa-install-modal-head">
                 <div class="pwa-install-modal-titlewrap">
                     <span class="pwa-install-modal-badge" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="#E6C265" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                             <rect x="6" y="2" width="12" height="20" rx="2.6"></rect>
                             <line x1="10.5" y1="19" x2="13.5" y2="19"></line>
                             <circle cx="12" cy="10.5" r="3.2"></circle>
-                            <polygon points="13.3 9.2 12.4 11.4 10.7 11.8 11.6 9.6" fill="#E6C265" stroke="none"></polygon>
+                            <polygon points="13.3 9.2 12.4 11.4 10.7 11.8 11.6 9.6" fill="currentColor" stroke="none"></polygon>
                         </svg>
                     </span>
                     <div class="pwa-install-modal-title" id="iphoneModalTitle">Install Daily Azkar on iPhone</div>
@@ -990,6 +1893,7 @@
         </div>
     </div>
 
+
     <!-- PRAYER TIMES FULL SECTION -->
     <div id="viewPrayerTimes" class="feature-view">
         <div class="fv-shell">
@@ -1002,7 +1906,7 @@
                 <div class="fv-card">
                     <div class="pt-hero-row">
                         <div class="pt-dates-col">
-                            <div id="pt_loc_label" style="color:#E6C265; font-size:15px;"></div>
+                            <div id="pt_loc_label" style="font-size:15px;"></div>
                             <div id="pt_greg_today"></div>
                             <div class="pt-hijri-txt" id="pt_hijri_today"></div>
                         </div>
@@ -1052,7 +1956,11 @@
                 <div class="fv-card">
                     <div class="fv-sec-title" id="pt_controls_title">Method &amp; Location</div>
                     <select id="pt_method_select" class="fv-inline-select" onchange="onPrayerViewMethodChange(this.value)"></select>
-                    <select id="pt_asr_select" class="fv-inline-select" onchange="onPrayerViewAsrChange(this.value)">
+                    <div class="pt-asr-strip" id="pt_asr_strip" role="group" aria-label="Asr Madhab">
+                        <button type="button" class="pt-asr-opt" id="pt_asr_btn_shafi" onclick="onPrayerViewAsrChange('0')">Shafi / Standard</button>
+                        <button type="button" class="pt-asr-opt" id="pt_asr_btn_hanafi" onclick="onPrayerViewAsrChange('1')">Hanafi</button>
+                    </div>
+                    <select id="pt_asr_select" class="fv-inline-select" style="display:none;" onchange="onPrayerViewAsrChange(this.value)">
                         <option value="0">Shafi / Maliki / Hanbali</option>
                         <option value="1">Hanafi</option>
                     </select>
@@ -1064,7 +1972,7 @@
                         <input type="text" id="pt_city_input" class="manual-loc-input" style="margin-bottom:0; flex:1;" placeholder="Search city...">
                         <button class="fv-btn-gold" id="pt_search_btn" style="flex:0 0 auto; width:auto;" onclick="searchCityFromPrayerView()">🔍</button>
                     </div>
-                    <div id="pt_loc_status" style="font-size:13px; margin-top:6px; color:#E6C265;"></div>
+                    <div id="pt_loc_status" style="font-size:13px; margin-top:6px;"></div>
                     <div class="fv-row-btns" style="margin-top:10px;">
                         <button class="fv-btn-gold" id="pt_reminders_btn" onclick="openNativeReminders('notifications')">🔔 Prayer &amp; Azkar Reminders</button>
                     </div>
@@ -1089,18 +1997,18 @@
                         <button class="pt-nav-btn" id="ic_prev_month_btn" onclick="shiftHijriMonth(-1)">‹</button>
                         <div style="flex:1; text-align:center;">
                             <div class="pt-month-title" id="ic_month_title">--</div>
-                            <div style="font-size:12px; color:#B9D5CA;" id="ic_greg_span">--</div>
+                            <div style="font-size:12px;" id="ic_greg_span">--</div>
                         </div>
                         <button class="pt-nav-btn" id="ic_today_btn" onclick="resetHijriMonth()">•</button>
                         <button class="pt-nav-btn" id="ic_next_month_btn" onclick="shiftHijriMonth(1)">›</button>
                     </div>
                     <div class="cal-weekdays" id="ic_weekdays"></div>
                     <div class="cal-grid" id="ic_grid"></div>
-                    <div id="ic_selected_info" style="margin-top:9px; padding:8px 10px; border-radius:9px; background:rgba(6,31,24,0.75); border:1px solid rgba(212,175,55,0.35); font-size:13.5px; color:#FAF6EA;"></div>
+                    <div id="ic_selected_info" style="margin-top:9px; padding:8px 10px; border-radius:9px; border:1px solid rgba(212,175,55,0.35); font-size:13.5px;"></div>
                 </div>
 
                 <div class="fv-card" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-                    <div style="font-size:13.5px; color:#D5E8E0;" id="ic_method_status"></div>
+                    <div style="font-size:13.5px;" id="ic_method_status"></div>
                     <button class="fv-btn-gold" style="flex:0 0 auto;" id="ic_open_adjust_btn" onclick="openHijriAdjustmentSettings()">Adjust Hijri Date</button>
                 </div>
 
@@ -1113,6 +2021,7 @@
     </div>
 
     <script src="data/bhatkal_shafi.js"></script>
+    <script src="api/india-prayer/india-engine.js?v=4.0"></script>
     <script src="prayer_engine.js"></script>
     <script>
         const METHOD_BHATKAL_SHAFI = -101;
@@ -1168,7 +2077,9 @@
                 btn_prayer_times: "اوقاتِ نماز", btn_prayer_times_sub: "یومیہ، ہفتہ وار اور ماہانہ جدول", btn_calendar: "اسلامی کیلنڈر", btn_about_me: "میرے بارے میں",
                 pt_title: "اوقاتِ نماز", pt_tab_daily: "آج", pt_tab_weekly: "ہفتہ وار", pt_tab_monthly: "ماہانہ", pt_weekly_title: "ہفتہ وار اوقاتِ نماز", pt_controls_title: "طریقۂ حساب اور لوکیشن",
                 pt_current: "موجودہ وقت", pt_next: "اگلی نماز", pt_ishraq: "طلوع کے بعد", pt_day_col: "تاریخ", pt_offsets_btn: "⏱️ منٹ ایڈجسٹمنٹ", pt_reminders_btn: "🔔 نماز اور اذکار کے الرٹس",
-                pt_need_loc: "اوقات دیکھنے کے لیے GPS یا شہر منتخب کریں۔", pt_today_short: "آج",
+                pt_need_loc: "اوقات دیکھنے کے لیے GPS یا شہر منتخب کریں۔", pt_outside_india: "انڈیا میتھڈ صرف ہندوستان کے شہروں کے لیے دستیاب ہے۔", pt_today_short: "آج",
+                india_std_note: "انڈیا اسٹینڈرڈ (-102) — فجر 18° • عشاء 18° • معیاری وقت IST (+5:30)",
+                india_ext_note: "انڈیا ایکسٹینڈڈ (-103) — فجر 18.5° • عشاء مغرب کے 90 منٹ بعد • معیاری وقت IST (+5:30)",
                 ic_title: "اسلامی کیلنڈر اور ایام", ic_disclaimer: "حسابی / سرکاری تقویم (ام القریٰ) کے مطابق متوقع تاریخیں ہیں؛ اصل شرعی مہینے اور اسلامی ایام مقامی رویتِ ہلال سے طے ہوتے ہیں (±1 تا 2 دن فرق ممکن ہے)۔ غیر یقینی تاریخوں کو حتمی نہ سمجھیں۔",
                 ic_events_title: "اہم اسلامی تاریخیں اور ایام", ic_adjust_btn: "ہجری تاریخ ایڈجسٹ کریں", ic_method_lbl: "طریقہ", ic_offset_lbl: "تبدیلی (دن)", ic_expected_lbl: "متوقع", ic_no_event_day: "اس تاریخ کے لیے کوئی خاص شرعی دن درج نہیں۔", ic_today_btn: "آج",
                 loc_finding: "تلاش جاری...", loc_found: "لوکیشن مل گئی", gps_city: "موجودہ لوکیشن (GPS)", loc_error: "لوکیشن ایرر", loc_nosupport: "GPS سپورٹ نہیں", loc_not_set: "شہر منتخب کریں",
@@ -1181,7 +2092,8 @@
                 hijri_note_prefix: "امیدوارانہ (رویتِ ہلال کے مطابق ±1 دن ممکن)",
                 ev_ramadan: "یکم رمضان", ev_eid_fitr: "عید الفطر", ev_eid_adha: "عید الاضحی",
                 alert_qibla_app: "قبلہ نما اینڈرائیڈ ایپ کے اندر کھلتا ہے۔", alert_rem_app: "نوٹیفکیشن اور ریمائنڈر سیٹنگز اینڈرائیڈ ایپ کے اندر کھلتی ہیں۔",
-                bhatkal_loc: "بھٹکل، کرناٹک", bhatkal_note: "بھٹکل، کرناٹک — مرتب: مولانا محمد اقبال ملا ندوی (ثابت مقامی جدول؛ عصر کا وقت تبدیل نہیں ہوتا)"
+                bhatkal_loc: "بھٹکل، کرناٹک", bhatkal_note: "بھٹکل، کرناٹک — مرتب: مولانا محمد اقبال ملا ندوی (ثابت مقامی جدول؛ عصر کا وقت تبدیل نہیں ہوتا)",
+                mod_theme_lbl: "تھیم (دن / رات):", theme_dark: "رات (ڈارک تھیم)", theme_light: "دن (لائٹ تھیم)", theme_system: "آٹو (سسٹم کے مطابق)"
             },
             ar: {
                 dir: "rtl",
@@ -1192,7 +2104,9 @@
                 btn_prayer_times: "مواقيت الصلاة", btn_prayer_times_sub: "يومي • أسبوعي • شهري", btn_calendar: "التقويم الهجري", btn_about_me: "عني (الموقع)",
                 pt_title: "مواقيت الصلاة", pt_tab_daily: "يومي", pt_tab_weekly: "أسبوعي", pt_tab_monthly: "شهري", pt_weekly_title: "الجدول الأسبوعي للصلاة", pt_controls_title: "طريقة الحساب والموقع",
                 pt_current: "الوقت الحالي", pt_next: "الصلاة القادمة", pt_ishraq: "بعد الشروق", pt_day_col: "اليوم", pt_offsets_btn: "⏱️ تعديل الدقائق", pt_reminders_btn: "🔔 تنبيهات الصلاة والأذكار",
-                pt_need_loc: "يرجى تحديد GPS أو البحث عن مدينتك.", pt_today_short: "اليوم",
+                pt_need_loc: "يرجى تحديد GPS أو البحث عن مدينتك.", pt_outside_india: "طريقة الهند متاحة داخل حدود الهند فقط.", pt_today_short: "اليوم",
+                india_std_note: "الهند القياسي (-102) — الفجر 18° • العشاء 18° • توقيت IST (+5:30)",
+                india_ext_note: "الهند الموسّع (-103) — الفجر 18.5° • العشاء بعد المغرب بـ 90 دقيقة • IST (+5:30)",
                 ic_title: "التقويم الهجري والمناسبات", ic_disclaimer: "هذه التواريخ تقديرية وفق الحساب الفلكي / تقويم أم القرى الرسمي، وقد تتقدم أو تتأخر يومًا أو يومين تبعًا لثبوت رؤية الهلال محليًا.",
                 ic_events_title: "أهم الأيام والمناسبات الإسلامية", ic_adjust_btn: "تعديل التاريخ الهجري", ic_method_lbl: "التقويم", ic_offset_lbl: "التعديل", ic_expected_lbl: "متوقع", ic_no_event_day: "لا توجد مناسبة مسجلة في هذا اليوم.", ic_today_btn: "اليوم",
                 loc_finding: "جاري البحث...", loc_found: "تم تحديد الموقع", gps_city: "الموقع الحالي (GPS)", loc_error: "خطأ في الموقع", loc_nosupport: "GPS غير مدعوم", loc_not_set: "اختر المدينة",
@@ -1205,7 +2119,8 @@
                 hijri_note_prefix: "تواريخ متوقعة (قد تختلف ±1 يوم حسب رؤية الهلال)",
                 ev_ramadan: "1 رمضان", ev_eid_fitr: "عيد الفطر", ev_eid_adha: "عيد الأضحى",
                 alert_qibla_app: "تفتح بوصلة القبلة داخل تطبيق أندرويد.", alert_rem_app: "تفتح إعدادات التنبيهات والإشعارات داخل تطبيق أندرويد.",
-                bhatkal_loc: "بهتكل، كارناتاكا", bhatkal_note: "بهتكل، كارناتاكا — إعداد: الشيخ محمد إقبال ملا ندوي (جدول محلي ثابت؛ وقت العصر ثابت)"
+                bhatkal_loc: "بهتكل، كارناتاكا", bhatkal_note: "بهتكل، كارناتاكا — إعداد: الشيخ محمد إقبال ملا ندوي (جدول محلي ثابت؛ وقت العصر ثابت)",
+                mod_theme_lbl: "المظهر (النهار / الليل):", theme_dark: "الليل (الوضع الداكن)", theme_light: "النهار (الوضع الفاتح)", theme_system: "تلقائي (حسب النظام)"
             },
             en: {
                 dir: "ltr",
@@ -1216,7 +2131,9 @@
                 btn_prayer_times: "Prayer Times", btn_prayer_times_sub: "Daily • Weekly • Monthly", btn_calendar: "Islamic Calendar", btn_about_me: "About Me",
                 pt_title: "Prayer Times", pt_tab_daily: "Daily", pt_tab_weekly: "Weekly", pt_tab_monthly: "Monthly", pt_weekly_title: "Weekly Prayer Timetable", pt_controls_title: "Calculation Method & Location",
                 pt_current: "Current", pt_next: "Next Prayer", pt_ishraq: "Post-Sunrise", pt_day_col: "Date", pt_offsets_btn: "⏱️ Minute Adjustments", pt_reminders_btn: "🔔 Prayer & Azkar Reminders",
-                pt_need_loc: "Please set your GPS location or search your city.", pt_today_short: "Today",
+                pt_need_loc: "Please set your GPS location or search your city.", pt_outside_india: "India method is available only within India bounds.", pt_today_short: "Today",
+                india_std_note: "India Standard (-102) — Fajr 18° • Isha 18° • IST (UTC+5:30)",
+                india_ext_note: "India Extended (-103) — Fajr 18.5° • Isha +90m after Maghrib • IST (UTC+5:30)",
                 ic_title: "Islamic Calendar & Events", ic_disclaimer: "Dates shown follow astronomical/official calendar estimates (Umm al-Qura / Tabular). Actual Islamic months depend on confirmed local moon sighting (±1–2 days variance possible).",
                 ic_events_title: "Important Islamic Dates", ic_adjust_btn: "Adjust Hijri Date", ic_method_lbl: "Calendar", ic_offset_lbl: "Adjustment", ic_expected_lbl: "Expected", ic_no_event_day: "No major scheduled Islamic observance on this date.", ic_today_btn: "Today",
                 loc_finding: "Locating...", loc_found: "Location Found", gps_city: "GPS Location", loc_error: "Location Error", loc_nosupport: "GPS Not Supported", loc_not_set: "Select City",
@@ -1229,7 +2146,8 @@
                 hijri_note_prefix: "Expected dates (±1 day variance possible by local moon sighting)",
                 ev_ramadan: "Ramadan 1", ev_eid_fitr: "Eid al-Fitr", ev_eid_adha: "Eid al-Adha",
                 alert_qibla_app: "Qibla Compass opens inside the Android app.", alert_rem_app: "Notification & Reminder settings open inside the Android app.",
-                bhatkal_loc: "Bhatkal, Karnataka", bhatkal_note: "Bhatkal, Karnataka — Compiled by Muhammad Iqbal Mulla Nadvi (Fixed local Nadvi Chart; Asr is fixed)"
+                bhatkal_loc: "Bhatkal, Karnataka", bhatkal_note: "Bhatkal, Karnataka — Compiled by Muhammad Iqbal Mulla Nadvi (Fixed local Nadvi Chart; Asr is fixed)",
+                mod_theme_lbl: "Theme (Day / Night):", theme_dark: "Night (Dark)", theme_light: "Day (Light)", theme_system: "Auto (System)"
             },
             bn: {
                 dir: "ltr",
@@ -1240,7 +2158,9 @@
                 btn_prayer_times: "নামাজের সময়সূচি", btn_prayer_times_sub: "দৈনিক • সাপ্তাহিক • মাসিক", btn_calendar: "ইসলামিক ক্যালেন্ডার", btn_about_me: "আমার সম্পর্কে",
                 pt_title: "নামাজের সময়সূচি", pt_tab_daily: "দৈনিক", pt_tab_weekly: "সাপ্তাহিক", pt_tab_monthly: "মাসিক", pt_weekly_title: "সাপ্তাহিক নামাজের সময়সূচি", pt_controls_title: "গণনা পদ্ধতি ও অবস্থান",
                 pt_current: "চলমান সময়", pt_next: "পরবর্তী নামাজ", pt_ishraq: "সূর্যোদয়ের পর", pt_day_col: "তারিখ", pt_offsets_btn: "⏱️ মিনিট সমন্বয়", pt_reminders_btn: "🔔 নামাজ ও আজকার রিমাইন্ডার",
-                pt_need_loc: "দয়া করে GPS বা আপনার শহর নির্বাচন করুন।", pt_today_short: "আজ",
+                pt_need_loc: "দয়া করে GPS বা আপনার শহর নির্বাচন করুন।", pt_outside_india: "ইন্ডিয়া মেথড শুধুমাত্র ভারতের সীমানার ভেতরে কার্যকর।", pt_today_short: "আজ",
+                india_std_note: "ইন্ডিয়া স্ট্যান্ডার্ড (-102) — ফজর ১৮° • এশা ১৮° • IST (+৫:৩০)",
+                india_ext_note: "ইন্ডিয়া এক্সটেন্ডেড (-103) — ফজর ১৮.৫° • মাগরিবের ৯০ মিনিট পর এশা • IST (+৫:৩০)",
                 ic_title: "ইসলামিক ক্যালেন্ডার ও দিবস", ic_disclaimer: "এগুলো জ্যোতির্বৈজ্ঞানিক / সরকারি হিজরি ক্যালেন্ডার অনুযায়ী সম্ভাব্য তারিখ; প্রকৃত ইসলামিক মাস ও দিবস স্থানীয় চাঁদ দেখার ওপর নির্ভরশীল (±১–২ দিন পার্থক্য হতে পারে)।",
                 ic_events_title: "গুরুত্বপূর্ণ ইসলামিক তারিখসমূহ", ic_adjust_btn: "হিজরি তারিখ সমন্বয়", ic_method_lbl: "পদ্ধতি", ic_offset_lbl: "সমন্বয়", ic_expected_lbl: "সম্ভাব্য", ic_no_event_day: "এই তারিখে বিশেষ কোনো নির্ধারিত দিবস নেই।", ic_today_btn: "আজ",
                 loc_finding: "অবস্থান খুঁজছে...", loc_found: "অবস্থান পাওয়া গেছে", gps_city: "বর্তমান অবস্থান (GPS)", loc_error: "অবস্থান ত্রুটি", loc_nosupport: "GPS সমর্থিত নয়", loc_not_set: "শহর নির্বাচন করুন",
@@ -1253,7 +2173,8 @@
                 hijri_note_prefix: "সম্ভাব্য তারিখ (চাঁদ দেখা অনুযায়ী ±১ দিন পরিবর্তন হতে পারে)",
                 ev_ramadan: "১ রমজান", ev_eid_fitr: "ঈদুল ফিতর", ev_eid_adha: "ঈদুল আযহা",
                 alert_qibla_app: "কিবলা কম্পাস অ্যান্ড্রয়েড অ্যাপের ভেতরে খোলে।", alert_rem_app: "নোটিফিকেশন ও রিমাইন্ডার সেটিংস অ্যান্ড্রয়েড অ্যাপের ভেতরে খোলে।",
-                bhatkal_loc: "ভটকল, কর্ণাটক", bhatkal_note: "ভটকল, কর্ণাটক — সংকলন: মাওলানা মুহাম্মাদ ইকবাল মোল্লা নদভী (স্থির স্থানীয় সময়সূচি; আসরের সময় অপরিবর্তনীয়)"
+                bhatkal_loc: "ভটকল, কর্ণাটক", bhatkal_note: "ভটকল, কর্ণাটক — সংকলন: মাওলানা মুহাম্মাদ ইকবাল মোল্লা নদভী (স্থির স্থানীয় সময়সূচি; আসরের সময় অপরিবর্তনীয়)",
+                mod_theme_lbl: "থিম (দিন / রাত):", theme_dark: "রাত (ডার্ক থিম)", theme_light: "দিন (লাইট থিম)", theme_system: "অটো (সিস্টেম অনুযায়ী)"
             },
             hi: {
                 dir: "ltr",
@@ -1264,7 +2185,9 @@
                 btn_prayer_times: "नमाज़ के समय", btn_prayer_times_sub: "दैनिक • साप्ताहिक • मासिक", btn_calendar: "इस्लामी कैलेंडर", btn_about_me: "मेरे बारे में",
                 pt_title: "नमाज़ के समय", pt_tab_daily: "दैनिक", pt_tab_weekly: "साप्ताहिक", pt_tab_monthly: "मासिक", pt_weekly_title: "साप्ताहिक नमाज़ समय-सारणी", pt_controls_title: "गणना विधि व स्थान",
                 pt_current: "वर्तमान समय", pt_next: "अगली नमाज़", pt_ishraq: "सूर्योदय के बाद", pt_day_col: "तिथि", pt_offsets_btn: "⏱️ मिनट समायोजन", pt_reminders_btn: "🔔 नमाज़ व अज़कार रिमाइंडर",
-                pt_need_loc: "कृपया GPS चालू करें या अपना शहर खोजें।", pt_today_short: "आज",
+                pt_need_loc: "कृपया GPS चालू करें या अपना शहर खोजें।", pt_outside_india: "इंडिया मेथड केवल भारत की सीमा में उपलब्ध है।", pt_today_short: "आज",
+                india_std_note: "इंडिया स्टैंडर्ड (-102) — फ़ज्र 18° • इशा 18° • IST (+5:30)",
+                india_ext_note: "इंडिया एक्सटेंडेड (-103) — फ़ज्र 18.5° • मग़रिब के 90 मिनट बाद इशा • IST (+5:30)",
                 ic_title: "इस्लामी कैलेंडर व प्रमुख दिन", ic_disclaimer: "ये तिथियाँ खगोलीय / आधिकारिक कैलेंडर (उम्म अल-क़ुरा) पर आधारित अनुमान हैं; वास्तविक इस्लामी महीने व पर्व स्थानीय चाँद दिखने पर निर्भर करते हैं (±1–2 दिन अंतर संभव है)।",
                 ic_events_title: "प्रमुख इस्लामी तिथियाँ", ic_adjust_btn: "हिजरी तिथि समायोजित करें", ic_method_lbl: "विधि", ic_offset_lbl: "समायोजन", ic_expected_lbl: "अनुमानित", ic_no_event_day: "इस तिथि पर कोई विशेष निर्धारित अवसर नहीं है।", ic_today_btn: "आज",
                 loc_finding: "खोज रहा है...", loc_found: "लोकेशन मिल गई", gps_city: "वर्तमान स्थान (GPS)", loc_error: "लोकेशन त्रुटि", loc_nosupport: "GPS उपलब्ध नहीं", loc_not_set: "शहर चुनें",
@@ -1277,7 +2200,8 @@
                 hijri_note_prefix: "अनुमानित तिथियाँ (स्थानीय चाँद दृष्टि के अनुसार ±1 दिन अंतर संभव)",
                 ev_ramadan: "1 रमज़ान", ev_eid_fitr: "ईद-उल-फ़ित्र", ev_eid_adha: "ईद-उल-अज़हा",
                 alert_qibla_app: "क़िबला कम्पास Android ऐप के अंदर खुलता है।", alert_rem_app: "नोटिफ़िकेशन और रिमाइंडर सेटिंग्स Android ऐप के अंदर खुलती हैं।",
-                bhatkal_loc: "भटकल, कर्नाटक", bhatkal_note: "भटकल, कर्नाटक — संकलन: मुहम्मद इक़बाल मुल्ला नदवी (स्थायी नदवी चार्ट; अस्र का समय स्थिर रहता है)"
+                bhatkal_loc: "भटकल, कर्नाटक", bhatkal_note: "भटकल, कर्नाटक — संकलन: मुहम्मद इक़बाल मुल्ला नदवी (स्थायी नदवी चार्ट; अस्र का समय स्थिर रहता है)",
+                mod_theme_lbl: "थीम (दिन / रात्रि):", theme_dark: "रात्रि (डार्क थीम)", theme_light: "दिन (लाइट थीम)", theme_system: "ऑटो (सिस्टम अनुसार)"
             }
         };
 
@@ -1313,6 +2237,8 @@
 
         const prayerMethodsHindi = {
             "-101": "भटकल शाफ़ई (नदवी चार्ट) — स्थायी स्थानीय समय-सारणी",
+            "-102": "इंडिया स्टैंडर्ड (18° / 18°)",
+            "-103": "इंडिया एक्सटेंडेड (18.5° / +90m)",
             "1": "जामिया उलूम इस्लामिया, कराची",
             "2": "इस्लामिक सोसायटी ऑफ़ नॉर्थ अमेरिका (ISNA)",
             "3": "मुस्लिम वर्ल्ड लीग (MWL)",
@@ -1337,6 +2263,14 @@
             "22": "लिस्बन इस्लामिक समुदाय (पुर्तगाल)",
             "23": "औक़ाफ़ व इस्लामी मामले मंत्रालय, जॉर्डन",
             "99": "कस्टम पैरामीटर्स (विधि 99)"
+        };
+
+        const indiaMethodLabelsByLang = {
+            ur: { "-102": "انڈیا اسٹینڈرڈ (18° / 18°)", "-103": "انڈیا ایکسٹینڈڈ (18.5° / +90m)" },
+            ar: { "-102": "الهند القياسي (18° / 18°)", "-103": "الهند الموسّع (18.5° / +90m)" },
+            bn: { "-102": "ইন্ডিয়া স্ট্যান্ডার্ড (18° / 18°)", "-103": "ইন্ডিয়া এক্সটেন্ডেড (18.5° / +90m)" },
+            hi: { "-102": "इंडिया स्टैंडर्ड (18° / 18°)", "-103": "इंडिया एक्सटेंडेड (18.5° / +90m)" },
+            en: { "-102": "India Standard (18° / 18°)", "-103": "India Extended (18.5° / +90m)" }
         };
 
         const prayerMethodsDefault = {};
@@ -1396,6 +2330,15 @@
             setText('ic_disclaimer_box', data.ic_disclaimer);
 
             setText('mod_title', data.mod_title);
+            setText('mod_theme_lbl', data.mod_theme_lbl);
+            const tmSel = document.getElementById('adj_theme_mode');
+            if (tmSel) {
+                Array.from(tmSel.options).forEach(o => {
+                    if (o.value === 'dark') o.text = data.theme_dark;
+                    else if (o.value === 'light') o.text = data.theme_light;
+                    else if (o.value === 'system') o.text = data.theme_system;
+                });
+            }
             setText('mod_hijri_method_lbl', data.mod_hijri_method_lbl);
             setText('mod_hijri_lbl', data.mod_hijri_lbl);
             setText('mod_calc_method_lbl', data.mod_calc_method_lbl);
@@ -1418,7 +2361,9 @@
             if (pmSel) {
                 Array.from(pmSel.options).forEach(o => {
                     if (Object.keys(prayerMethodsDefault).length === 0) prayerMethodsDefault[o.value] = o.text;
-                    if (currentLang === 'hi' && prayerMethodsHindi[o.value]) {
+                    if (indiaMethodLabelsByLang[currentLang] && indiaMethodLabelsByLang[currentLang][o.value]) {
+                        o.text = indiaMethodLabelsByLang[currentLang][o.value];
+                    } else if (currentLang === 'hi' && prayerMethodsHindi[o.value]) {
                         o.text = prayerMethodsHindi[o.value];
                     } else if (o.value === '99') {
                         o.text = selLoc.custom99;
@@ -1436,6 +2381,10 @@
             if (ptAsrSel && asrSel) {
                 ptAsrSel.innerHTML = asrSel.innerHTML;
                 ptAsrSel.value = String(asrSchool);
+            }
+            if (selLoc && selLoc.asr) {
+                setText('pt_asr_btn_shafi', selLoc.asr['0'] || 'Shafi / Standard');
+                setText('pt_asr_btn_hanafi', selLoc.asr['1'] || 'Hanafi');
             }
 
             setText('mod_quran_title', data.mod_quran_title);
@@ -1472,6 +2421,10 @@
             setText('ob_search_btn', data.ob_search);
             const obCityInput = document.getElementById('ob_city_input');
             if (obCityInput) obCityInput.placeholder = data.loc_placeholder;
+            if (window.DailyAzkarPWA) { DailyAzkarPWA.updateLanguage(currentLang); DailyAzkarPWA.refreshA2HSVisibility(); }
+            if (typeof updateThemeToggleUi === 'function' && window.DailyTheme) {
+                updateThemeToggleUi(window.DailyTheme.getMode(), window.DailyTheme.getResolved());
+            }
         }
 
         function changeLanguage(langCode) {
@@ -1479,11 +2432,12 @@
             updateDate();
             setDailyEmbedBox();
             onHijriMethodPreview();
+            renderPrayerTimes();
             localStorage.setItem('selectedLang', currentLang);
             syncNativeState();
+            if (window.DailyAzkarPWA) DailyAzkarPWA.updateLanguage(currentLang);
             if (isViewOpen('viewPrayerTimes')) renderPrayerTimesView();
             if (isViewOpen('viewIslamicCalendar')) renderIslamicCalendarView();
-            if (window.DailyAzkarPWA) DailyAzkarPWA.updateLanguage(currentLang);
         }
 
         function setText(id, text) { const el = document.getElementById(id); if(el) el.innerText = text; }
@@ -1747,12 +2701,12 @@
                 ];
                 rowsEl.innerHTML = specs.map(sp => {
                     const isDone = Boolean(st.today[sp.k]);
-                    return `<div class="dp-check-row ${isDone ? 'done' : ''}" onclick="toggleProgressItem('${sp.k}')"><div><div style="font-size:14px; color:#0F3D2E; font-weight:600;">${sp.label}</div><div style="font-size:11.5px; color:#5D7068; direction:ltr; text-align:start;">${sp.ref}</div></div><span class="dp-check-pill">${isDone ? ui.status_done : ui.status_pending}</span></div>`;
+                    return `<div class="dp-check-row ${isDone ? 'done' : ''}" onclick="toggleProgressItem('${sp.k}')"><div><div class="dp-row-title">${sp.label}</div><div class="dp-row-ref">${sp.ref}</div></div><span class="dp-check-pill">${isDone ? ui.status_done : ui.status_pending}</span></div>`;
                 }).join('');
             }
 
             const ruleEl = document.getElementById('dp_rule_note');
-            if (ruleEl) ruleEl.innerHTML = `<div>${ui.rule_note}</div><div style="margin-top:4px; color:#6E5518;">${ui.cycle_note}</div>`;
+            if (ruleEl) ruleEl.innerHTML = `<div>${ui.rule_note}</div><div class="dp-cycle-note">${ui.cycle_note}</div>`;
 
             const histEl = document.getElementById('dp_history_note');
             if (histEl) {
@@ -1767,12 +2721,32 @@
             }
         }
 
+        const DAILY_KIND_ICONS = {
+            ayah: '<svg viewBox="0 0 16 16" width="13" height="13"><path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" d="M8 3.5C6.5 2.5 3.8 2.4 2 3v9.2c1.8-.6 4.5-.5 6 .5 1.5-1 4.2-1.1 6-.5V3c-1.8-.6-4.5-.5-6 .5zM8 3.5v9.2"/></svg>',
+            hadith: '<svg viewBox="0 0 16 16" width="13" height="13"><path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" d="M4 2.5h8.5v11H4a1.5 1.5 0 0 1-1.5-1.5V4A1.5 1.5 0 0 1 4 2.5zm2 3.2h4.5M6 8.3h4.5M6 10.9h3"/></svg>',
+            dua: '<svg viewBox="0 0 16 16" width="13" height="13"><path fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" d="M3.2 9.8c0-1.6 1.5-3.3 3-4.6.6-.5 1.2 0 1 .9L6.4 9M12.8 9.8c0-1.6-1.5-3.3-3-4.6-.6-.5-1.2 0-1 .9L9.6 9M3.2 9.8v2.7h4.2v-2.7M12.8 9.8v2.7H8.6v-2.7"/></svg>'
+        };
+
+        function syncHeroCityBadge() {
+            const row = document.getElementById('heroCityRow');
+            if (row) row.style.display = 'flex';
+        }
+
         function setDailyEmbedBox() {
             const ui = DAILY_UI_LABELS[currentLang] || DAILY_UI_LABELS.en;
             const triple = getDailyTripleForDate(new Date());
             const info = triple.info;
             const st = loadDailyProgressState(info.dateStr);
             const item = triple[activeDailyTab] || triple.ayah;
+
+            const box = document.getElementById('dailyEmbedBox');
+            if (box) box.setAttribute('data-kind', activeDailyTab);
+            const kindIconEl = document.getElementById('embedKindIcon');
+            if (kindIconEl) kindIconEl.innerHTML = DAILY_KIND_ICONS[activeDailyTab] || DAILY_KIND_ICONS.ayah;
+            const glyphEl = document.getElementById('embedOrnamentGlyph');
+            if (glyphEl) {
+                glyphEl.textContent = (activeDailyTab === 'hadith') ? '❖' : ((activeDailyTab === 'dua') ? '✦' : '۞');
+            }
 
             setText('dtab_lbl_ayah', ui.tab_ayah);
             setText('dtab_lbl_hadith', ui.tab_hadith);
@@ -1807,7 +2781,15 @@
                 const circ = 59.69;
                 miniArc.setAttribute('stroke-dashoffset', (circ * (1 - yearDone / info.daysInYear)).toFixed(2));
             }
+            syncHeroCityBadge();
         }
+
+        (function initHeroCityObserver() {
+            const target = document.getElementById('cityName');
+            if (!target || typeof MutationObserver === 'undefined') return;
+            const obs = new MutationObserver(syncHeroCityBadge);
+            obs.observe(target, { childList: true, characterData: true, subtree: true });
+        })();
 
         function openQuranMenu() { document.getElementById('quranModal').style.display = "flex"; }
         function closeQuranMenu() { document.getElementById('quranModal').style.display = "none"; }
@@ -1845,7 +2827,7 @@
             if (window.DailyAzkarBridge && typeof window.DailyAzkarBridge.openExternalUrl === 'function') {
                 window.DailyAzkarBridge.openExternalUrl(url);
             } else {
-                window.open(url, '_blank', 'noopener,noreferrer');
+                window.location.href = url;
             }
         }
 
@@ -1855,6 +2837,11 @@
                 const cachedH = safeParseJson(localStorage.getItem('cachedHijriData'), null);
                 const payload = {
                     lang: localStorage.getItem('selectedLang') || currentLang || 'ur',
+                    themeMode: (window.DailyTheme ? window.DailyTheme.getMode() : (localStorage.getItem('themeMode') || 'dark')),
+                    themePalette: (window.DailyTheme ? window.DailyTheme.getPalette() : (localStorage.getItem('themePalette') || 'royal_emerald')),
+                    azkarArabicFont: localStorage.getItem('azkarArabicFont') || 'amiri',
+                    azkarArabicSize: parseInt(localStorage.getItem('azkarArabicSize') || '23', 10) || 23,
+                    globalFontScale: (window.DailyTheme ? window.DailyTheme.getFontScale() : (parseFloat(localStorage.getItem('globalFontScale')) || 1.0)),
                     lat: localStorage.getItem('savedLat') || '',
                     lon: localStorage.getItem('savedLon') || '',
                     city: localStorage.getItem('savedCity') || '',
@@ -1875,6 +2862,106 @@
                 };
                 window.DailyAzkarBridge.syncState(JSON.stringify(payload));
             } catch (e) {}
+        }
+
+        
+        const METHOD_INDIA_18 = -102;
+        const METHOD_INDIA_185_90 = -103;
+        const INDIA_ZERO_OFFSETS = { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 };
+
+        function isIndiaApiMethod() {
+            return prayerMethodId === METHOD_INDIA_18 || prayerMethodId === METHOD_INDIA_185_90;
+        }
+
+        function parse12hTo24Local(str12) {
+            if (!str12 || typeof str12 !== "string") return null;
+            const m = str12.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+            if (!m) return null;
+            let h = parseInt(m[1], 10);
+            const min = parseInt(m[2], 10);
+            const ap = m[3].toUpperCase();
+            if (ap === "PM" && h !== 12) h += 12;
+            if (ap === "AM" && h === 12) h = 0;
+            return `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
+        }
+
+        function computeIndiaPairLocal(dateObj, latVal, lonVal) {
+            const api = window.IndiaPrayerAPI;
+            if (!api || typeof api.getTimes !== "function") return null;
+            const latNum = parseFloat(latVal !== undefined ? latVal : localStorage.getItem("savedLat"));
+            const lonNum = parseFloat(lonVal !== undefined ? lonVal : localStorage.getItem("savedLon"));
+            if (!isFinite(latNum) || !isFinite(lonNum)) return null;
+
+            const isExt = prayerMethodId === METHOD_INDIA_185_90;
+            const dt = (dateObj instanceof Date && !isNaN(dateObj.getTime())) ? dateObj : new Date();
+            const base = {
+                mode: "formula",
+                date: new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()),
+                lat: latNum,
+                lng: lonNum,
+                utcOffset: 5.5,
+                fajrAngle: isExt ? 18.5 : 18.0,
+                ishaAngle: isExt ? null : 18.0,
+                ishaMinutesAfterMaghrib: isExt ? 90 : null,
+                offsets: INDIA_ZERO_OFFSETS
+            };
+            const sRes = api.getTimes(Object.assign({}, base, { asrFactor: 1 }));
+            const hRes = api.getTimes(Object.assign({}, base, { asrFactor: 2 }));
+            if (!sRes || sRes.ok === false || !hRes || hRes.ok === false) return null;
+
+            const shafi = {
+                Fajr: parse12hTo24Local(sRes.times.fajr),
+                Sunrise: parse12hTo24Local(sRes.times.sunrise),
+                Dhuhr: parse12hTo24Local(sRes.times.dhuhr),
+                Asr: parse12hTo24Local(sRes.times.asr),
+                Maghrib: parse12hTo24Local(sRes.times.maghrib),
+                Isha: parse12hTo24Local(sRes.times.isha)
+            };
+            const hanafi = Object.assign({}, shafi, {
+                Asr: parse12hTo24Local(hRes.times.asr)
+            });
+            if ([shafi.Fajr, shafi.Sunrise, shafi.Dhuhr, shafi.Asr, shafi.Maghrib, shafi.Isha, hanafi.Asr].some(v => v === null)) {
+                return null;
+            }
+            return { shafi, hanafi };
+        }
+
+        function isIndiaWithinBoundsLocal(latVal, lonVal) {
+            const api = window.IndiaPrayerAPI;
+            const latNum = parseFloat(latVal !== undefined ? latVal : localStorage.getItem("savedLat"));
+            const lonNum = parseFloat(lonVal !== undefined ? lonVal : localStorage.getItem("savedLon"));
+            if (!isFinite(latNum) || !isFinite(lonNum)) return false;
+            if (api && api.config && api.config.indiaBounds) {
+                const b = api.config.indiaBounds;
+                return latNum >= b.latMin && latNum <= b.latMax && lonNum >= b.lngMin && lonNum <= b.lngMax;
+            }
+            return latNum >= 6.0 && latNum <= 37.3 && lonNum >= 68.0 && lonNum <= 97.6;
+        }
+
+        function applyIndiaLocalNow(latVal, lonVal) {
+            if (!isIndiaApiMethod()) return false;
+            const pair = computeIndiaPairLocal(new Date(), latVal, lonVal);
+            if (!pair) {
+                lastShafi = null;
+                lastHanafi = null;
+                localStorage.removeItem("cachedShafi");
+                localStorage.removeItem("cachedHanafi");
+                localStorage.removeItem("cachedPrayerDate");
+                localStorage.removeItem("cachedMethodId");
+                renderPrayerTimes();
+                syncNativeState();
+                return false;
+            }
+            lastShafi = pair.shafi;
+            lastHanafi = pair.hanafi;
+            const now = new Date();
+            localStorage.setItem("cachedShafi", JSON.stringify(lastShafi));
+            localStorage.setItem("cachedHanafi", JSON.stringify(lastHanafi));
+            localStorage.setItem("cachedPrayerDate", `${now.getDate()}-${now.getMonth() + 1}-${now.getFullYear()}`);
+            localStorage.setItem("cachedMethodId", String(prayerMethodId));
+            renderPrayerTimes();
+            syncNativeState();
+            return true;
         }
 
         function isBhatkalShafiActive() {
@@ -1909,9 +2996,20 @@
                 if (slotA) slotA.style.order = '4';
                 if (slotM) slotM.style.order = '5';
                 if (slotI) slotI.style.order = '6';
+                if (slotA) slotA.classList.remove('is-asr-active', 'is-asr-muted');
+                if (slotAH) slotAH.classList.remove('is-asr-active', 'is-asr-muted');
             } else {
                 setText('lbl_asr_h', d.asr_h);
                 [slotF, slotD, slotA, slotAH, slotM, slotI].forEach(el => { if (el) el.style.order = ''; });
+                const isHanafi = (asrSchool === 1);
+                if (slotA) {
+                    slotA.classList.toggle('is-asr-active', !isHanafi);
+                    slotA.classList.toggle('is-asr-muted', isHanafi);
+                }
+                if (slotAH) {
+                    slotAH.classList.toggle('is-asr-active', isHanafi);
+                    slotAH.classList.toggle('is-asr-muted', !isHanafi);
+                }
             }
         }
 
@@ -1926,8 +3024,18 @@
             }
             if (bNote) {
                 const d = translations[currentLang] || translations.en;
-                bNote.innerText = d.bhatkal_note;
-                bNote.style.display = (val === METHOD_BHATKAL_SHAFI) ? 'block' : 'none';
+                if (val === METHOD_BHATKAL_SHAFI) {
+                    bNote.innerText = d.bhatkal_note;
+                    bNote.style.display = 'block';
+                } else if (val === METHOD_INDIA_18) {
+                    bNote.innerText = d.india_std_note;
+                    bNote.style.display = 'block';
+                } else if (val === METHOD_INDIA_185_90) {
+                    bNote.innerText = d.india_ext_note;
+                    bNote.style.display = 'block';
+                } else {
+                    bNote.style.display = 'none';
+                }
             }
             if (asrSel) {
                 const isB = (val === METHOD_BHATKAL_SHAFI);
@@ -1949,6 +3057,11 @@
         }
 
         function openSettings() {
+            const tmEl = document.getElementById('adj_theme_mode');
+            if (tmEl && window.DailyTheme) tmEl.value = window.DailyTheme.getMode();
+            const tpEl = document.getElementById('adj_theme_palette');
+            if (tpEl && window.DailyTheme) tpEl.value = window.DailyTheme.getPalette();
+            syncGlobalFontSettingsUi();
             document.getElementById('adj_hijri_method').value = hijriMethod || 'UAQ';
             document.getElementById('adj_hijri').value = hijriOffset;
             document.getElementById('adj_prayer_method').value = String(prayerMethodId);
@@ -2018,7 +3131,117 @@
             return Math.max(-30, Math.min(30, n));
         }
 
+        function updateThemeToggleUi(mode, resolved) {
+            const iconEl = document.getElementById('themeToggleIcon');
+            const btnEl = document.getElementById('themeToggleBtn');
+            const res = resolved || (window.DailyTheme ? window.DailyTheme.getResolved() : 'dark');
+            if (iconEl) {
+                if (res === 'light') {
+                    // Moon icon -> switch to Night
+                    iconEl.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+                } else {
+                    // Sun icon -> switch to Day
+                    iconEl.innerHTML = '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>';
+                }
+            }
+            if (btnEl) {
+                const d = translations[currentLang] || translations.en;
+                btnEl.title = res === 'light' ? (d.theme_dark || 'Night (Dark)') : (d.theme_light || 'Day (Light)');
+            }
+            const tmEl = document.getElementById('adj_theme_mode');
+            if (tmEl && mode) tmEl.value = mode;
+            const tpEl = document.getElementById('adj_theme_palette');
+            if (tpEl && window.DailyTheme) tpEl.value = window.DailyTheme.getPalette();
+        }
+
+        function toggleThemeMode() {
+            if (!window.DailyTheme) return;
+            window.DailyTheme.toggle();
+            updateThemeToggleUi(window.DailyTheme.getMode(), window.DailyTheme.getResolved());
+            syncNativeState();
+        }
+
+        function onSettingsThemeChanged(mode) {
+            if (!window.DailyTheme) return;
+            window.DailyTheme.setMode(mode);
+            updateThemeToggleUi(window.DailyTheme.getMode(), window.DailyTheme.getResolved());
+        }
+
+        function onSettingsPaletteChanged(palette) {
+            if (!window.DailyTheme) return;
+            window.DailyTheme.setPalette(palette);
+            updateThemeToggleUi(window.DailyTheme.getMode(), window.DailyTheme.getResolved());
+        }
+
+        const GLOBAL_FONT_UI_STRINGS = {
+            ur: { lbl: "پوری ایپ کا گلوبل فونٹ سائز:", xs: "بہت چھوٹا (85%)", sm: "چھوٹا (92%)", md: "درمیانہ — ڈیفالٹ (100%)", lg: "بڑا (115%)", xl: "بہت بڑا (130%)", reset: "ڈیفالٹ بحال کریں (درمیانہ)", preview: "کارڈز، بٹنز اور اوقاتِ نماز کے لیے فونٹ سائز کا لائیو نمونہ۔" },
+            ar: { lbl: "حجم الخط العام للتطبيق:", xs: "صغير جداً (85%)", sm: "صغير (92%)", md: "متوسط — افتراضي (100%)", lg: "كبير (115%)", xl: "كبير جداً (130%)", reset: "استعادة الافتراضي (متوسط)", preview: "معاينة حية لحجم النصوص في البطاقات والأزرار ومواقيت الصلاة." },
+            bn: { lbl: "অ্যাপের গ্লোবাল ফন্ট সাইজ:", xs: "অতিরিক্ত ছোট (85%)", sm: "ছোট (92%)", md: "মাঝারি — ডিফল্ট (100%)", lg: "বড় (115%)", xl: "অতিরিক্ত বড় (130%)", reset: "ডিফল্ট রিসেট (মাঝারি)", preview: "কার্ড, বাটন ও নামাজের সময়ের ফন্ট সাইজের লাইভ প্রিভিউ।" },
+            hi: { lbl: "पूरे ऐप का ग्लोबल फ़ॉन्ट आकार:", xs: "अत्यंत छोटा (85%)", sm: "छोटा (92%)", md: "मध्यम — डिफ़ॉल्ट (100%)", lg: "बड़ा (115%)", xl: "अत्यंत बड़ा (130%)", reset: "डिफ़ॉल्ट रीसेट (मध्यम)", preview: "कार्ड, बटन और नमाज़ के समय के लिए फ़ॉन्ट आकार का लाइव पूर्वावलोकन।" },
+            en: { lbl: "Global App Font Size:", xs: "Extra Small (85%)", sm: "Small (92%)", md: "Medium — Default (100%)", lg: "Large (115%)", xl: "Extra Large (130%)", reset: "Reset to Default (Medium)", preview: "Live text preview across cards, buttons & prayer times." }
+        };
+
+        function syncGlobalFontSettingsUi(scaleOverride) {
+            const scale = scaleOverride || (window.DailyTheme ? window.DailyTheme.getFontScale() : 1.0);
+            const pct = Math.round(scale * 100);
+            const ui = GLOBAL_FONT_UI_STRINGS[currentLang] || GLOBAL_FONT_UI_STRINGS.en;
+            const lbl = document.getElementById('mod_global_font_lbl');
+            if (lbl) lbl.innerText = ui.lbl;
+            const valEl = document.getElementById('adj_global_font_val');
+            if (valEl) valEl.innerText = pct + '%';
+            const sel = document.getElementById('adj_global_font_preset');
+            if (sel) {
+                const optMap = { '0.85': ui.xs, '0.92': ui.sm, '1': ui.md, '1.15': ui.lg, '1.3': ui.xl };
+                Array.from(sel.options).forEach(o => { if (optMap[o.value]) o.text = optMap[o.value]; });
+                const nearest = ['0.85', '0.92', '1', '1.15', '1.3'].find(k => Math.abs(parseFloat(k) - scale) < 0.025);
+                if (nearest) sel.value = nearest;
+            }
+            const sl = document.getElementById('adj_global_font_slider');
+            if (sl) sl.value = String(Math.max(80, Math.min(135, pct)));
+            const pv = document.getElementById('globalFontPreviewBox');
+            if (pv) {
+                pv.innerText = ui.preview;
+                pv.style.fontSize = Math.round(14 * scale) + 'px';
+            }
+            const rBtn = document.getElementById('btn_reset_global_font');
+            if (rBtn) rBtn.innerText = ui.reset;
+        }
+
+        function onGlobalFontPresetChanged(val) {
+            if (!window.DailyTheme) return;
+            const s = window.DailyTheme.setFontScale(parseFloat(val) || 1.0);
+            syncGlobalFontSettingsUi(s);
+        }
+
+        function onGlobalFontSliderInput(pctStr) {
+            if (!window.DailyTheme) return;
+            const s = window.DailyTheme.setFontScale((parseInt(pctStr, 10) || 100) / 100);
+            syncGlobalFontSettingsUi(s);
+        }
+
+        function resetGlobalFontSize() {
+            if (!window.DailyTheme) return;
+            const s = window.DailyTheme.setFontScale(1.0);
+            syncGlobalFontSettingsUi(s);
+        }
+
+        if (window.DailyTheme) {
+            window.DailyTheme.onChange(updateThemeToggleUi);
+            updateThemeToggleUi(window.DailyTheme.getMode(), window.DailyTheme.getResolved());
+        }
+
         function saveSettings() {
+            const tmEl = document.getElementById('adj_theme_mode');
+            if (tmEl && window.DailyTheme) {
+                window.DailyTheme.setMode(tmEl.value || 'dark', true);
+            }
+            const tpEl = document.getElementById('adj_theme_palette');
+            if (tpEl && window.DailyTheme) {
+                window.DailyTheme.setPalette(tpEl.value || 'royal_emerald', true);
+            }
+            if (window.DailyTheme) {
+                updateThemeToggleUi(window.DailyTheme.getMode(), window.DailyTheme.getResolved());
+            }
             hijriMethod = document.getElementById('adj_hijri_method').value || 'UAQ';
             hijriOffset = parseInt(document.getElementById('adj_hijri').value) || 0;
             const parsedMethod = parseInt(document.getElementById('adj_prayer_method').value);
@@ -2054,6 +3277,8 @@
             const savedLon = localStorage.getItem('savedLon');
             if (isBhatkalShafiActive()) {
                 renderPrayerTimes();
+            } else if (isIndiaApiMethod()) {
+                if (!applyIndiaLocalNow(savedLat, savedLon)) renderPrayerTimes();
             } else if (savedLat && savedLon) {
                 fetchPrayerTimes(savedLat, savedLon);
             } else {
@@ -2349,7 +3574,7 @@
             let gMonth = now.toLocaleDateString(dateLocale, { month: 'short' }); 
             let gYear = now.toLocaleDateString(dateLocale, { year: 'numeric' }); 
 
-            document.getElementById('dateUr').innerHTML = `${gDayName}<br>${gDayNum} ${gMonth}<br>${gYear}`;
+            document.getElementById('dateUr').innerHTML = `${gDayName}<br>${gDayNum} ${gMonth} ${gYear}`;
             
             const hp = getHijriParts(now, hijriOffset, hijriMethod);
             const hDayName = (currentLang === 'hi')
@@ -2359,11 +3584,11 @@
             const hMonthName = monthsArr[(hp.month - 1) % 12] || monthsArr[0];
             const hSuffix = (currentLang === 'hi') ? 'हिजरी' : ((currentLang === 'en' || currentLang === 'bn') ? 'AH' : 'ھ');
 
-            document.getElementById('dateAr').innerHTML = `${hDayName}<br>${hp.day} ${hMonthName}<br>${hp.year} ${hSuffix}`;
+            document.getElementById('dateAr').innerHTML = `${hDayName}<br>${hp.day} ${hMonthName} ${hp.year} ${hSuffix}`;
         }
 
         function computeOfflineTimingsPair(dateObj) {
-            if (isBhatkalShafiActive() || !window.DailyAzkarEngine || typeof window.DailyAzkarEngine.calculateMethodTimes !== 'function') {
+            if (isBhatkalShafiActive() || isIndiaApiMethod() || !window.DailyAzkarEngine || typeof window.DailyAzkarEngine.calculateMethodTimes !== 'function') {
                 return null;
             }
             const lat = parseFloat(localStorage.getItem('savedLat'));
@@ -2412,6 +3637,10 @@
         function loadCachedPrayerTimes() {
             if (isBhatkalShafiActive()) {
                 renderPrayerTimes();
+                return;
+            }
+            if (isIndiaApiMethod()) {
+                applyIndiaLocalNow();
                 return;
             }
             const now = new Date();
@@ -2475,9 +3704,11 @@
             updateDate();
             setDailyEmbedBox();
             syncNativeState();
-            if (window.DailyAzkarPWA) {
-                DailyAzkarPWA.updateLanguage(currentLang);
-                DailyAzkarPWA.refreshA2HSVisibility();
+            if (isSetupDone && window.location.hash === '#prayer-times' && typeof openPrayerTimesView === 'function') {
+                openPrayerTimesView();
+                if (window.history && typeof window.history.replaceState === 'function') {
+                    window.history.replaceState(null, '', window.location.pathname);
+                }
             }
         }
 
@@ -2493,6 +3724,16 @@
                 if (n.lang && translations[n.lang]) {
                     localStorage.setItem('selectedLang', n.lang);
                     document.getElementById('languageSelector').value = n.lang;
+                }
+                if ((n.themeMode || n.themePalette) && window.DailyTheme) {
+                    window.__applyNativeTheme(n.themeMode || window.DailyTheme.getMode(), n.resolvedTheme, n.themePalette);
+                    updateThemeToggleUi(window.DailyTheme.getMode(), window.DailyTheme.getResolved());
+                }
+                if (n.azkarArabicFont) { try { localStorage.setItem('azkarArabicFont', n.azkarArabicFont); } catch (e) {} }
+                if (typeof n.azkarArabicSize === 'number') { try { localStorage.setItem('azkarArabicSize', String(n.azkarArabicSize)); } catch (e) {} }
+                if (typeof n.globalFontScale === 'number' && window.DailyTheme) {
+                    window.__applyGlobalFontScale(n.globalFontScale);
+                    syncGlobalFontSettingsUi(n.globalFontScale);
                 }
                 if (n.hijriMethod) { hijriMethod = n.hijriMethod; localStorage.setItem('hijriMethod', hijriMethod); }
                 if (typeof n.hijriOffset === 'number') { hijriOffset = n.hijriOffset; localStorage.setItem('hijriOffset', hijriOffset); }
@@ -2567,6 +3808,10 @@
                 syncNativeState();
                 return;
             }
+            if (isIndiaApiMethod()) {
+                applyIndiaLocalNow(lat, lon);
+                return;
+            }
             const date = new Date();
             const dateString = `${date.getDate()}-${date.getMonth()+1}-${date.getFullYear()}`;
             const calMethodApi = (hijriMethod === 'MATHEMATICAL') ? 'MATHEMATICAL' : (hijriMethod === 'HJCoSA' ? 'HJCoSA' : 'UAQ');
@@ -2581,7 +3826,7 @@
                 fetch(urlHanafi).then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
             ])
             .then(([dataShafi, dataHanafi]) => {
-                if (isBhatkalShafiActive()) return;
+                if (isBhatkalShafiActive() || isIndiaApiMethod()) return;
                 if (!dataShafi?.data?.timings || !dataHanafi?.data?.timings) {
                     throw new Error('Invalid prayer timings payload');
                 }
@@ -2635,7 +3880,19 @@
                 if (isViewOpen('viewPrayerTimes')) renderPrayerTimesView();
                 return;
             }
-            if(!lastShafi || !lastHanafi) return;
+            if(!lastShafi || !lastHanafi) {
+                if (isIndiaApiMethod()) {
+                    ['t-fajr', 't-dhuhr', 't-asr-shafi', 't-asr-hanafi', 't-maghrib', 't-isha', 'sehrTime', 'iftarTime']
+                        .forEach(id => setText(id, '--:--'));
+                    const badgeEl = document.getElementById('heroNextPrayerBadge') || document.getElementById('heroNextBadge');
+                    if (badgeEl) {
+                        const hasCoords = Boolean(localStorage.getItem('savedLat') && localStorage.getItem('savedLon'));
+                        badgeEl.innerText = (hasCoords && !isIndiaWithinBoundsLocal()) ? d.pt_outside_india : d.pt_need_loc;
+                    }
+                    if (isViewOpen('viewPrayerTimes')) renderPrayerTimesView();
+                }
+                return;
+            }
             const savedCity = localStorage.getItem('savedCity') || '';
             if (savedCity) {
                 document.getElementById('cityName').innerText =
@@ -2853,7 +4110,7 @@
         }
 
         function maybeFetchAladhanMonth(year, month1Based) {
-            if (isBhatkalShafiActive()) return;
+            if (isBhatkalShafiActive() || isIndiaApiMethod()) return;
             const lat = localStorage.getItem('savedLat');
             const lon = localStorage.getItem('savedLon');
             if (!lat || !lon) return;
@@ -2886,6 +4143,30 @@
             const y = dateObj.getFullYear();
             const m = dateObj.getMonth() + 1;
             const day = dateObj.getDate();
+
+            if (isIndiaApiMethod()) {
+                const pair = computeIndiaPairLocal(dateObj);
+                if (!pair) return null;
+                const f = parseTime24ToMins(pair.shafi.Fajr);
+                const sr = parseTime24ToMins(pair.shafi.Sunrise);
+                const dh = parseTime24ToMins(pair.shafi.Dhuhr);
+                const aS = parseTime24ToMins(pair.shafi.Asr);
+                const aH = parseTime24ToMins(pair.hanafi.Asr);
+                const mg = parseTime24ToMins(pair.shafi.Maghrib);
+                const isha = parseTime24ToMins(pair.shafi.Isha);
+                if (![f, sr, dh, aS, aH, mg, isha].every(v => v !== null)) return null;
+                const aAct = (asrSchool === 0) ? aS : aH;
+                return {
+                    fajrMin: (f + (pOffsets.fajr || 0) + 1440) % 1440,
+                    sunriseMin: (sr + (pOffsets.sunrise || 0) + 1440) % 1440,
+                    dhuhrMin: (dh + (pOffsets.dhuhr || 0) + 1440) % 1440,
+                    asrMin: (aAct + (pOffsets.asr || 0) + 1440) % 1440,
+                    asrHanafiMin: (aH + (pOffsets.asr || 0) + 1440) % 1440,
+                    asrShafiMin: (aS + (pOffsets.asr || 0) + 1440) % 1440,
+                    maghribMin: (mg + (pOffsets.maghrib || 0) + 1440) % 1440,
+                    ishaMin: (isha + (pOffsets.isha || 0) + 1440) % 1440
+                };
+            }
 
             if (isBhatkalShafiActive()) {
                 const row = getBhatkalDayRow(dateObj);
@@ -3151,10 +4432,32 @@
                 aSel.disabled = isBhatkal;
                 aSel.style.opacity = isBhatkal ? '0.55' : '1';
             }
+            const aStrip = document.getElementById('pt_asr_strip');
+            const btnShafi = document.getElementById('pt_asr_btn_shafi');
+            const btnHanafi = document.getElementById('pt_asr_btn_hanafi');
+            if (aStrip && btnShafi && btnHanafi) {
+                aStrip.classList.toggle('is-disabled', isBhatkal);
+                const effAsr = isBhatkal ? 0 : asrSchool;
+                btnShafi.classList.toggle('active', effAsr === 0);
+                btnHanafi.classList.toggle('active', effAsr === 1);
+                btnShafi.disabled = isBhatkal;
+                btnHanafi.disabled = isBhatkal;
+            }
             const banner = document.getElementById('pt_bhatkal_banner');
             if (banner) {
-                banner.innerText = d.bhatkal_note;
-                banner.style.display = isBhatkal ? 'block' : 'none';
+                if (isBhatkal) {
+                    banner.innerText = d.bhatkal_note;
+                    banner.style.display = 'block';
+                } else if (isIndiaApiMethod()) {
+                    const hasCoords = Boolean(localStorage.getItem('savedLat') && localStorage.getItem('savedLon'));
+                    const noteTxt = (hasCoords && !isIndiaWithinBoundsLocal())
+                        ? d.pt_outside_india
+                        : (prayerMethodId === METHOD_INDIA_185_90 ? d.india_ext_note : d.india_std_note);
+                    banner.innerText = noteTxt;
+                    banner.style.display = 'block';
+                } else {
+                    banner.style.display = 'none';
+                }
             }
 
             const schedToday = resolveScheduleForDate(now);
@@ -3163,7 +4466,9 @@
             const dailyGrid = document.getElementById('pt_daily_grid');
             if (dailyGrid) {
                 if (!schedToday) {
-                    dailyGrid.innerHTML = `<div class="fv-card" style="grid-column:1/-1; text-align:center;">${d.pt_need_loc}</div>`;
+                    const hasCoords = Boolean(localStorage.getItem('savedLat') && localStorage.getItem('savedLon'));
+                    const emptyMsg = (isIndiaApiMethod() && hasCoords && !isIndiaWithinBoundsLocal()) ? d.pt_outside_india : d.pt_need_loc;
+                    dailyGrid.innerHTML = `<div class="fv-card" style="grid-column:1/-1; text-align:center;">${emptyMsg}</div>`;
                 } else {
                     const info = computeCurrentAndNextPrayer(schedToday, now);
                     const slots = [
@@ -3266,6 +4571,8 @@
             const savedLon = localStorage.getItem('savedLon');
             if (isBhatkalShafiActive()) {
                 renderPrayerTimes();
+            } else if (isIndiaApiMethod()) {
+                if (!applyIndiaLocalNow(savedLat, savedLon)) renderPrayerTimes();
             } else if (savedLat && savedLon) {
                 fetchPrayerTimes(savedLat, savedLon);
             } else {
@@ -3281,7 +4588,11 @@
             syncNativeState();
             const savedLat = localStorage.getItem('savedLat');
             const savedLon = localStorage.getItem('savedLon');
-            if (savedLat && savedLon) fetchPrayerTimes(savedLat, savedLon);
+            if (isIndiaApiMethod()) {
+                applyIndiaLocalNow(savedLat, savedLon);
+            } else if (savedLat && savedLon) {
+                fetchPrayerTimes(savedLat, savedLon);
+            }
             renderPrayerTimes();
             renderPrayerTimesView();
         }
@@ -3299,7 +4610,7 @@
                 return;
             }
             if (statusText) {
-                statusText.style.color = '#E6C265';
+                statusText.style.color = '';
                 statusText.innerText = data.loc_finding;
             }
             navigator.geolocation.getCurrentPosition(
@@ -3487,9 +4798,9 @@
                 }
                 const matchedEvents = ISLAMIC_EVENTS_LIST.filter(ev => ev.hMonth === icViewHMonth && ((ev.matchDays && ev.matchDays.includes(selObj.hd)) || (!ev.matchDays && selObj.hd >= ev.hDay && selObj.hd <= ev.hDayEnd)));
                 const evLines = matchedEvents.length > 0
-                    ? matchedEvents.map(ev => `<div style="margin-top:5px; color:#E6C265;">• ${(ev.title[currentLang] || ev.title.en)}: ${(ev.desc[currentLang] || ev.desc.en)}</div>`).join('')
-                    : `<div style="margin-top:4px; color:#B9D5CA; font-size:12.5px;">${d.ic_no_event_day}</div>`;
-                infoEl.innerHTML = `<div><span style="color:#E6C265;">${selObj.hd} ${hMonths[(icViewHMonth - 1) % 12]} ${icViewHYear} ${hSuffix}</span> — ${gFull}</div>${evLines}`;
+                    ? matchedEvents.map(ev => `<div style="margin-top:5px; color:var(--accent-gold);">• ${(ev.title[currentLang] || ev.title.en)}: ${(ev.desc[currentLang] || ev.desc.en)}</div>`).join('')
+                    : `<div style="margin-top:4px; color:var(--text-muted); font-size:12.5px;">${d.ic_no_event_day}</div>`;
+                infoEl.innerHTML = `<div><span style="color:var(--accent-gold);">${selObj.hd} ${hMonths[(icViewHMonth - 1) % 12]} ${icViewHYear} ${hSuffix}</span> — ${gFull}</div>${evLines}`;
             }
 
             const selLoc = selectLabelsByLang[currentLang] || selectLabelsByLang.en;

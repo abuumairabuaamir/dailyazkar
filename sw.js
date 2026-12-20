@@ -1,4 +1,4 @@
-const CACHE_NAME = 'daily-azkar-v6';
+const CACHE_NAME = 'daily-azkar-v7';
 const RUNTIME_CACHE = 'daily-azkar-runtime-v1';
 const ACTIVE_CACHES = [CACHE_NAME, RUNTIME_CACHE];
 
@@ -35,6 +35,14 @@ const ASSETS_TO_CACHE = [
   './reminders.html',
   './icon-192.png',
   './icon-512.png',
+  './my_logo.png',
+  './css/theme_tokens.css',
+  './css/daily_theme.css',
+  './css/surah_theme.css',
+  './js/daily_theme.js',
+  './js/azkar_typography.js',
+  './api/india-prayer/india-config.json',
+  './api/india-prayer/india-engine.js',
   './data/daily_365.js',
   './data/bhatkal_shafi.js',
   './vendor/swiper-bundle.min.css',
@@ -42,6 +50,10 @@ const ASSETS_TO_CACHE = [
   './vendor/quran_names.js',
   './fonts/jameel.ttf',
   './fonts/amiri.ttf',
+  './fonts/arabi_quran.ttf',
+  './fonts/noto_naskh_arabic.ttf',
+  './fonts/scheherazade_new.ttf',
+  './fonts/scheherazade_new1.ttf',
   './fonts/tiro_bangla.ttf',
   './fonts/tiro_hindi.ttf',
   './eid/index.html',

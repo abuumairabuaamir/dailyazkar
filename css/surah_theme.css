@@ -1,0 +1,116 @@
+@import url('theme_tokens.css');
+
+/* Unified Theme Stylesheet for Standalone Surah Viewers (kahf_full, surah_mulk, surah_sajdah) */
+html[data-theme],
+html[data-theme] body {
+    background-color: var(--mushaf-canvas) !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme] .global-notch {
+    background-color: var(--notch-bg) !important;
+    border-bottom: 1px solid var(--notch-border) !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme] .global-notch .ar-text { color: var(--accent-gold) !important; }
+html[data-theme] .global-notch .en-text { color: var(--text-primary) !important; }
+
+html[data-theme] .fixed-header,
+html[data-theme] .reader-bottom-bar {
+    background: var(--bg-secondary) !important;
+    border-color: var(--border-strong) !important;
+    box-shadow: var(--card-shadow) !important;
+}
+html[data-theme] .page-title {
+    color: var(--text-primary) !important;
+}
+html[data-theme] .back-btn,
+html[data-theme] .page-info,
+html[data-theme] .nav-btn {
+    background: var(--card-bg) !important;
+    border-color: var(--border-strong) !important;
+    color: var(--accent-gold) !important;
+}
+html[data-theme="light"] .back-btn,
+html[data-theme="light"] .page-info,
+html[data-theme="light"] .nav-btn {
+    color: var(--text-primary) !important;
+}
+
+html[data-theme] .swiper-slide {
+    background-color: var(--mushaf-canvas) !important;
+}
+html[data-theme] .page-wrapper {
+    background-color: var(--mushaf-frame-bg) !important;
+}
+html[data-theme="dark"] .page-wrapper {
+    background-color: transparent !important;
+}
+html[data-theme] .single-page-img,
+html[data-theme] .page-wrapper img {
+    background-color: #F4ECE0 !important;
+    filter: var(--mushaf-filter) !important;
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: 6px;
+}
+html[data-theme="dark"] .single-page-img,
+html[data-theme="dark"] .page-wrapper img {
+    mix-blend-mode: normal !important;
+}
+html[data-theme="light"] .single-page-img,
+html[data-theme="light"] .page-wrapper img {
+    mix-blend-mode: multiply !important;
+    box-shadow: var(--card-shadow) !important;
+}
+html[data-theme] .empty-page {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+html[data-theme] .page-loader {
+    color: var(--text-trans) !important;
+}
+html[data-theme] .page-loader .spinner {
+    border-color: var(--border-soft) !important;
+    border-top-color: var(--accent-gold) !important;
+}
+html[data-theme] .page-loader .retry-pill {
+    background: var(--card-bg) !important;
+    color: var(--accent-gold) !important;
+    border: 1px solid var(--border-strong) !important;
+}
+
+html[data-theme] .modal {
+    background-color: rgba(8, 18, 15, 0.88) !important;
+}
+html[data-theme="light"] .modal {
+    background-color: rgba(250, 247, 240, 0.90) !important;
+}
+html[data-theme] .modal-content {
+    background: var(--card-bg) !important;
+    border-color: var(--border-strong) !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme] .mod-title {
+    color: var(--accent-gold) !important;
+}
+html[data-theme="light"] .mod-title {
+    color: var(--text-primary) !important;
+}
+html[data-theme] .print-btn {
+    background: var(--btn-bg) !important;
+    color: var(--btn-text) !important;
+    border-color: var(--border-strong) !important;
+}
+html[data-theme] .print-btn.cancel-btn {
+    background: var(--card-alt-bg) !important;
+    color: var(--text-muted) !important;
+    border-color: var(--border-soft) !important;
+}
+html[data-theme] #no-internet {
+    background: var(--bg-solid) !important;
+    color: var(--accent-gold) !important;
+}
+html[data-theme="light"] #no-internet {
+    color: var(--text-primary) !important;
+}

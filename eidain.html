@@ -2,6 +2,7 @@
 <html lang="ur" dir="rtl">
 <head>
     <meta charset="UTF-8">
+    <meta name="theme-color" content="#0A1F19">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Eidain ke Masayel</title>
     <link rel="manifest" href="manifest.json">
@@ -34,7 +35,7 @@
         /* --- DYNAMIC FONT & DIRECTION --- */
         html[lang="ur"] body { font-family: 'MyUrduFont', sans-serif; direction: rtl; }
         html[lang="ar"] body { font-family: 'Amiri', serif; direction: rtl; }
-        html[lang="en"] body { font-family: 'MyUrduFont', sans-serif; direction: ltr; } 
+        html[lang="en"] body { font-family: 'MyUrduFont', 'Jameel Noori Nastaleeq', 'Jameel', sans-serif; direction: ltr; } 
         html[lang="bn"] body { font-family: 'TiroBangla', 'Noto Sans Bengali', 'Noto Serif Bengali', 'Roboto', sans-serif; direction: ltr; }
         html[lang="hi"] body { font-family: 'TiroHindi', 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif; direction: ltr; }
 
@@ -49,10 +50,10 @@
         .global-notch {
             position: fixed; top: 0; left: 0; width: 100%; height: var(--notch-height);
             display: flex; justify-content: space-between; align-items: center; padding: 0 14px; box-sizing: border-box;
-            background-color: #061F18; border-bottom: 1px solid rgba(212, 175, 55, 0.28); color: #e0f2f1; font-size: 13px; z-index: 500;
+            background-color: #061F18; border-bottom: 1px solid rgba(212, 175, 55, 0.28); color: #e0f2f1; font-size: calc(13px * var(--global-font-scale, 1)); z-index: 500;
             direction: ltr; box-shadow: 0 1px 3px rgba(0,0,0,0.3);
         }
-        .global-notch .ar-text { font-family: 'Amiri', serif; font-size: 16px; color: #E6C265; direction: rtl;}
+        .global-notch .ar-text { font-family: 'Amiri', serif; font-size: calc(16px * var(--global-font-scale, 1)); color: #E6C265; direction: rtl;}
         .global-notch .en-text { font-family: inherit; color: #E6C265; letter-spacing: 1px; }
 
         /* --- MAIN CONTAINER --- */
@@ -69,7 +70,7 @@
 
         .header-box { 
             background: #00695c; color: white; padding: 15px; 
-            border-radius: 10px; text-align: center; font-size: 22px; font-weight: normal; 
+            border-radius: 10px; text-align: center; font-size: calc(22px * var(--global-font-scale, 1)); font-weight: normal; 
             border-bottom: 4px solid #004d40; box-shadow: 0 4px 6px rgba(0,0,0,0.2); 
             width: 100%; box-sizing: border-box; margin: 0;
         }
@@ -88,23 +89,25 @@
         }
         html[lang="en"] .card, html[lang="bn"] .card, html[lang="hi"] .card { border-right: none; border-left: 5px solid #00695c; }
 
-        h3 { color: #00695c; border-bottom: 1px dashed #b2dfdb; padding-bottom: 5px; margin-top: 0; font-size: 22px; font-weight: normal; }
-        p, li { font-size: 18px; line-height: 1.6; color: #333; margin-bottom: 8px; }
+        h3 { color: #00695c; border-bottom: 1px dashed #b2dfdb; padding-bottom: 5px; margin-top: 0; font-size: calc(22px * var(--global-font-scale, 1)); font-weight: normal; }
+        p, li { font-size: calc(18px * var(--global-font-scale, 1)); line-height: 1.6; color: #333; margin-bottom: 8px; }
         ul { padding-inline-start: 25px; margin: 5px 0; }
         
         .arabic-text { 
-            font-family: 'Amiri', serif; font-size: 21px; color: #004d40; 
+            font-family: 'Amiri', serif; font-size: calc(21px * var(--global-font-scale, 1)); color: #004d40; 
             background: #e0f2f1; padding: 10px; border-radius: 8px; 
             margin: 8px 0; text-align: center; line-height: 1.6; 
             border: 1px solid #b2dfdb; font-weight: normal; direction: rtl; 
         }
         
-        .trans { font-size: 17px; color: #424242; text-align: center; display: block; margin-bottom: 5px; background: #fafafa; padding: 8px; border-radius: 5px; border: 1px solid #eee; line-height: 1.5; }
-        .ref { font-size: 14px; color: #757575; display: block; margin-top: 5px; direction: ltr; text-align: center; font-family: sans-serif; font-weight: normal;}
-        .back-btn { display: block; background: #00695c; color: white; text-align: center; padding: 12px; border-radius: 8px; text-decoration: none; margin-top: 20px; font-size: 18px; font-family: inherit;}
+        .trans { font-size: calc(17px * var(--global-font-scale, 1)); color: #424242; text-align: center; display: block; margin-bottom: 5px; background: #fafafa; padding: 8px; border-radius: 5px; border: 1px solid #eee; line-height: 1.5; }
+        .ref { font-size: calc(14px * var(--global-font-scale, 1)); color: #757575; display: block; margin-top: 5px; direction: ltr; text-align: center; font-family: inherit; font-weight: normal;}
+        .back-btn { display: block; background: #00695c; color: white; text-align: center; padding: 12px; border-radius: 8px; text-decoration: none; margin-top: 20px; font-size: calc(18px * var(--global-font-scale, 1)); font-family: inherit;}
         hr { border:0; border-top:1px dashed #ccc; margin:15px 0; }
 
     </style>
+    <link rel="stylesheet" href="css/daily_theme.css" />
+    <script src="js/daily_theme.js"></script>
 </head>
 <body>
 
@@ -117,13 +120,13 @@
 
         <div class="fixed-header">
             <div class="header-box pwa-header-has-back">
-                <a href="index.html" class="pwa-top-back-btn" onclick="return DailyAzkarPWA.goBack('index.html', event)">
-                    <svg viewBox="0 0 24 24"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
-                    <span class="pwa-top-back-label">واپس</span>
-                </a>
-                <span class="pwa-header-title" id="pageTitle">احکام و مسائلِ عیدین</span>
-                <span class="pwa-header-spacer" aria-hidden="true"></span>
-            </div>
+            <a href="index.html" class="pwa-top-back-btn" onclick="return DailyAzkarPWA.goBack('index.html', event)">
+                <svg viewBox="0 0 24 24"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+                <span class="pwa-top-back-label">واپس</span>
+            </a>
+            <span class="pwa-header-title" id="pageTitle">احکام و مسائلِ عیدین</span>
+            <span class="pwa-header-spacer" aria-hidden="true"></span>
+        </div>
         </div>
 
         <div class="scrollable-content">
@@ -381,8 +384,15 @@
 
     <script>
         function goBackSafe(fallbackUrl) {
-            if (window.DailyAzkarPWA) { return DailyAzkarPWA.goBack(fallbackUrl); }
+            if (window.DailyAzkarBridge && typeof window.DailyAzkarBridge.navigateBackTo === 'function') {
+                window.DailyAzkarBridge.navigateBackTo(fallbackUrl);
+                return false;
+            }
+            if (window.DailyAzkarPWA) {
+                return DailyAzkarPWA.goBack(fallbackUrl);
+            }
             window.location.href = fallbackUrl;
+            return false;
         }
 
         const uiText = {

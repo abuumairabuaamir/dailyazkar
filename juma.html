@@ -2,6 +2,7 @@
 <html lang="ur" dir="rtl">
 <head>
     <meta charset="UTF-8">
+    <meta name="theme-color" content="#0A1F19">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Jumu'ah Deeds</title>
     <link rel="manifest" href="manifest.json">
@@ -35,7 +36,7 @@
         /* --- DYNAMIC FONT & DIRECTION --- */
         html[lang="ur"] body { font-family: 'MyUrduFont', sans-serif; direction: rtl; }
         html[lang="ar"] body { font-family: 'Amiri', serif; direction: rtl; }
-        html[lang="en"] body { font-family: 'MyUrduFont', sans-serif; direction: ltr; } 
+        html[lang="en"] body { font-family: 'MyUrduFont', 'Jameel Noori Nastaleeq', 'Jameel', sans-serif; direction: ltr; } 
         html[lang="bn"] body { font-family: 'TiroBangla', 'Noto Sans Bengali', 'Noto Serif Bengali', 'Roboto', sans-serif; direction: ltr; }
         html[lang="hi"] body { font-family: 'TiroHindi', 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif; direction: ltr; }
 
@@ -52,10 +53,10 @@
             position: fixed; top: 0; left: 0; width: 100%; height: var(--notch-height);
             display: flex; justify-content: space-between; align-items: center; padding: 0 14px; box-sizing: border-box;
             background-color: #061F18; border-bottom: 1px solid rgba(212, 175, 55, 0.28); /* Dark Purple Theme */
-            color: #e0f2f1; font-size: 13px; z-index: 500;
+            color: #e0f2f1; font-size: calc(13px * var(--global-font-scale, 1)); z-index: 500;
             direction: ltr; box-shadow: 0 1px 3px rgba(0,0,0,0.3);
         }
-        .global-notch .ar-text { font-family: 'Amiri', serif; font-size: 16px; color: #E6C265; direction: rtl;}
+        .global-notch .ar-text { font-family: 'Amiri', serif; font-size: calc(16px * var(--global-font-scale, 1)); color: #E6C265; direction: rtl;}
         .global-notch .en-text { font-family: inherit; color: #E6C265; letter-spacing: 1px; }
 
         /* --- APP CONTAINER --- */
@@ -77,7 +78,7 @@
         .header-box { 
             background: #7b1fa2; color: white; padding: 15px; 
             border-radius: 10px; text-align: center; 
-            font-size: 22px; font-weight: normal; 
+            font-size: calc(22px * var(--global-font-scale, 1)); font-weight: normal; 
             box-shadow: 0 4px 6px rgba(0,0,0,0.3); 
             border: 1px solid #4a148c;
             width: 100%; box-sizing: border-box; margin: 0; margin-bottom: 10px;
@@ -103,7 +104,7 @@
         
         .arabic { 
             font-family: 'Amiri', serif; 
-            font-size: 21px; 
+            font-size: calc(21px * var(--global-font-scale, 1)); 
             font-weight: normal; 
             color: #4a148c; 
             line-height: 1.8; margin-bottom: 12px; 
@@ -111,18 +112,18 @@
             direction: rtl; 
         }
 
-        .urdu { font-family: 'MyUrduFont'; font-size: 18px; color: #212121; margin-bottom: 8px; line-height: 1.6; direction: rtl; }
-        .english { font-family: 'MyUrduFont', sans-serif; font-size: 18px; color: #424242; margin-bottom: 15px; direction: ltr; line-height: 1.5; background: #f5f5f5; padding: 10px; border-radius: 5px; }
-        .bangla { font-family: 'Noto Sans Bengali', 'Noto Serif Bengali', 'Roboto', sans-serif; font-size: 18px; color: #212121; margin-bottom: 15px; direction: ltr; line-height: 1.6; background: #f3e5f5; padding: 10px; border-radius: 5px; }
-        .hindi { font-family: 'TiroHindi', 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif; font-size: 18px; color: #263238; margin-bottom: 15px; direction: ltr; line-height: 1.75; background: #fffdf5; padding: 10px 12px; border-radius: 6px; border-left: 3px solid #D4AF37; }
+        .urdu { font-family: 'MyUrduFont'; font-size: calc(18px * var(--global-font-scale, 1)); color: #212121; margin-bottom: 8px; line-height: 1.6; direction: rtl; }
+        .english { font-family: 'MyUrduFont', sans-serif; font-size: calc(18px * var(--global-font-scale, 1)); color: #424242; margin-bottom: 15px; direction: ltr; line-height: 1.5; background: #f5f5f5; padding: 10px; border-radius: 5px; }
+        .bangla { font-family: 'Noto Sans Bengali', 'Noto Serif Bengali', 'Roboto', sans-serif; font-size: calc(18px * var(--global-font-scale, 1)); color: #212121; margin-bottom: 15px; direction: ltr; line-height: 1.6; background: #f3e5f5; padding: 10px; border-radius: 5px; }
+        .hindi { font-family: 'TiroHindi', 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif; font-size: calc(18px * var(--global-font-scale, 1)); color: #263238; margin-bottom: 15px; direction: ltr; line-height: 1.75; background: #fffdf5; padding: 10px 12px; border-radius: 6px; border-left: 3px solid #D4AF37; }
 
-        .ref { font-size: 13px; color: #757575; display: block; margin-bottom: 15px; font-family: sans-serif; }
+        .ref { font-size: calc(13px * var(--global-font-scale, 1)); color: #757575; display: block; margin-bottom: 15px; font-family: inherit; }
 
         /* Counter Button */
         .counter-btn { 
             font-family: inherit;
             background: #e1bee7; color: #4a148c; border: 2px solid #7b1fa2; 
-            padding: 10px 40px; border-radius: 30px; font-size: 20px; 
+            padding: 10px 40px; border-radius: 30px; font-size: calc(20px * var(--global-font-scale, 1)); 
             cursor: pointer; user-select: none; width: 80%; font-weight: normal;
             transition: all 0.2s; -webkit-tap-highlight-color: transparent;
             padding-top: 5px; margin-bottom: 10px;
@@ -135,32 +136,34 @@
             display: block; width: 90%; margin: 10px auto;
             font-family: inherit;
             background: #7b1fa2; color: white; border: none;
-            padding: 12px; border-radius: 8px; font-size: 20px;
+            padding: 12px; border-radius: 8px; font-size: calc(20px * var(--global-font-scale, 1));
             text-decoration: none; box-shadow: 0 3px 5px rgba(0,0,0,0.2);
         }
         .read-full-btn:hover { background: #4a148c; }
         
-        .section-title { color: #d81b60; font-size: 22px; margin-bottom: 10px; text-decoration: underline; font-weight: normal; }
+        .section-title { color: #d81b60; font-size: calc(22px * var(--global-font-scale, 1)); margin-bottom: 10px; text-decoration: underline; font-weight: normal; }
         
         /* Language specific instruction box */
         .instruction-box { background: #fff3e0; color: #e65100; padding: 10px; border-radius: 5px; margin-bottom: 10px; }
-        html[lang="ur"] .instruction-box { font-size: 18px; }
-        html[lang="en"] .instruction-box { font-size: 18px; font-family: 'MyUrduFont', sans-serif; }
-        html[lang="bn"] .instruction-box { font-size: 18px; font-family: 'Noto Sans Bengali', 'Noto Serif Bengali', 'Roboto', sans-serif; }
-        html[lang="hi"] .instruction-box { font-size: 18px; font-family: 'TiroHindi', 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif; }
+        html[lang="ur"] .instruction-box { font-size: calc(18px * var(--global-font-scale, 1)); }
+        html[lang="en"] .instruction-box { font-size: calc(18px * var(--global-font-scale, 1)); font-family: 'MyUrduFont', sans-serif; }
+        html[lang="bn"] .instruction-box { font-size: calc(18px * var(--global-font-scale, 1)); font-family: 'Noto Sans Bengali', 'Noto Serif Bengali', 'Roboto', sans-serif; }
+        html[lang="hi"] .instruction-box { font-size: calc(18px * var(--global-font-scale, 1)); font-family: 'TiroHindi', 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif; }
 
         /* 🌟 Sunnah List Styles & Custom SVGs 🌟 */
-        .sunnah-list { font-size: 20px; line-height: 1.8; color: #333; list-style-type: none; padding: 10px; background: #fafafa; border-radius: 8px; border: 1px dashed #7b1fa2; margin-bottom: 15px; }
+        .sunnah-list { font-size: calc(20px * var(--global-font-scale, 1)); line-height: 1.8; color: #333; list-style-type: none; padding: 10px; background: #fafafa; border-radius: 8px; border: 1px dashed #7b1fa2; margin-bottom: 15px; }
         .sunnah-list li { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
         .inline-icon { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; }
         
         html[lang="en"] .sunnah-list { font-family: 'MyUrduFont', sans-serif; text-align: left; }
-        html[lang="bn"] .sunnah-list { font-family: 'Noto Sans Bengali', 'Noto Serif Bengali', 'Roboto', sans-serif; font-size: 18px; text-align: left; }
-        html[lang="hi"] .sunnah-list { font-family: 'TiroHindi', 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif; font-size: 18px; text-align: left; }
+        html[lang="bn"] .sunnah-list { font-family: 'Noto Sans Bengali', 'Noto Serif Bengali', 'Roboto', sans-serif; font-size: calc(18px * var(--global-font-scale, 1)); text-align: left; }
+        html[lang="hi"] .sunnah-list { font-family: 'TiroHindi', 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif; font-size: calc(18px * var(--global-font-scale, 1)); text-align: left; }
         html[lang="ur"] .sunnah-list, html[lang="ar"] .sunnah-list { text-align: right; }
 
-        .back-btn { display: block; background: #7b1fa2; color: white; text-align: center; padding: 12px; border-radius: 8px; text-decoration: none; margin-top: 30px; font-size: 20px; font-family: inherit; }
+        .back-btn { display: block; background: #7b1fa2; color: white; text-align: center; padding: 12px; border-radius: 8px; text-decoration: none; margin-top: 30px; font-size: calc(20px * var(--global-font-scale, 1)); font-family: inherit; }
     </style>
+    <link rel="stylesheet" href="css/daily_theme.css" />
+    <script src="js/daily_theme.js"></script>
 </head>
 <body>
 
@@ -173,13 +176,13 @@
 
         <div class="fixed-header">
             <div class="header-box pwa-header-has-back">
-                <a href="index.html" class="pwa-top-back-btn" onclick="return DailyAzkarPWA.goBack('index.html', event)">
-                    <svg viewBox="0 0 24 24"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
-                    <span class="pwa-top-back-label">واپس</span>
-                </a>
-                <span class="pwa-header-title" id="pageTitle">جمعہ کے اذکار و اعمال</span>
-                <span class="pwa-header-spacer" aria-hidden="true"></span>
-            </div>
+            <a href="index.html" class="pwa-top-back-btn" onclick="return DailyAzkarPWA.goBack('index.html', event)">
+                <svg viewBox="0 0 24 24"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+                <span class="pwa-top-back-label">واپس</span>
+            </a>
+            <span class="pwa-header-title" id="pageTitle">جمعہ کے اذکار و اعمال</span>
+            <span class="pwa-header-spacer" aria-hidden="true"></span>
+        </div>
         </div>
 
         <div class="scrollable-content">
@@ -392,8 +395,15 @@
 
     <script>
         function goBackSafe(fallbackUrl) {
-            if (window.DailyAzkarPWA) { return DailyAzkarPWA.goBack(fallbackUrl); }
+            if (window.DailyAzkarBridge && typeof window.DailyAzkarBridge.navigateBackTo === 'function') {
+                window.DailyAzkarBridge.navigateBackTo(fallbackUrl);
+                return false;
+            }
+            if (window.DailyAzkarPWA) {
+                return DailyAzkarPWA.goBack(fallbackUrl);
+            }
             window.location.href = fallbackUrl;
+            return false;
         }
 
         const uiText = {
